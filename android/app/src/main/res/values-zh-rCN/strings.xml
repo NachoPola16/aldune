@@ -670,4 +670,10 @@
     <string name="whatsnew_400_merge">共享笔记会自动合并：两台设备编辑同一条笔记（例如家人共用的购物清单）的不同行时，两处修改都会保留，而不会产生冲突。</string>
     <string name="whatsnew_400_share">可在编辑器菜单中把笔记文本分享给任何应用。</string>
     <string name="whatsnew_400_battery">提醒：如果手机让 Aldune 休眠，设置现在会提示你，并带你前往解除限制的位置。</string>
+    <string name="whatsnew_345_sync">同步：保持打开的便笺每分钟会拉取其他设备写入的内容，因此两台设备同时打开同一便笺不再产生冲突。同步现在默认自动进行。</string>
+    <string name="whatsnew_345_fold">标签：在标签内滚动后折叠该标签时，列表会停留在该标签处，各行也不再从原来的滚动位置飞入。</string>
+    <string name="whatsnew_345_win98">外观：Windows 98 深色的标题栏蓝色更深，默认蓝色也已更新。</string>
+    <string name="whatsnew_346_notice">更新提示：“有新版本”卡片现在是单行紧凑样式，带操作和关闭按钮，并使用应用的配色。</string>
+    <string name="whatsnew_346_fold">标签：折叠标签时，列表上滑过程中其便笺不再作为残影停留在下一个标签的标题上。</string>
+    <string name="whatsnew_350_polish">任务与同步：任务的复选框、拖动手柄和箭头与第一行文字对齐；同步面板的各行在按下时会整行高亮。</string>
 </resources>

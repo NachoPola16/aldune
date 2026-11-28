@@ -670,4 +670,10 @@
     <string name="whatsnew_400_merge">Geteilte Notizen werden von selbst zusammengeführt: Bearbeiten zwei Geräte dieselbe Notiz (etwa die Einkaufsliste der Familie) in verschiedenen Zeilen, bleiben beide Änderungen erhalten, statt einen Konflikt zu erzeugen.</string>
     <string name="whatsnew_400_share">Teile den Text einer Notiz über das Editor-Menü mit jeder App.</string>
     <string name="whatsnew_400_battery">Erinnerungen: Schickt dein Handy Aldune schlafen, sagen es dir die Einstellungen jetzt und führen dich dorthin, wo du die Einschränkung aufhebst.</string>
+    <string name="whatsnew_345_sync">Sync: Eine geöffnete Notiz übernimmt jede Minute, was deine anderen Geräte geschrieben haben; zwei Geräte mit derselben offenen Notiz geraten so nicht mehr in Konflikt. Die Synchronisierung ist außerdem standardmäßig automatisch.</string>
+    <string name="whatsnew_345_fold">Tags: Wer einen Tag einklappt, während er darin weit unten ist, bleibt bei diesem Tag in der Liste, und die Zeilen fliegen nicht mehr von der alten Scrollposition herein.</string>
+    <string name="whatsnew_345_win98">Aussehen: Windows 98 dunkel hat eine tieferblaue Titelleiste und ein neues Standardblau.</string>
+    <string name="whatsnew_346_notice">Update-Hinweis: Die Karte „Neue Version verfügbar“ ist jetzt eine einzelne kompakte Zeile mit Aktion und Schließen-Schaltfläche, in den Farben der App.</string>
+    <string name="whatsnew_346_fold">Tags: Beim Einklappen eines Tags bleiben seine Notizen nicht mehr als Geist über dem Titel des nächsten Tags stehen, während die Liste nach oben rutscht.</string>
+    <string name="whatsnew_350_polish">Aufgaben und Sync: Kästchen, Ziehgriff und Pfeil einer Aufgabe richten sich an der ersten Textzeile aus, und die Zeilen des Sync-Panels werden beim Drücken über die volle Breite hervorgehoben.</string>
 </resources>

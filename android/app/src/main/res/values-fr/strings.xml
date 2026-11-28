@@ -670,4 +670,10 @@
     <string name="whatsnew_400_merge">Les notes partagées se fusionnent toutes seules : quand deux appareils modifient la même note (la liste de courses de la famille, par exemple) sur des lignes différentes, les deux changements sont conservés au lieu de créer un conflit.</string>
     <string name="whatsnew_400_share">Partagez le texte d’une note avec n’importe quelle appli depuis le menu de l’éditeur.</string>
     <string name="whatsnew_400_battery">Rappels : si votre téléphone met Aldune en veille, les Réglages vous le disent et vous mènent à l’endroit où lever la restriction.</string>
+    <string name="whatsnew_345_sync">Synchro : une note laissée ouverte récupère chaque minute ce que vos autres appareils ont écrit, donc deux appareils avec la même note ouverte ne se retrouvent plus en conflit. La synchronisation est aussi automatique par défaut.</string>
+    <string name="whatsnew_345_fold">Tags : replier un tag alors que vous avez fait défiler sa liste garde la liste sur ce tag, et les lignes n’arrivent plus en volant depuis leur ancienne position.</string>
+    <string name="whatsnew_345_win98">Apparences : Windows 98 sombre a une barre de titre d’un bleu plus profond et un nouveau bleu par défaut.</string>
+    <string name="whatsnew_346_notice">Avis de mise à jour : la carte « nouvelle version disponible » est maintenant une seule ligne compacte, avec l’action et un bouton de fermeture, aux couleurs de l’app.</string>
+    <string name="whatsnew_346_fold">Tags : quand vous repliez un tag, ses notes ne restent plus en fantôme sur le titre du tag suivant pendant que la liste remonte.</string>
+    <string name="whatsnew_350_polish">Tâches et synchro : la case, la poignée de glissement et la flèche d\'une tâche s\'alignent sur la première ligne de texte, et les lignes du panneau Synchro se surlignent sur toute la largeur à l\'appui.</string>
 </resources>
