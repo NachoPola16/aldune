@@ -98,6 +98,7 @@ import app.aldune.reminders.ReminderScheduler
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
 import app.aldune.data.AppSettings
+import app.aldune.domain.DoneTaskDelay
 import app.aldune.domain.KeyboardOnOpen
 import app.aldune.domain.SettingsSection
 import app.aldune.domain.SettingsSections
@@ -107,7 +108,6 @@ import app.aldune.text.AspectCatalog
 import app.aldune.text.NoteThemes
 
 private val TRASH_OPTIONS = listOf(7, 14, 30, 60, 90)
-private val HIDE_AFTER_OPTIONS = listOf(1 to R.string.hide_after_hour, 24 to R.string.hide_after_day, 24 * 7 to R.string.hide_after_week)
 
 /** Pestañas por fila en Ajustes. */
 private const val TAB_COLUMNS = 3
@@ -328,18 +328,14 @@ fun SettingsScreen(viewModel: NotesViewModel, onClose: () -> Unit) {
                     }
                     if (settings.hideDoneTasks) {
                         GroupLabel(stringResource(R.string.hide_done_after))
-                        for ((hours, label) in HIDE_AFTER_OPTIONS) {
-                            Choice(stringResource(label), settings.hideDoneAfterHours == hours) { viewModel.updateSettings { it.copy(hideDoneAfterHours = hours) } }
-                        }
+                        DelayPicker(settings.hideDoneAfterMinutes) { minutes -> viewModel.updateSettings { it.copy(hideDoneAfterMinutes = minutes) } }
                     }
                     SwitchRow(stringResource(R.string.delete_done_tasks), stringResource(R.string.delete_done_tasks_hint), settings.deleteDoneTasks) { on ->
                         viewModel.updateSettings { it.copy(deleteDoneTasks = on) }
                     }
                     if (settings.deleteDoneTasks) {
                         GroupLabel(stringResource(R.string.delete_done_after))
-                        for ((hours, label) in HIDE_AFTER_OPTIONS) {
-                            Choice(stringResource(label), settings.deleteDoneAfterHours == hours) { viewModel.updateSettings { it.copy(deleteDoneAfterHours = hours) } }
-                        }
+                        DelayPicker(settings.deleteDoneAfterMinutes) { minutes -> viewModel.updateSettings { it.copy(deleteDoneAfterMinutes = minutes) } }
                     }
                 }
 
@@ -750,6 +746,52 @@ internal fun Choice(label: String, selected: Boolean, preview: (@Composable () -
         Text(label, Modifier.padding(start = 16.dp, end = if (preview != null) 12.dp else 0.dp).padding(vertical = 10.dp).weight(1f))
         preview?.invoke()
     }
+}
+
+/**
+ * A free delay, as on Windows: a number and a unit (minutes, hours, days, weeks), stored as minutes (`DoneTaskDelay`). The field and the unit are
+ * local state so that typing «24» in hours does not turn into «1 day» under the person's fingers; only a valid number (1 or more) is written back.
+ */
+@Composable
+internal fun DelayPicker(minutes: Int, onChange: (Int) -> Unit) {
+    val (initialValue, initialUnit) = remember { DoneTaskDelay.split(minutes) }
+    var text by remember { mutableStateOf(initialValue.toString()) }
+    var unit by remember { mutableStateOf(initialUnit) }
+    var unitOpen by remember { mutableStateOf(false) }
+    fun write(newText: String, newUnit: DoneTaskDelay.Unit) {
+        val number = newText.toIntOrNull()
+        if (number != null && number >= 1) onChange(DoneTaskDelay.toMinutes(number, newUnit))
+    }
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        androidx.compose.material3.OutlinedTextField(
+            value = text,
+            onValueChange = { new -> text = new.filter { it.isDigit() }.take(6); write(text, unit) },
+            modifier = Modifier.widthIn(min = 96.dp, max = 120.dp),
+            singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+        )
+        Box {
+            OutlinedButton(onClick = { unitOpen = true }) {
+                Text(stringResource(delayUnitLabel(unit)))
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            }
+            androidx.compose.material3.DropdownMenu(expanded = unitOpen, onDismissRequest = { unitOpen = false }) {
+                for (option in DoneTaskDelay.Unit.entries) {
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { Text(stringResource(delayUnitLabel(option))) },
+                        onClick = { unit = option; unitOpen = false; write(text, option) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun delayUnitLabel(unit: DoneTaskDelay.Unit): Int = when (unit) {
+    DoneTaskDelay.Unit.MINUTES -> R.string.delay_unit_minutes
+    DoneTaskDelay.Unit.HOURS -> R.string.delay_unit_hours
+    DoneTaskDelay.Unit.DAYS -> R.string.delay_unit_days
+    DoneTaskDelay.Unit.WEEKS -> R.string.delay_unit_weeks
 }
 
 /**

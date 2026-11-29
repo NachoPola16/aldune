@@ -470,12 +470,12 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     // «Ocultar tareas hechas»: el texto real no cambia; el campo dibuja el texto sin esas líneas (OutputTransformation) y los toques se
     // traducen de vuelta al texto real. Una protegida no apunta nada: no se guarda ni un rastro de su contenido fuera de ella.
     val hideActive = CompletedTasksPolicy.mayHide(doneTasksPolicy, settings.hideDoneTasks) && !protectedNote
-    val hideDelayMs = settings.hideDoneAfterHours * 3_600_000L
+    val hideDelayMs = settings.hideDoneAfterMinutes * 60_000L
     // «Borrar tareas hechas» (apagado de fábrica): a diferencia de ocultar, QUITA la línea del texto real, y la sync lleva el cambio a los demás
     // dispositivos. Usa el mismo apunte de cuándo se marcó cada tarea. Solo actúa con la nota abierta (al abrirla y mientras se edita), no en
     // segundo plano; una tarea hecha que este dispositivo no había visto marcada empieza a contar al verla por primera vez.
     val deleteActive = CompletedTasksPolicy.mayDelete(doneTasksPolicy, settings.deleteDoneTasks) && !protectedNote
-    val deleteDelayMs = settings.deleteDoneAfterHours * 3_600_000L
+    val deleteDelayMs = settings.deleteDoneAfterMinutes * 60_000L
     val completedStore = remember { CompletedTasksStore(context) }
     var completed by remember(key) { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var showDone by remember(key) { mutableStateOf(false) }

@@ -39,9 +39,9 @@ object CompletedTasksPolicy {
     fun mayDelete(policy: Int, deviceSetting: Boolean): Boolean = normalize(policy) == DEFAULT && deviceSetting
 
     /** Lo que los ajustes del dispositivo hacen con las tareas hechas: los plazos solo cuentan con su interruptor encendido. */
-    data class DeviceSummary(val moveToEnd: Boolean, val hideAfterHours: Int?, val deleteAfterHours: Int?)
+    data class DeviceSummary(val moveToEnd: Boolean, val hideAfterMinutes: Int?, val deleteAfterMinutes: Int?)
 
     /** Para decirle a la nota qué significa «según mis ajustes» en vez de dejar que la persona lo adivine. */
-    fun deviceSummary(reorderOnCheck: Boolean, hideDone: Boolean, hideAfterHours: Int, deleteDone: Boolean, deleteAfterHours: Int): DeviceSummary =
-        DeviceSummary(reorderOnCheck, hideAfterHours.takeIf { hideDone }, deleteAfterHours.takeIf { deleteDone })
+    fun deviceSummary(reorderOnCheck: Boolean, hideDone: Boolean, hideAfterMinutes: Int, deleteDone: Boolean, deleteAfterMinutes: Int): DeviceSummary =
+        DeviceSummary(reorderOnCheck, hideAfterMinutes.takeIf { hideDone }, deleteAfterMinutes.takeIf { deleteDone })
 }
