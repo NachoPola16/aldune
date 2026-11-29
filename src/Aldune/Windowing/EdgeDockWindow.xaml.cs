@@ -113,7 +113,10 @@ public partial class EdgeDockWindow : Window
 
     private IReadOnlyDictionary<Guid, DateTimeOffset> _pendingReminders = new Dictionary<Guid, DateTimeOffset>();
 
-    private Thickness _tabMargin = new(0, 0, 0, EdgeGeometry.TabGap);
+    private Thickness _tabMargin = new(0, 0, 0, DockMetrics.Classic.TabGap);
+
+    /// <summary>The measures of the design in use (tab size, gaps…); Classic until a settings object says otherwise.</summary>
+    private DockMetrics Metrics => DockDesigns.MetricsFor(_settings?.DockDesign ?? DockDesign.Classic);
 
     private bool IsTopBottomEdge => _edge is EdgePosition.Top or EdgePosition.Bottom;
 
@@ -125,6 +128,9 @@ public partial class EdgeDockWindow : Window
         AppSettings? settings = null)
     {
         InitializeComponent();
+        _settings = settings;
+        _tabMargin = new Thickness(0, 0, 0, Metrics.TabGap);
+        ApplyDesignResources();
         _edge = edge;
         ApplyEdgeAlignment();
         SpaceFooterButtons();
@@ -143,7 +149,6 @@ public partial class EdgeDockWindow : Window
         _monitorKey = monitor.DeviceName;
         _repository = repository;
         _coordinator = coordinator;
-        _settings = settings;
         ViewButton.Visibility = settings?.DockViewButton == true ? Visibility.Visible : Visibility.Collapsed;
         _keyboardHookProc = OnGlobalKeyboardHook;
         _mouseHookProc = OnGlobalMouseHook;
@@ -288,12 +293,23 @@ public partial class EdgeDockWindow : Window
         }
     }
 
+    /// <summary>
+    /// The measures of the design that the XAML needs as resources: the tab template (a DataTemplate, so it cannot take them from code) reads the
+    /// size of a tab from here. A change of design rebuilds the docks, so they are set once, before the first layout.
+    /// </summary>
+    private void ApplyDesignResources()
+    {
+        Resources["DockTabWidth"] = Metrics.TabWidth;
+        Resources["DockTabHeight"] = Metrics.TabHeight;
+        TabsList.Margin = new Thickness(0, Metrics.TabShadowHeadroom, 0, 0);
+    }
+
     private void ApplyEdgeAlignment()
     {
         // La columna útil tiene el mismo ancho que una pestaña en todas las orientaciones. Al ser un
         // elemento real del árbol visual, WPF la centra desde la primera medida; no hay que calcular
         // márgenes con ActualWidth, que todavía vale cero durante el primer pintado.
-        NotesColumn.Width = EdgeGeometry.TabWidth;
+        NotesColumn.Width = Metrics.TabWidth;
         NotesColumn.HorizontalAlignment = HorizontalAlignment.Center;
 
         if (IsTopBottomEdge)
@@ -305,7 +321,7 @@ public partial class EdgeDockWindow : Window
 
         if (_edge != EdgePosition.Left)
         {
-            SetScrollIndicatorInset(EdgeGeometry.TabShadowHeadroom);
+            SetScrollIndicatorInset(Metrics.TabShadowHeadroom);
             return;
         }
 
@@ -330,7 +346,7 @@ public partial class EdgeDockWindow : Window
         ScrollOverlay.HorizontalAlignment = HorizontalAlignment.Left;
         ScrollOverlay.Margin = new Thickness(0);
         ScrollOverlay.RenderTransform = new TranslateTransform();
-        SetScrollIndicatorInset(EdgeGeometry.TabShadowHeadroom);
+        SetScrollIndicatorInset(Metrics.TabShadowHeadroom);
 
         // Orden invertido, no solo el grupo movido de sitio: en el XAML (pensado para la derecha) el
         // botón "+" es el último y por tanto el más cercano al canto real de la pantalla (el grupo
@@ -362,7 +378,7 @@ public partial class EdgeDockWindow : Window
         // La tira crece con el número de notas, mientras FanPanel conserva el ancho útil de las
         // tarjetas. Al empezar la app todavía no conocemos el monitor final de SetNotes, así que
         // aquí se usa el mínimo y luego se recalcula al cargar las notas.
-        RestStrip.Width = EdgeGeometry.WindowThickness;
+        RestStrip.Width = Metrics.WindowThickness;
         RestStrip.Height = 20;
         RestStrip.Margin = top
             ? new Thickness(0, 5, 0, 0)
@@ -401,10 +417,10 @@ public partial class EdgeDockWindow : Window
         // En arriba/abajo la columna de tarjetas y sus controles comparten el mismo rectángulo desde
         // el primer layout. Así no aparecen descentrados durante la primera apertura ni se recolocan
         // después de que WPF haya medido FanPanel.
-        NotesColumn.Width = EdgeGeometry.TabWidth;
+        NotesColumn.Width = Metrics.TabWidth;
         NotesColumn.HorizontalAlignment = HorizontalAlignment.Center;
         TabsScroll.ClearValue(FrameworkElement.WidthProperty);
-        TabsScroll.Width = EdgeGeometry.TabWidth;
+        TabsScroll.Width = Metrics.TabWidth;
         TabsScroll.HorizontalAlignment = HorizontalAlignment.Center;
         TabsScroll.Margin = new Thickness(0);
         ScrollOverlay.Width = 12;
@@ -439,7 +455,7 @@ public partial class EdgeDockWindow : Window
         TabsScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
         TabsScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         TabsList.ClearValue(ItemsControl.ItemsPanelProperty);
-        TabsList.Margin = new Thickness(0, EdgeGeometry.TabShadowHeadroom, 0, 0);
+        TabsList.Margin = new Thickness(0, Metrics.TabShadowHeadroom, 0, 0);
 
         FooterBorder.HorizontalAlignment = HorizontalAlignment.Center;
         FooterBorder.VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
@@ -508,7 +524,7 @@ public partial class EdgeDockWindow : Window
     /// </summary>
     private void ApplyWindowRect()
     {
-        var rect = EdgeGeometry.WindowRect(_workingArea, _edge, _noteCount, Alignment);
+        var rect = EdgeGeometry.WindowRect(_workingArea, _edge, _noteCount, Alignment, Metrics);
         if (_hwnd != IntPtr.Zero && IsVisible)
         {
             // One step: with four separate assignments the window passed through a rectangle that mixed the old position and the new size.
@@ -661,12 +677,12 @@ public partial class EdgeDockWindow : Window
         // y desplegarse al entrar ahí sería desplegarse por pasar el ratón sobre nada.
         // Sin notas la ventana entera es zona sensible: no hay tira que sobrevolar, y los botones
         // tienen que poder pulsarse sin desplegar nada primero.
-        var windowRect = EdgeGeometry.WindowRect(_workingArea, _edge, _noteCount, Alignment);
+        var windowRect = EdgeGeometry.WindowRect(_workingArea, _edge, _noteCount, Alignment, Metrics);
         bool empty = _noteCount == 0;
         bool inWindow = Contains(windowRect, cursorX, cursorY);
         bool inRest = empty
             ? inWindow
-            : Contains(EdgeGeometry.RestingVisibleRect(_workingArea, _edge, _noteCount, Alignment), cursorX, cursorY);
+            : Contains(EdgeGeometry.RestingVisibleRect(_workingArea, _edge, _noteCount, Alignment, Metrics), cursorX, cursorY);
 
         // La superficie desplegada se mide también plegado (sus elementos siguen colocados, solo
         // transparentes), aunque plegado ya no abre nada: la política exige volver a la tira. Se calcula una vez por tick:
@@ -716,7 +732,7 @@ public partial class EdgeDockWindow : Window
         if (_hwnd == IntPtr.Zero || !IsVisible || _hiddenByFullscreenApp || _fanState.IsExpanded || _dragging) return;
 
         var dpi = VisualTreeHelper.GetDpi(this);
-        var expected = EdgeGeometry.WindowRect(_workingArea, _edge, _noteCount, Alignment);
+        var expected = EdgeGeometry.WindowRect(_workingArea, _edge, _noteCount, Alignment, Metrics);
         var expectedPx = new Aldune.Core.Rect(expected.X * dpi.DpiScaleX, expected.Y * dpi.DpiScaleY,
             expected.Width * dpi.DpiScaleX, expected.Height * dpi.DpiScaleY);
         var (x, y, width, height) = NativeMethods.GetWindowRectPx(_hwnd);
@@ -1060,7 +1076,7 @@ public partial class EdgeDockWindow : Window
 
         bool vertical = IsTopBottomEdge;
         bool fromTop = _edge == EdgePosition.Top;
-        double from = (vertical ? EdgeGeometry.TabHeight : EdgeGeometry.TabWidth) * 0.55;
+        double from = (vertical ? Metrics.TabHeight : Metrics.TabWidth) * 0.55;
         if (vertical && fromTop) from = -from;
 
         var slide = new DoubleAnimation(from, 0, duration)
@@ -1638,7 +1654,7 @@ public partial class EdgeDockWindow : Window
 
         // La tira de reposo no hace scroll, así que solo se dibujan los guiones que caben: el resto
         // se recortarían contra el borde de la ventana (ver EdgeGeometry.VisibleRestDashes).
-        int visibleRestDashes = EdgeGeometry.VisibleRestDashes(_workingArea, _edge, notes.Count);
+        int visibleRestDashes = EdgeGeometry.VisibleRestDashes(_workingArea, _edge, notes.Count, Metrics);
         RestList.ItemsSource = notes.Take(visibleRestDashes).ToList();
 
         bool countChanged = notes.Count != _noteCount;
@@ -1654,8 +1670,8 @@ public partial class EdgeDockWindow : Window
 
         // El solape depende del número de notas y va en Margin (layout). Solo cambia aquí, nunca
         // durante una transición de hover, así que no reintroduce el medir-a-tamaños-intermedios.
-        double pitch = EdgeGeometry.PitchFor(_workingArea, _edge, _noteCount);
-        _tabMargin = new Thickness(0, 0, 0, pitch - EdgeGeometry.TabHeight);
+        double pitch = EdgeGeometry.PitchFor(_workingArea, _edge, _noteCount, Metrics);
+        _tabMargin = new Thickness(0, 0, 0, pitch - Metrics.TabHeight);
 
         if (countChanged)
         {
@@ -1708,7 +1724,7 @@ public partial class EdgeDockWindow : Window
 
     private void OnTabsScrollChanged(object sender, ScrollChangedEventArgs e) => UpdateScrollIndicator();
 
-    private const double ArrowScrollStep = EdgeGeometry.NaturalPitch;
+    private double ArrowScrollStep => Metrics.NaturalPitch;
 
     private void OnTabsPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
@@ -1802,11 +1818,11 @@ public partial class EdgeDockWindow : Window
     /// <summary>Una muesca completa de rueda de ratón: Windows la define como múltiplo de 120.</summary>
     private static bool IsFullWheelNotch(int delta) => Math.Abs(delta) >= 120;
 
-    private void ScrollByArrow(int direction, double step = ArrowScrollStep)
+    private void ScrollByArrow(int direction, double? step = null)
     {
         TabsScroll.ScrollToVerticalOffset(
             Math.Clamp(
-                TabsScroll.VerticalOffset + direction * step,
+                TabsScroll.VerticalOffset + direction * (step ?? ArrowScrollStep),
                 0,
                 Math.Max(0, TabsScroll.ExtentHeight - TabsScroll.ViewportHeight)));
     }
@@ -2135,7 +2151,7 @@ public partial class EdgeDockWindow : Window
     /// cuatro bordes; antes arriba/abajo usaba la ventana entera, que crece con el número de notas.
     /// </summary>
     private bool IsInsideExpandedSurface(IReadOnlyList<Aldune.Core.Rect> surfaces, double cursorX, double cursorY) =>
-        Contains(EdgeGeometry.RestingVisibleRect(_workingArea, _edge, _noteCount, Alignment), cursorX, cursorY)
+        Contains(EdgeGeometry.RestingVisibleRect(_workingArea, _edge, _noteCount, Alignment, Metrics), cursorX, cursorY)
         || DockHoverZone.Contains(surfaces, cursorX, cursorY, DockHoverZone.ExpandedSlop);
 
     /// <summary>Encima de una pestaña o de un control del dock, sin holgura: el dock se está usando.</summary>
@@ -2269,7 +2285,7 @@ public partial class EdgeDockWindow : Window
             && _noteCount > 1
             && TabsScroll.ViewportHeight > 0
             && TabsScroll.ExtentHeight > TabsScroll.ViewportHeight
-                + EdgeGeometry.TabShadowHeadroom + 0.5;
+                + Metrics.TabShadowHeadroom + 0.5;
     }
 
     private void QueueScrollIndicatorUpdate()
@@ -2296,7 +2312,7 @@ public partial class EdgeDockWindow : Window
         button.ApplyTemplate();
         if (button.Template.FindName("SnippetText", button) is not TextBlock snippet) return;
 
-        if (EdgeGeometry.ShowsPreview(_workingArea, _edge, _noteCount))
+        if (EdgeGeometry.ShowsPreview(_workingArea, _edge, _noteCount, Metrics))
         {
             snippet.ClearValue(VisibilityProperty);
         }
@@ -2405,7 +2421,7 @@ public partial class EdgeDockWindow : Window
     private Aldune.Core.Rect CurrentWheelZonePx()
     {
         var dpi = VisualTreeHelper.GetDpi(this);
-        var rect = EdgeGeometry.WindowRect(_workingArea, _edge, _noteCount, Alignment);
+        var rect = EdgeGeometry.WindowRect(_workingArea, _edge, _noteCount, Alignment, Metrics);
         return new Aldune.Core.Rect(rect.X * dpi.DpiScaleX, rect.Y * dpi.DpiScaleY, rect.Width * dpi.DpiScaleX, rect.Height * dpi.DpiScaleY);
     }
 
@@ -2546,7 +2562,7 @@ public partial class EdgeDockWindow : Window
             const double margin = 2;
             return _edge == EdgePosition.Top
                 ? stripBottom + ViewLabelAir + height <= _workingArea.Y + _workingArea.Height - margin
-                : stripTop + EdgeGeometry.TabShadowHeadroom - ViewLabelAir - height >= _workingArea.Y + margin;
+                : stripTop + Metrics.TabShadowHeadroom - ViewLabelAir - height >= _workingArea.Y + margin;
         }
         catch (InvalidOperationException)
         {
@@ -2739,13 +2755,13 @@ public partial class EdgeDockWindow : Window
             {
                 // Beside the first note (or the last, on the top dock), towards the inside of the screen.
                 double sideX = _edge == EdgePosition.Left ? targetSize.Width + ViewLabelSideGap : -popupSize.Width - ViewLabelSideGap;
-                double sideY = below ? targetSize.Height - popupSize.Height : EdgeGeometry.TabShadowHeadroom;
+                double sideY = below ? targetSize.Height - popupSize.Height : Metrics.TabShadowHeadroom;
                 return [new CustomPopupPlacement(new Point(sideX, sideY), PopupPrimaryAxis.Vertical)];
             }
             double x = (targetSize.Width - popupSize.Width) / 2;
             double y = !onStrip
                 ? (below ? targetSize.Height + ViewLabelAir : -ViewLabelAir - popupSize.Height)
-                : (below ? targetSize.Height + ViewLabelAir : EdgeGeometry.TabShadowHeadroom - ViewLabelAir - popupSize.Height);
+                : (below ? targetSize.Height + ViewLabelAir : Metrics.TabShadowHeadroom - ViewLabelAir - popupSize.Height);
             return [new CustomPopupPlacement(new Point(x, y), PopupPrimaryAxis.Horizontal)];
         };
         // A popup does not follow its target when the strip changes size: nudging the offset makes it place itself again.
@@ -3506,8 +3522,8 @@ public partial class EdgeDockWindow : Window
             originalIndex,
             delta,
             IsTopBottomEdge
-                ? EdgeGeometry.TabWidth + EdgeGeometry.TabGap
-                : EdgeGeometry.PitchFor(_workingArea, _edge, _noteCount),
+                ? Metrics.TabWidth + Metrics.TabGap
+                : EdgeGeometry.PitchFor(_workingArea, _edge, _noteCount, Metrics),
             current.Count);
 
         if (originalIndex == target) return; // no se arrastró lo suficiente para cambiar de sitio
@@ -3988,7 +4004,7 @@ public partial class EdgeDockWindow : Window
         button.Margin = isLast
             ? new Thickness(0)
             : IsTopBottomEdge
-                ? new Thickness(0, 0, 0, EdgeGeometry.TabGap)
+                ? new Thickness(0, 0, 0, Metrics.TabGap)
                 : _tabMargin;
 
         button.Opacity = _fanState.IsExpanded ? 1 : 0;
@@ -4007,7 +4023,7 @@ public partial class EdgeDockWindow : Window
     {
         var (left, top) = NoteCascade.Position(
             _workingArea, _edge, Math.Max(1, _noteCount), noteWindow.Width, noteWindow.Height,
-            _coordinator.OpenNoteWindowCount, Alignment);
+            _coordinator.OpenNoteWindowCount, Alignment, Metrics);
 
         noteWindow.Left = Math.Clamp(
             left, _workingArea.X, Math.Max(_workingArea.X, _workingArea.X + _workingArea.Width - noteWindow.Width));

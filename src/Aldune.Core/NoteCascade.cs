@@ -37,19 +37,19 @@ public static class NoteCascade
     /// </summary>
     public static (double Left, double Top) Position(
         WorkingArea area, EdgePosition edge, int noteCount,
-        double noteWidth, double noteHeight, int level, DockAlignment alignment = DockAlignment.Center)
+        double noteWidth, double noteHeight, int level, DockAlignment alignment = DockAlignment.Center, DockMetrics? metrics = null)
     {
         // La alineación solo mueve el dock en su borde: arriba y abajo las notas siguen su X, y en los
         // laterales se abren centradas en vertical igual que antes (con el dock arriba o abajo del borde,
         // abrir ahí empujaría la cascada, que baja, fuera de la pantalla).
-        var dock = EdgeGeometry.WindowRect(area, edge, noteCount, alignment);
+        var dock = EdgeGeometry.WindowRect(area, edge, noteCount, alignment, metrics);
         double centeredTop = area.Y + (area.Height - noteHeight) / 2;
         double step = StepFor(area, edge, noteCount, dock, noteWidth, noteHeight);
         double offset = level * step;
 
         // Arriba y abajo con un mazo grande el abanico desplegado ocupa casi todo el alto: la cascada "debajo" (o "encima") del dock no cabría
         // en pantalla y, al recortarla, las notas acababan encima de las pestañas. Entonces se abre al lado de la columna de pestañas.
-        if (edge is EdgePosition.Top or EdgePosition.Bottom && SideOfColumn(area, edge, noteCount, dock, noteWidth, noteHeight, level) is { } side)
+        if (edge is EdgePosition.Top or EdgePosition.Bottom && SideOfColumn(area, edge, noteCount, dock, noteWidth, noteHeight, level, metrics) is { } side)
             return side;
 
         return edge switch
@@ -67,7 +67,7 @@ public static class NoteCascade
     /// siempre. Elige el lado derecho si hay sitio y, si no, el izquierdo; el paso se acota al hueco de pantalla como en <see cref="StepFor"/>.
     /// </summary>
     private static (double Left, double Top)? SideOfColumn(
-        WorkingArea area, EdgePosition edge, int noteCount, Rect dock, double noteWidth, double noteHeight, int level)
+        WorkingArea area, EdgePosition edge, int noteCount, Rect dock, double noteWidth, double noteHeight, int level, DockMetrics? metrics)
     {
         double baseTop = edge == EdgePosition.Top
             ? dock.Y + dock.Height + DockGap
@@ -77,8 +77,9 @@ public static class NoteCascade
             : baseTop >= area.Y;
         if (fitsBelow) return null;
 
-        double columnLeft = dock.X + (dock.Width - EdgeGeometry.TabWidth) / 2;
-        double columnRight = columnLeft + EdgeGeometry.TabWidth;
+        double tabWidth = (metrics ?? DockMetrics.Classic).TabWidth;
+        double columnLeft = dock.X + (dock.Width - tabWidth) / 2;
+        double columnRight = columnLeft + tabWidth;
         bool onRight = columnRight + DockGap + noteWidth <= area.X + area.Width;
         double baseLeft = onRight ? columnRight + DockGap : columnLeft - DockGap - noteWidth;
         double top0 = edge == EdgePosition.Top ? area.Y + EdgeGeometry.EdgeMargin + DockGap : area.Y + area.Height - DockGap - noteHeight;

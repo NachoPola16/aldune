@@ -504,7 +504,7 @@
                  del pie la dejaba por detrás de los botones (reportado por el usuario,
                  2026-09-11). -->
             <Grid x:Name="NotesColumn"
-                  Width="208"
+                  Width="{DynamicResource DockTabWidth}"
                   HorizontalAlignment="Center"
                   VerticalAlignment="Stretch"
                   Panel.ZIndex="1">
@@ -538,8 +538,8 @@
                             <Button Content="{Binding}"
                                     AutomationProperties.Name="{Binding Converter={StaticResource NoteTabLabelConverter}}"
                                     Background="{Binding Converter={StaticResource NoteFaceConverter}, ConverterParameter=Face}"
-                                    Width="208"
-                                    Height="52"
+                                    Width="{DynamicResource DockTabWidth}"
+                                    Height="{DynamicResource DockTabHeight}"
                                     HorizontalAlignment="Right"
                                     Click="OnTabClick"
                                     Loaded="OnTabLoaded"

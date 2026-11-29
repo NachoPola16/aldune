@@ -1599,7 +1599,8 @@ public sealed class AppCoordinator
         if (window.WindowState != WindowState.Normal) window.WindowState = WindowState.Normal;
         var (left, top) = NoteCascade.Position(
             monitor.WorkArea, _settings?.DockEdge ?? EdgePosition.Right, Math.Max(1, deck.Count),
-            window.Width, window.Height, index, _settings?.DockAlignment ?? DockAlignment.Center);
+            window.Width, window.Height, index, _settings?.DockAlignment ?? DockAlignment.Center,
+            DockDesigns.MetricsFor(_settings?.DockDesign ?? DockDesign.Classic));
         SetWindowPosition(window, monitor.WorkArea, left, top);
         NativeMethods.ForceActivate(window);
     }
@@ -1625,7 +1626,7 @@ public sealed class AppCoordinator
             if (window.WindowState != WindowState.Normal) window.WindowState = WindowState.Normal;
 
             var (left, top) = NoteCascade.Position(area, edge, deckSize, window.Width, window.Height, index,
-                _settings?.DockAlignment ?? DockAlignment.Center);
+                _settings?.DockAlignment ?? DockAlignment.Center, DockDesigns.MetricsFor(_settings?.DockDesign ?? DockDesign.Classic));
             SetWindowPosition(window, area, left, top);
         }
 
