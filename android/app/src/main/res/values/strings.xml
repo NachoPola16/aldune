@@ -694,4 +694,5 @@
     <string name="whatsnew_346_notice">Update notice: the «new version available» card is now a single compact row, with the action and a close button, in the app\'s colours.</string>
     <string name="whatsnew_346_fold">Tags: when you fold a tag, its notes no longer linger as a ghost over the next tag\'s title while the list slides up.</string>
     <string name="whatsnew_350_polish">Tasks and Sync: a task\'s checkbox, drag grip and arrow line up with the first line of text, and the rows of the Sync panel highlight across their full width when pressed.</string>
+    <string name="whatsnew_351_tasks">Done tasks: there is a new option to delete completed tasks (off by default), and the delays to hide or delete them are a number plus a unit, from minutes to weeks, as on Windows.</string>
 </resources>

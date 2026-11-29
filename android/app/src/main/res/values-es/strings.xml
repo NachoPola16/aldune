@@ -694,4 +694,5 @@
     <string name="whatsnew_346_notice">Aviso de actualización: la tarjeta de «nueva versión disponible» es ahora una sola fila compacta, con la acción y un botón de cerrar, con los colores de la app.</string>
     <string name="whatsnew_346_fold">Etiquetas: al plegar una etiqueta, sus notas ya no se quedan como un fantasma sobre el título de la siguiente mientras la lista sube.</string>
     <string name="whatsnew_350_polish">Tareas y Sync: la casilla, el asa de arrastre y la flecha de una tarea se alinean con la primera línea de texto, y las filas del panel Sync se resaltan en todo su ancho al pulsarlas.</string>
+    <string name="whatsnew_351_tasks">Tareas hechas: hay una opción nueva para borrar las tareas completadas (desactivada por defecto), y los plazos para ocultarlas o borrarlas son un número y una unidad, de minutos a semanas, como en Windows.</string>
 </resources>

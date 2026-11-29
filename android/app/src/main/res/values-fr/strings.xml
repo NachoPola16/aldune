@@ -694,4 +694,5 @@
     <string name="whatsnew_346_notice">Avis de mise à jour : la carte « nouvelle version disponible » est maintenant une seule ligne compacte, avec l’action et un bouton de fermeture, aux couleurs de l’app.</string>
     <string name="whatsnew_346_fold">Tags : quand vous repliez un tag, ses notes ne restent plus en fantôme sur le titre du tag suivant pendant que la liste remonte.</string>
     <string name="whatsnew_350_polish">Tâches et synchro : la case, la poignée de glissement et la flèche d\'une tâche s\'alignent sur la première ligne de texte, et les lignes du panneau Synchro se surlignent sur toute la largeur à l\'appui.</string>
+    <string name="whatsnew_351_tasks">Tâches terminées : une nouvelle option permet de supprimer les tâches terminées (désactivée par défaut), et les délais pour les masquer ou les supprimer sont un nombre et une unité, de minutes à semaines, comme sur Windows.</string>
 </resources>

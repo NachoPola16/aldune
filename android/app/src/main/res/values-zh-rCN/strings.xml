@@ -694,4 +694,5 @@
     <string name="whatsnew_346_notice">更新提示：“有新版本”卡片现在是单行紧凑样式，带操作和关闭按钮，并使用应用的配色。</string>
     <string name="whatsnew_346_fold">标签：折叠标签时，列表上滑过程中其便笺不再作为残影停留在下一个标签的标题上。</string>
     <string name="whatsnew_350_polish">任务与同步：任务的复选框、拖动手柄和箭头与第一行文字对齐；同步面板的各行在按下时会整行高亮。</string>
+    <string name="whatsnew_351_tasks">已完成的任务：新增“删除已完成任务”选项（默认关闭）；隐藏或删除的等待时间改为数字加单位（从分钟到周），与 Windows 一致。</string>
 </resources>

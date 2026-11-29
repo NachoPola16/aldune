@@ -694,4 +694,5 @@
     <string name="whatsnew_346_notice">Aviso de atualização: o cartão de «nova versão disponível» agora é uma única linha compacta, com a ação e um botão de fechar, nas cores do app.</string>
     <string name="whatsnew_346_fold">Tags: ao recolher uma tag, as notas dela não ficam mais como um fantasma sobre o título da próxima enquanto a lista sobe.</string>
     <string name="whatsnew_350_polish">Tarefas e sync: a caixa, a alça de arrastar e a seta de uma tarefa se alinham com a primeira linha de texto, e as linhas do painel Sync são destacadas em toda a largura ao serem tocadas.</string>
+    <string name="whatsnew_351_tasks">Tarefas concluídas: há uma nova opção para apagar as tarefas concluídas (desativada por padrão), e os prazos para ocultá-las ou apagá-las são um número e uma unidade, de minutos a semanas, como no Windows.</string>
 </resources>
