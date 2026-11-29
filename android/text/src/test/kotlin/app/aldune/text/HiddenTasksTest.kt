@@ -63,6 +63,29 @@ class HiddenTasksTest {
         assertEquals(listOf(HiddenTasks.Span(0, 7)), spans)
     }
 
+    // «Borrar tareas hechas» (opcional): quita del texto real justo lo que «ocultar» esconderia, ni una linea mas.
+    @Test fun `removeOverdue quita solo las tareas hechas vencidas`() {
+        val text = "titulo\n☒ a\n☒ b\n☐ c\n☒ d\n"
+        val done = mapOf(keyOf("☒ a") to 0L, keyOf("☒ b") to 90 * 60_000L, keyOf("☒ d") to 0L)
+        assertEquals("titulo\n☒ b\n☐ c\n", HiddenTasks.removeOverdue(text, done, now = 2 * hour, delayMs = hour))
+    }
+
+    @Test fun `removeOverdue sin nada vencido devuelve el texto tal cual`() {
+        val text = "☒ a\n☐ b"
+        assertEquals(text, HiddenTasks.removeOverdue(text, mapOf(keyOf("☒ a") to 0L), now = 30 * 60_000L, delayMs = hour))
+        assertEquals(text, HiddenTasks.removeOverdue(text, emptyMap(), now = 99 * hour, delayMs = 0))
+    }
+
+    @Test fun `removeOverdue de la ultima linea se lleva el salto de antes y respeta CRLF`() {
+        val done = mapOf(keyOf("☒ a") to 0L)
+        assertEquals("x", HiddenTasks.removeOverdue("x\n☒ a", done, now = 0, delayMs = 0))
+        assertEquals("x\r\ny", HiddenTasks.removeOverdue("x\r\n☒ a\r\ny", done, now = 0, delayMs = 0))
+    }
+
+    @Test fun `removeOverdue puede dejar la nota vacia`() {
+        assertEquals("", HiddenTasks.removeOverdue("☒ a", mapOf(keyOf("☒ a") to 0L), now = 0, delayMs = 0))
+    }
+
     @Test fun `del texto visible al real se suma lo oculto antes`() {
         val spans = listOf(HiddenTasks.Span(2, 6), HiddenTasks.Span(10, 12))
         assertEquals(0, HiddenTasks.toRaw(0, spans))

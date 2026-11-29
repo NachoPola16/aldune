@@ -4,7 +4,8 @@ package app.aldune.domain
  * Qué hace una nota con sus tareas hechas, por nota y no por dispositivo (equivalente de `CompletedTasksPolicy` de Core). Un ajuste local no
  * sirve en una lista compartida: lo que un dispositivo oculte o borre no debe vaciarla en los demás. Viaja como campo opcional `completedTasks`
  * del contenido cifrado (solo si no es 0), sin subir el formato 4. Los números son los del JSON y los de la base: no reordenar.
- * En Android «ocultar tareas hechas» solo oculta; las políticas 1 y 2 tampoco ocultan nunca.
+ * En Android «ocultar tareas hechas» solo oculta; «borrar tareas hechas» (opcional, apagado de fábrica) sí quita la línea del texto. Las
+ * políticas 1 y 2 no ocultan ni borran nunca.
  */
 object CompletedTasksPolicy {
     /** Cada dispositivo según sus ajustes. */
@@ -33,4 +34,14 @@ object CompletedTasksPolicy {
 
     /** ¿Puede «ocultar tareas hechas» actuar sobre esta nota? Solo con la política por defecto y si el dispositivo lo tiene activado. */
     fun mayHide(policy: Int, deviceSetting: Boolean): Boolean = normalize(policy) == DEFAULT && deviceSetting
+
+    /** ¿Puede «borrar tareas hechas» (apagado de fábrica) actuar sobre esta nota? Las mismas reglas que [mayHide]: la política de la nota manda. */
+    fun mayDelete(policy: Int, deviceSetting: Boolean): Boolean = normalize(policy) == DEFAULT && deviceSetting
+
+    /** Lo que los ajustes del dispositivo hacen con las tareas hechas: los plazos solo cuentan con su interruptor encendido. */
+    data class DeviceSummary(val moveToEnd: Boolean, val hideAfterHours: Int?, val deleteAfterHours: Int?)
+
+    /** Para decirle a la nota qué significa «según mis ajustes» en vez de dejar que la persona lo adivine. */
+    fun deviceSummary(reorderOnCheck: Boolean, hideDone: Boolean, hideAfterHours: Int, deleteDone: Boolean, deleteAfterHours: Int): DeviceSummary =
+        DeviceSummary(reorderOnCheck, hideAfterHours.takeIf { hideDone }, deleteAfterHours.takeIf { deleteDone })
 }

@@ -201,7 +201,7 @@ fun NoteOptionsDialog(
                     onClick = { doneTasks = CompletedTasksPolicy.next(doneTasks); viewModel.setCompletedTasks(initial.noteId, doneTasks) },
                     Modifier.alignWithHeadings(),
                 ) {
-                    Text(stringResource(doneTasksPolicyLabel(doneTasks)))
+                    Text(doneTasksPolicyText(doneTasks, settings))
                 }
                 if (!initial.isProtected) {
                     TextButton(onClick = { historyOpen = true }, Modifier.alignWithHeadings()) { Text(stringResource(R.string.history_menu)) }

@@ -497,6 +497,17 @@
     <string name="done_tasks_default">已完成任务：按我的设置</string>
     <string name="done_tasks_keep">已完成任务：保持原位</string>
     <string name="done_tasks_end">已完成任务：移到底部</string>
+    <string name="done_tasks_section">已完成的任务</string>
+    <string name="delete_done_tasks">删除已完成的任务</string>
+    <string name="delete_done_tasks_hint">默认关闭。超过设定时间后，该任务会从便笺文本中删除，并同步到你的其他设备。这发生在打开便笺时，而不是在后台。</string>
+    <string name="delete_done_after">删除时间</string>
+    <string name="done_tasks_default_detail">已完成任务：按我的设置（%1$s）</string>
+    <string name="done_part_move">移到底部</string>
+    <string name="done_part_stay">保持原位</string>
+    <string name="done_part_hide">%1$s后隐藏</string>
+    <string name="done_part_delete">%1$s后删除</string>
+    <string name="done_hours">%1$d 小时</string>
+    <string name="done_parts_join">%1$s，%2$s</string>
     <string name="history_menu">版本历史…</string>
     <string name="history_title">版本历史</string>
     <string name="history_hint">最多保留 20 个早期版本，仅保存在此设备上。恢复时会先保存当前文本，因此可以撤销。</string>
