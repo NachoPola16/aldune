@@ -53,6 +53,7 @@ internal static class Program
             RunDockRound24(dock, settings, coordinator, repository);
             RunDockAnimation(dock, settings);
             RunViewLabelFoldDuringSwap(dock, settings, coordinator);
+            RunViewLabelLeavesWithFan(dock, settings, coordinator);
             RunTagSelection(dock, settings);
             // The two scenarios below take the real mouse, grab the real screen and activate note windows (they steal keyboard focus):
             // ALDUNE_SMOKE_QUIET=1 skips them so the suite can run while someone is working at the PC.
@@ -252,6 +253,34 @@ internal static class Program
         settings.DockAnimation = DockAnimationMode.Normal;
         Pump(TimeSpan.FromMilliseconds(700));
         Console.WriteLine("PASS: view label does not appear after the dock folds during a change of view");
+    }
+
+    /// <summary>A label that is up for a change of view goes down with the fan: it used to wait for its own 1.1 s timer (and then fade slower than the fan).</summary>
+    private static void RunViewLabelLeavesWithFan(EdgeDockWindow dock, AppSettings settings, AppCoordinator coordinator)
+    {
+        var state = Field<FanStateMachine>(dock, "_fanState");
+        var cycle = typeof(EdgeDockWindow).GetMethod("CycleDockView", PrivateInstance)!;
+        bool LabelVisible() => typeof(EdgeDockWindow).GetField("_viewLabelPopup", PrivateInstance)!.GetValue(dock) is Popup { IsOpen: true, Child.Opacity: > 0.05 };
+        settings.DockAnimation = DockAnimationMode.Normal;
+        settings.DockViewLabel = DockViewLabelMode.WhenChanging; // not fixed: only its timer would take it down
+        settings.KeepDockOpen = true;
+        coordinator.SetDockView(DockViewKind.Active, null);
+        Pump(TimeSpan.FromMilliseconds(700));
+        state.PointerEntered();
+        Pump(TimeSpan.FromMilliseconds(400));
+        cycle.Invoke(dock, [1, true]);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (!LabelVisible() && clock.ElapsedMilliseconds < 1000) Pump(TimeSpan.FromMilliseconds(10));
+        Check(LabelVisible(), "A change of view shows the view name while the fan is open");
+        settings.KeepDockOpen = false;
+        state.PointerLeft();
+        state.CollapseTimerElapsed();
+        Pump(TimeSpan.FromMilliseconds(300)); // the fan crossfade is 170 ms; the label's own timer is 1100 ms
+        Check(!LabelVisible(), "The view name is gone 300 ms after the fan folds (it leaves with the dock, not on its own timer)");
+        settings.DockViewLabel = DockViewLabelMode.WhenFiltered;
+        coordinator.SetDockView(DockViewKind.Active, null);
+        Pump(TimeSpan.FromMilliseconds(700));
+        Console.WriteLine("PASS: view label leaves together with the fan");
     }
 
     private static void RunDockRound24(EdgeDockWindow dock, AppSettings settings, AppCoordinator coordinator, NotesRepository repository)

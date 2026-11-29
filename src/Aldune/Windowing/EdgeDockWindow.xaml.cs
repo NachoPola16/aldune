@@ -898,6 +898,14 @@ public partial class EdgeDockWindow : Window
         UpdateWheelHook();
         // The pinned view label follows the fan: up when it opens, down when it folds (after this layout pass).
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(RefreshViewLabel));
+        // Folding takes the label down together with the fan, not later: left to RefreshViewLabel it waited for its own 1.1 s timer (a label shown
+        // for a change of view) and then faded out slower (280 ms) than the fan (140-170 ms).
+        if (!_fanState.IsExpanded && _noteCount > 0 && _viewLabelPopup is { IsOpen: true })
+        {
+            _viewLabelTimer.Stop();
+            _viewLabelHold = false;
+            FadeViewLabel(show: false, milliseconds: IsTopBottomEdge ? 140 : 170);
+        }
         // Sin notas no hay tira de reposo que ensenar — quedaba un pegote oscuro diminuto en el
         // canto, sin nada dentro y sin decir nada — ni abanico que desplegar. Se muestran los
         // botones directamente: son la unica accion posible en ese estado, y ademas la unica forma
