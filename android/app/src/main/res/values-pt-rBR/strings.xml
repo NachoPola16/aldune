@@ -497,6 +497,17 @@
     <string name="done_tasks_default">Tarefas feitas: conforme minhas configurações</string>
     <string name="done_tasks_keep">Tarefas feitas: ficam no lugar</string>
     <string name="done_tasks_end">Tarefas feitas: descem para o fim</string>
+    <string name="done_tasks_section">Tarefas feitas</string>
+    <string name="delete_done_tasks">Apagar tarefas concluídas</string>
+    <string name="delete_done_tasks_hint">Desligado por padrão. Passado o prazo, a tarefa é removida do texto da nota e a mudança é sincronizada com seus outros dispositivos. Acontece ao abrir a nota, não em segundo plano.</string>
+    <string name="delete_done_after">Apagar depois de</string>
+    <string name="done_tasks_default_detail">Tarefas feitas: conforme minhas configurações (%1$s)</string>
+    <string name="done_part_move">descem para o fim</string>
+    <string name="done_part_stay">ficam no lugar</string>
+    <string name="done_part_hide">ocultas depois de %1$s</string>
+    <string name="done_part_delete">apagadas depois de %1$s</string>
+    <string name="done_hours">%1$d h</string>
+    <string name="done_parts_join">%1$s, %2$s</string>
     <string name="history_menu">Histórico de versões…</string>
     <string name="history_title">Histórico de versões</string>
     <string name="history_hint">Até 20 versões anteriores, guardadas apenas neste dispositivo. Restaurar guarda antes o texto atual, então dá para desfazer.</string>

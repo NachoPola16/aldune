@@ -497,6 +497,17 @@
     <string name="done_tasks_default">Done tasks: as in my settings</string>
     <string name="done_tasks_keep">Done tasks: stay in place</string>
     <string name="done_tasks_end">Done tasks: move to the bottom</string>
+    <string name="done_tasks_section">Done tasks</string>
+    <string name="delete_done_tasks">Delete completed tasks</string>
+    <string name="delete_done_tasks_hint">Off by default. After the delay the task is removed from the note\'s text, and the change syncs to your other devices. It happens when you open the note, not in the background.</string>
+    <string name="delete_done_after">Delete after</string>
+    <string name="done_tasks_default_detail">Done tasks: as in my settings (%1$s)</string>
+    <string name="done_part_move">move to the bottom</string>
+    <string name="done_part_stay">stay in place</string>
+    <string name="done_part_hide">hidden after %1$s</string>
+    <string name="done_part_delete">deleted after %1$s</string>
+    <string name="done_hours">%1$d h</string>
+    <string name="done_parts_join">%1$s, %2$s</string>
     <string name="history_menu">Version history…</string>
     <string name="history_title">Version history</string>
     <string name="history_hint">Up to 20 earlier versions, kept on this device only. Restoring first saves the current text, so you can undo it.</string>

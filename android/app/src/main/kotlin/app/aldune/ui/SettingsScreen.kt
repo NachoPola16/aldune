@@ -316,6 +316,10 @@ fun SettingsScreen(viewModel: NotesViewModel, onClose: () -> Unit) {
                     SwitchRow(stringResource(R.string.live_markdown), stringResource(R.string.live_markdown_hint), settings.liveMarkdown) { on ->
                         viewModel.updateSettings { it.copy(liveMarkdown = on) }
                     }
+                    // The three switches for done tasks together under their own heading: «hide» used to be the last row of a long list and was hard
+                    // to find. A note can override all of them from its menu («Done tasks: …»).
+                    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                    GroupLabel(stringResource(R.string.done_tasks_section))
                     SwitchRow(stringResource(R.string.reorder_on_check), stringResource(R.string.reorder_on_check_hint), settings.reorderOnCheck) { on ->
                         viewModel.updateSettings { it.copy(reorderOnCheck = on) }
                     }
@@ -326,6 +330,15 @@ fun SettingsScreen(viewModel: NotesViewModel, onClose: () -> Unit) {
                         GroupLabel(stringResource(R.string.hide_done_after))
                         for ((hours, label) in HIDE_AFTER_OPTIONS) {
                             Choice(stringResource(label), settings.hideDoneAfterHours == hours) { viewModel.updateSettings { it.copy(hideDoneAfterHours = hours) } }
+                        }
+                    }
+                    SwitchRow(stringResource(R.string.delete_done_tasks), stringResource(R.string.delete_done_tasks_hint), settings.deleteDoneTasks) { on ->
+                        viewModel.updateSettings { it.copy(deleteDoneTasks = on) }
+                    }
+                    if (settings.deleteDoneTasks) {
+                        GroupLabel(stringResource(R.string.delete_done_after))
+                        for ((hours, label) in HIDE_AFTER_OPTIONS) {
+                            Choice(stringResource(label), settings.deleteDoneAfterHours == hours) { viewModel.updateSettings { it.copy(deleteDoneAfterHours = hours) } }
                         }
                     }
                 }

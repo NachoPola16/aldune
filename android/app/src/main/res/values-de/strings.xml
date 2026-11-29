@@ -497,6 +497,17 @@
     <string name="done_tasks_default">Erledigte Aufgaben: wie in meinen Einstellungen</string>
     <string name="done_tasks_keep">Erledigte Aufgaben: bleiben an ihrem Platz</string>
     <string name="done_tasks_end">Erledigte Aufgaben: wandern nach unten</string>
+    <string name="done_tasks_section">Erledigte Aufgaben</string>
+    <string name="delete_done_tasks">Erledigte Aufgaben löschen</string>
+    <string name="delete_done_tasks_hint">Standardmäßig aus. Nach der Frist wird die Aufgabe aus dem Notiztext entfernt, und die Änderung wird mit deinen anderen Geräten synchronisiert. Das passiert beim Öffnen der Notiz, nicht im Hintergrund.</string>
+    <string name="delete_done_after">Löschen nach</string>
+    <string name="done_tasks_default_detail">Erledigte Aufgaben: wie in meinen Einstellungen (%1$s)</string>
+    <string name="done_part_move">wandern nach unten</string>
+    <string name="done_part_stay">bleiben an ihrem Platz</string>
+    <string name="done_part_hide">ausgeblendet nach %1$s</string>
+    <string name="done_part_delete">gelöscht nach %1$s</string>
+    <string name="done_hours">%1$d Std.</string>
+    <string name="done_parts_join">%1$s, %2$s</string>
     <string name="history_menu">Versionsverlauf…</string>
     <string name="history_title">Versionsverlauf</string>
     <string name="history_hint">Bis zu 20 frühere Versionen, nur auf diesem Gerät gespeichert. Beim Wiederherstellen wird zuerst der aktuelle Text gesichert, sodass man es rückgängig machen kann.</string>

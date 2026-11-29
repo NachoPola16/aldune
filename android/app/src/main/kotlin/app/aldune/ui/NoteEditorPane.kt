@@ -471,16 +471,31 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     // traducen de vuelta al texto real. Una protegida no apunta nada: no se guarda ni un rastro de su contenido fuera de ella.
     val hideActive = CompletedTasksPolicy.mayHide(doneTasksPolicy, settings.hideDoneTasks) && !protectedNote
     val hideDelayMs = settings.hideDoneAfterHours * 3_600_000L
+    // «Borrar tareas hechas» (apagado de fábrica): a diferencia de ocultar, QUITA la línea del texto real, y la sync lleva el cambio a los demás
+    // dispositivos. Usa el mismo apunte de cuándo se marcó cada tarea. Solo actúa con la nota abierta (al abrirla y mientras se edita), no en
+    // segundo plano; una tarea hecha que este dispositivo no había visto marcada empieza a contar al verla por primera vez.
+    val deleteActive = CompletedTasksPolicy.mayDelete(doneTasksPolicy, settings.deleteDoneTasks) && !protectedNote
+    val deleteDelayMs = settings.deleteDoneAfterHours * 3_600_000L
     val completedStore = remember { CompletedTasksStore(context) }
     var completed by remember(key) { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var showDone by remember(key) { mutableStateOf(false) }
-    LaunchedEffect(key, hideActive, loaded) {
-        if (!hideActive || !loaded) return@LaunchedEffect
+    LaunchedEffect(key, hideActive, deleteActive, deleteDelayMs, loaded) {
+        if (!(hideActive || deleteActive) || !loaded) return@LaunchedEffect
         snapshotFlow { state.text.toString() }.collect { current ->
             val stored = completedStore.load(key)
-            val tracked = HiddenTasks.track(current, stored, System.currentTimeMillis())
+            val nowMs = System.currentTimeMillis()
+            val tracked = HiddenTasks.track(current, stored, nowMs)
             if (tracked != stored) completedStore.save(key, tracked)
             if (tracked != completed) completed = tracked
+            if (deleteActive) {
+                val spans = HiddenTasks.hiddenSpans(current, tracked, nowMs, deleteDelayMs)
+                if (spans.isNotEmpty()) {
+                    // The caret moves up by what was removed before it (and to the start of a removed stretch it was inside).
+                    fun shifted(index: Int): Int = spans.fold(index) { i, s -> if (index >= s.end) i - s.length else if (index > s.start) i - (index - s.start) else i }
+                    val selection = state.selection
+                    commit(HiddenTasks.removeOverdue(current, tracked, nowMs, deleteDelayMs), TextRange(shifted(selection.start), shifted(selection.end)))
+                }
+            }
         }
     }
     val now = System.currentTimeMillis()
@@ -728,7 +743,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                     )
                     // Un elemento que cicla, sin avisos: el propio texto dice el estado. El menú se cierra al pulsarlo, como los demás.
                     DropdownMenuItem(
-                        text = { Text(stringResource(doneTasksPolicyLabel(doneTasksPolicy))) },
+                        text = { Text(doneTasksPolicyText(doneTasksPolicy, settings)) },
                         onClick = {
                             topMenu = false
                             scope.launch {

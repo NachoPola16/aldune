@@ -83,6 +83,13 @@ data class AppSettings(
     val syncInBackground: Boolean = true,
     /** Esconder en el editor las tareas hechas pasado un plazo (`HiddenTasks`). El texto no cambia: se pueden volver a enseñar. */
     val hideDoneTasks: Boolean = false,
+    /**
+     * Quitar del texto las tareas hechas pasado un plazo (`HiddenTasks.removeOverdue`). Apagado de fábrica: es una edición automática del texto
+     * de la nota y la sync la lleva a los demás dispositivos. Actúa al abrir la nota (y mientras está abierta), no en segundo plano.
+     */
+    val deleteDoneTasks: Boolean = false,
+    /** Horas que una tarea hecha se queda en el texto antes de borrarse. Por defecto una semana. */
+    val deleteDoneAfterHours: Int = 168,
     /** Orden propio de las etiquetas (codificado con `TagOrder.encode`); vacío = alfabético. Local: no viaja por la sync. */
     val tagOrder: String = "",
     /** El color que cada etiqueta da a sus notas (`TagColors.encode`). Local: no viaja por la sync; lo que viaja es el color de cada nota. */
@@ -204,6 +211,8 @@ class SettingsStore(context: Context) {
             reminderIncludesTasks = prefs.getBoolean(REMINDER_INCLUDES_TASKS, d.reminderIncludesTasks),
             syncInBackground = prefs.getBoolean(SYNC_IN_BACKGROUND, d.syncInBackground),
             hideDoneTasks = prefs.getBoolean(HIDE_DONE_TASKS, d.hideDoneTasks),
+            deleteDoneTasks = prefs.getBoolean(DELETE_DONE_TASKS, d.deleteDoneTasks),
+            deleteDoneAfterHours = prefs.getInt(DELETE_DONE_AFTER_HOURS, d.deleteDoneAfterHours).coerceIn(1, 24 * 365),
             tagOrder = prefs.getString(TAG_ORDER, d.tagOrder) ?: d.tagOrder,
             tagColors = prefs.getString(TAG_COLORS, d.tagColors) ?: d.tagColors,
             knownTags = prefs.getString(KNOWN_TAGS, d.knownTags) ?: d.knownTags,
@@ -307,6 +316,8 @@ class SettingsStore(context: Context) {
             .putBoolean(REMINDER_INCLUDES_TASKS, settings.reminderIncludesTasks)
             .putBoolean(SYNC_IN_BACKGROUND, settings.syncInBackground)
             .putBoolean(HIDE_DONE_TASKS, settings.hideDoneTasks)
+            .putBoolean(DELETE_DONE_TASKS, settings.deleteDoneTasks)
+            .putInt(DELETE_DONE_AFTER_HOURS, settings.deleteDoneAfterHours)
             .putString(TAG_ORDER, settings.tagOrder)
             .putString(TAG_COLORS, settings.tagColors)
             .putString(KNOWN_TAGS, settings.knownTags)
@@ -396,6 +407,8 @@ class SettingsStore(context: Context) {
         const val REMINDER_INCLUDES_TASKS = "reminderIncludesTasks"
         const val SYNC_IN_BACKGROUND = "syncInBackground"
         const val HIDE_DONE_TASKS = "hideDoneTasks"
+        const val DELETE_DONE_TASKS = "deleteDoneTasks"
+        const val DELETE_DONE_AFTER_HOURS = "deleteDoneAfterHours"
         const val TAG_ORDER = "tagOrder"
         const val TAG_COLORS = "tagColors"
         const val KNOWN_TAGS = "knownTags"

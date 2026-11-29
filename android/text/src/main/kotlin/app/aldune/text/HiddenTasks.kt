@@ -3,8 +3,9 @@ package app.aldune.text
 import java.security.MessageDigest
 
 /**
- * «Ocultar tareas hechas» (solo Android). A diferencia de Windows, que borra la línea pasado el plazo, aquí el texto no cambia nunca:
- * las líneas se esconden al dibujar el editor y un interruptor las vuelve a enseñar. Por eso la sync no se entera.
+ * «Ocultar tareas hechas» (solo Android). A diferencia de Windows, que borra la línea pasado el plazo, aquí el texto no cambia:
+ * las líneas se esconden al dibujar el editor y un interruptor las vuelve a enseñar. Por eso la sync no se entera. El ajuste aparte
+ * «borrar tareas hechas» (apagado de fábrica) sí quita la línea con [removeOverdue], con el mismo apunte de cuándo se marcó.
  *
  * Cuándo se marcó cada tarea se guarda aparte y solo en este dispositivo (clave → milisegundos). La clave es un hash del contenido de la
  * tarea, sin casilla ni sangría, como en Windows: aguanta que cambie la posición de la línea, y desmarcar y volver a marcar reinicia el reloj.
@@ -38,6 +39,19 @@ object HiddenTasks {
     /** Los tramos de [text] que ocultar: tareas hechas con registro cuyo plazo [delayMs] ya venció. Ordenados y sin solaparse. */
     fun hiddenSpans(text: String, completedAt: Map<String, Long>, now: Long, delayMs: Long): List<Span> =
         merge(hiddenLines(text, completedAt, now, delayMs))
+
+    /**
+     * [text] sin las tareas hechas cuyo plazo [delayMs] ya venció: lo mismo que esconde «ocultar», pero de verdad. Es lo que hace el ajuste
+     * opcional «borrar las tareas hechas» (apagado de fábrica): el texto cambia y la sync lleva el cambio a los demás dispositivos. Si no
+     * vence ninguna devuelve el mismo [text].
+     */
+    fun removeOverdue(text: String, completedAt: Map<String, Long>, now: Long, delayMs: Long): String {
+        val spans = hiddenSpans(text, completedAt, now, delayMs)
+        if (spans.isEmpty()) return text
+        val out = StringBuilder(text)
+        for (span in spans.asReversed()) out.delete(span.start, span.end)
+        return out.toString()
+    }
 
     /** Cuántas tareas se ocultan (las líneas, antes de juntar los tramos seguidos). */
     fun hiddenCount(text: String, completedAt: Map<String, Long>, now: Long, delayMs: Long): Int =

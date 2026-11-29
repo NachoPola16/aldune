@@ -497,6 +497,17 @@
     <string name="done_tasks_default">Attività completate: come nelle mie impostazioni</string>
     <string name="done_tasks_keep">Attività completate: restano dove sono</string>
     <string name="done_tasks_end">Attività completate: vanno in fondo</string>
+    <string name="done_tasks_section">Attività completate</string>
+    <string name="delete_done_tasks">Elimina le attività completate</string>
+    <string name="delete_done_tasks_hint">Disattivato per impostazione predefinita. Scaduto il termine, l\'attività viene rimossa dal testo della nota e la modifica si sincronizza con gli altri dispositivi. Succede all\'apertura della nota, non in background.</string>
+    <string name="delete_done_after">Elimina dopo</string>
+    <string name="done_tasks_default_detail">Attività completate: come nelle mie impostazioni (%1$s)</string>
+    <string name="done_part_move">vanno in fondo</string>
+    <string name="done_part_stay">restano dove sono</string>
+    <string name="done_part_hide">nascoste dopo %1$s</string>
+    <string name="done_part_delete">eliminate dopo %1$s</string>
+    <string name="done_hours">%1$d h</string>
+    <string name="done_parts_join">%1$s, %2$s</string>
     <string name="history_menu">Cronologia delle versioni…</string>
     <string name="history_title">Cronologia delle versioni</string>
     <string name="history_hint">Fino a 20 versioni precedenti, conservate solo su questo dispositivo. Il ripristino salva prima il testo attuale, così puoi annullarlo.</string>

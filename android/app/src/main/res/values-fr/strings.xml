@@ -497,6 +497,17 @@
     <string name="done_tasks_default">Tâches faites : selon mes réglages</string>
     <string name="done_tasks_keep">Tâches faites : restent en place</string>
     <string name="done_tasks_end">Tâches faites : descendent en bas</string>
+    <string name="done_tasks_section">Tâches faites</string>
+    <string name="delete_done_tasks">Supprimer les tâches faites</string>
+    <string name="delete_done_tasks_hint">Désactivé par défaut. Passé le délai, la tâche est retirée du texte de la note et le changement est synchronisé avec vos autres appareils. Cela se fait à l\'ouverture de la note, pas en arrière-plan.</string>
+    <string name="delete_done_after">Supprimer après</string>
+    <string name="done_tasks_default_detail">Tâches faites : selon mes réglages (%1$s)</string>
+    <string name="done_part_move">descendent en bas</string>
+    <string name="done_part_stay">restent en place</string>
+    <string name="done_part_hide">masquées après %1$s</string>
+    <string name="done_part_delete">supprimées après %1$s</string>
+    <string name="done_hours">%1$d h</string>
+    <string name="done_parts_join">%1$s, %2$s</string>
     <string name="history_menu">Historique des versions…</string>
     <string name="history_title">Historique des versions</string>
     <string name="history_hint">Jusqu\'à 20 versions précédentes, conservées sur cet appareil uniquement. Restaurer enregistre d\'abord le texte actuel, ce qui permet d\'annuler.</string>
