@@ -696,4 +696,5 @@
     <string name="done_rule_delete">经过一段时间后删除…</string>
     <string name="done_rule_after">等待时间</string>
     <string name="done_rule_delete_notice">此便笺的已完成任务将在所有拥有该便笺的设备上于%1$s后删除。可从便笺的版本历史中恢复。</string>
+    <string name="whatsnew_400_rule">已完成的任务：便笺现在可以在各自设定的时间（1 小时到 1 年）后自动删除已完成的任务，并对所有拥有该便笺的设备生效，非常适合共享清单。在便笺菜单的“已完成的任务”中选择。共享该便笺的所有人都需要更新。</string>
 </resources>

@@ -696,4 +696,5 @@
     <string name="done_rule_delete">一定時間後に削除…</string>
     <string name="done_rule_after">削除までの時間</string>
     <string name="done_rule_delete_notice">このノートの完了したタスクは、ノートを持つすべての端末で%1$s後に削除されます。ノートのバージョン履歴から復元できます。</string>
+    <string name="whatsnew_400_rule">完了したタスク: ノートごとに、独自の時間(1時間〜1年)が過ぎると完了したタスクを自動で削除できるようになりました。ノートを持つすべての端末に適用されるため、共有リストに便利です。ノートのメニューの「完了したタスク」で選びます。ノートを共有する全員のアップデートが必要です。</string>
 </resources>

@@ -696,4 +696,5 @@
     <string name="done_rule_delete">Elimina dopo…</string>
     <string name="done_rule_after">Dopo</string>
     <string name="done_rule_delete_notice">Le attività completate di questa nota verranno eliminate, su tutti i dispositivi che la hanno, dopo %1$s. Puoi recuperarle dalla cronologia delle versioni della nota.</string>
+    <string name="whatsnew_400_rule">Attività completate: una nota può ora eliminare da sola le proprie attività completate dopo un tempo suo (da 1 ora a 1 anno), su tutti i dispositivi che la hanno: ideale per una lista condivisa. Si sceglie nel menu della nota, sotto «Attività completate». Chi condivide la nota deve aggiornare.</string>
 </resources>

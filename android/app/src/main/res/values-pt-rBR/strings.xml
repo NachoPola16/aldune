@@ -696,4 +696,5 @@
     <string name="done_rule_delete">Apagar após…</string>
     <string name="done_rule_after">Após</string>
     <string name="done_rule_delete_notice">As tarefas concluídas desta nota serão apagadas, em todos os dispositivos que a têm, após %1$s. Você pode recuperá-las pelo histórico de versões da nota.</string>
+    <string name="whatsnew_400_rule">Tarefas concluídas: uma nota agora pode apagar sozinha as suas tarefas concluídas após um prazo próprio (de 1 hora a 1 ano), em todos os dispositivos que a têm: ideal para uma lista compartilhada. Escolha no menu da nota, em «Tarefas concluídas». Todos que compartilham a nota precisam atualizar.</string>
 </resources>
