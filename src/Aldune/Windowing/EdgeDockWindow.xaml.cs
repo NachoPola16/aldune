@@ -97,6 +97,8 @@ public partial class EdgeDockWindow : Window
 
     private IntPtr _hwnd;
     private IntPtr _keyboardHook;
+    // Set once the dock is being closed: no hook may be installed after that, and a hook proc that still gets called only passes the event on.
+    private bool _closed;
 
     // La ventana no se redimensiona nunca (ver EdgeGeometry): siempre ocupa WindowRect. Animar
     // Left/Top/Width/Height de un HWND obliga a WPF a rehacer el layout en cada frame intermedio, y
@@ -220,7 +222,7 @@ public partial class EdgeDockWindow : Window
         {
             _hwnd = new WindowInteropHelper(this).Handle;
             NativeMethods.MakeNonActivating(_hwnd);
-            _keyboardHook = NativeMethods.InstallKeyboardHook(_keyboardHookProc);
+            if (!_closed) _keyboardHook = NativeMethods.InstallKeyboardHook(_keyboardHookProc);
             ApplyWindowRect();
         };
 
@@ -233,7 +235,13 @@ public partial class EdgeDockWindow : Window
         _openAllToggle = new PopupToggle(OpenAllMenuPopup);
         _dockViewToggle = new PopupToggle(DockViewPopup);
         _tabMenuToggle = new PopupToggle(TabMenuPopup);
-        Closed += (_, _) => _autoScroll.Stop();
+        Closed += (_, _) =>
+        {
+            _autoScroll.Stop();
+            // PrepareForClose is the normal path, but a dock closed any other way must not leave its hooks in the chain.
+            if (!_closed) Aldune.Interop.AppLog.Write("dock", "A dock closed without PrepareForClose; its hooks were released on Closed.");
+            ReleaseAllHooks();
+        };
 
         foreach (var popup in DockPopups)
         {
@@ -1970,6 +1978,7 @@ public partial class EdgeDockWindow : Window
 
     private IntPtr OnGlobalKeyboardHook(int code, IntPtr message, IntPtr data)
     {
+        if (_closed) return NativeMethods.ContinueHook(IntPtr.Zero, code, message, data);
         // Esc durante un arrastre lo cancela, esté el cursor donde esté: el gesto puede haber salido
         // del dock. Se lo come para que no llegue también a la aplicación que tiene el foco.
         if (code >= 0 && _dragging
@@ -2351,7 +2360,7 @@ public partial class EdgeDockWindow : Window
     {
         if (WantsWheelHook)
         {
-            if (_wheelHook == IntPtr.Zero) _wheelHook = NativeMethods.InstallMouseHook(_wheelHookProc);
+            if (_wheelHook == IntPtr.Zero && !_closed) _wheelHook = NativeMethods.InstallMouseHook(_wheelHookProc);
         }
         else if (!WheelSessionActive && !_wheelSessionTimer.IsEnabled)
         {
@@ -2374,6 +2383,7 @@ public partial class EdgeDockWindow : Window
 
     private void BeginWheelSession()
     {
+        if (_closed) return;
         if (_wheelHook == IntPtr.Zero)
         {
             // The zone is what the dock covers NOW (before the view changes), in physical pixels.
@@ -2399,6 +2409,7 @@ public partial class EdgeDockWindow : Window
 
     private IntPtr OnWheelHook(int code, IntPtr message, IntPtr data)
     {
+        if (_closed) return NativeMethods.ContinueHook(IntPtr.Zero, code, message, data);
         if (code >= 0 && NativeMethods.IsMouseWheel(message) && (WheelSessionActive || WantsWheelHook) && _settings is { WheelChangesDockView: true })
         {
             // Without a session the zone is where the dock is right now; with one, where it was when the session began (the dock may have shrunk).
@@ -3824,7 +3835,7 @@ public partial class EdgeDockWindow : Window
 
     private void WatchClicksOutside()
     {
-        if (_mouseHook == IntPtr.Zero) _mouseHook = NativeMethods.InstallMouseHook(_mouseHookProc);
+        if (_mouseHook == IntPtr.Zero && !_closed) _mouseHook = NativeMethods.InstallMouseHook(_mouseHookProc);
     }
 
     private void StopWatchingClicksOutside()
@@ -3835,6 +3846,7 @@ public partial class EdgeDockWindow : Window
 
     private IntPtr OnGlobalMouseHook(int code, IntPtr message, IntPtr data)
     {
+        if (_closed) return NativeMethods.ContinueHook(IntPtr.Zero, code, message, data);
         if (code >= 0 && NativeMethods.IsMouseButtonDown(message))
         {
             var point = NativeMethods.MouseHookPoint(data);
@@ -4049,6 +4061,13 @@ public partial class EdgeDockWindow : Window
         _syncFeedbackTimer.Stop();
         StopSmoothScroll();
         _openAllMenuTopmostTimer.Stop();
+        ReleaseAllHooks();
+    }
+
+    private void ReleaseAllHooks()
+    {
+        _closed = true;
+        UninstallWheelHook();
         NativeMethods.UninstallHook(_keyboardHook);
         _keyboardHook = IntPtr.Zero;
         StopWatchingClicksOutside();
