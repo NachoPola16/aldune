@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Aldune.Core;
 using Xunit;
@@ -63,6 +64,100 @@ public class DockMetricsTests
         Assert.Equal(DockDesign.Classic, new AppSettings().DockDesign);
         // A value this version does not know (a settings.json from a newer one) falls back to Classic instead of throwing.
         Assert.Equal(DockMetrics.Classic, DockDesigns.MetricsFor((DockDesign)999));
+    }
+
+    // The measures of the spec (docs/specs/2026-11-28-customizable-dock-design.md, §3); the sizes are provisional until the final visual polish.
+    [Theory]
+    [InlineData(DockDesign.Classic, 208, 52, 8, true)]
+    [InlineData(DockDesign.Compact, 176, 40, 6, true)]
+    [InlineData(DockDesign.Round, 200, 48, 8, true)]
+    [InlineData(DockDesign.Minimal, 150, 34, 6, false)]
+    public void EachDesign_HasTheMeasuresOfTheSpec(DockDesign design, double width, double height, double gap, bool preview)
+    {
+        var m = DockDesigns.MetricsFor(design);
+        Assert.Equal(width, m.TabWidth);
+        Assert.Equal(height, m.TabHeight);
+        Assert.Equal(gap, m.TabGap);
+        Assert.Equal(preview, m.ShowsPreview);
+    }
+
+    [Fact]
+    public void EveryDesign_HasCoherentMeasures()
+    {
+        foreach (var design in Enum.GetValues<DockDesign>())
+        {
+            var m = DockDesigns.MetricsFor(design);
+            Assert.True(m.TabWidth > 0 && m.TabHeight > 0 && m.TabGap >= 0, $"{design}: size");
+            Assert.True(m.MinPitch > 0 && m.MinPitch <= m.NaturalPitch, $"{design}: the minimum pitch {m.MinPitch} must not pass the natural one {m.NaturalPitch}");
+            Assert.True(m.FontScale > 0 && m.FontScale <= 1.0, $"{design}: font scale {m.FontScale}");
+            // A tab narrower than this would not hold its own title next to the badges.
+            Assert.True(m.TabWidth >= 140, $"{design}: tab too narrow");
+        }
+    }
+
+    // Approximate line heights of the tab's text at Classic size (12 pt title, 11 pt preview), scaled with the design's font.
+    private static double TitleLine(DockMetrics m) => 16 * m.FontScale;
+    private static double PreviewLine(DockMetrics m) => 15 * m.FontScale;
+
+    [Fact]
+    public void ClassicLayout_IsTheOneOfAlways()
+    {
+        Assert.Equal(9, DockMetrics.Classic.LabelTop);
+        Assert.Equal(29, DockMetrics.Classic.WaveTop);      // centre of the preview line: where the waveform of the tinted skin sits today
+        Assert.Equal(12, DockMetrics.Classic.TitleFontSize);
+        Assert.Equal(11, DockMetrics.Classic.PreviewFontSize);
+    }
+
+    [Fact]
+    public void EveryDesign_FitsItsTextInsideItsTab()
+    {
+        foreach (var design in Enum.GetValues<DockDesign>())
+        {
+            var m = DockDesigns.MetricsFor(design);
+            if (m.ShowsPreview)
+                Assert.True(m.LabelTop + TitleLine(m) + 2 + PreviewLine(m) + 3 <= m.TabHeight, $"{design}: title and preview do not fit in {m.TabHeight}");
+        }
+    }
+
+    [Fact]
+    public void EveryDesign_KeepsTheTitleVisibleWhenTheTabsOverlap()
+    {
+        // At the minimum pitch only the top strip of a tab shows: its title line has to be inside it, or the fan stops saying which note is which.
+        foreach (var design in Enum.GetValues<DockDesign>())
+        {
+            var m = DockDesigns.MetricsFor(design);
+            double titleBottom = m.ShowsPreview ? m.LabelTop + TitleLine(m) : (m.TabHeight - TitleLine(m)) / 2 + TitleLine(m);
+            Assert.True(titleBottom <= m.MinPitch + 1e-6, $"{design}: the title ends at {titleBottom} but only {m.MinPitch} stays visible");
+        }
+    }
+
+    [Fact]
+    public void ClassicIsTheOnlyDesignWithTheFullFont_AndTheOthersNeverGrowThePreview()
+    {
+        Assert.Equal(1.0, DockMetrics.Classic.FontScale);
+        Assert.True(DockMetrics.Classic.ShowsPreview);
+        Assert.False(DockDesigns.MetricsFor(DockDesign.Minimal).ShowsPreview);
+    }
+
+    // The Round design brings round corners with it, but whatever the user picked for the corners wins.
+    [Theory]
+    [InlineData(DockDesign.Classic, DockCornerStyle.FollowLook, DockCornerStyle.FollowLook)]
+    [InlineData(DockDesign.Compact, DockCornerStyle.FollowLook, DockCornerStyle.FollowLook)]
+    [InlineData(DockDesign.Minimal, DockCornerStyle.FollowLook, DockCornerStyle.FollowLook)]
+    [InlineData(DockDesign.Round, DockCornerStyle.FollowLook, DockCornerStyle.Round)]
+    [InlineData(DockDesign.Round, DockCornerStyle.Square, DockCornerStyle.Square)]
+    [InlineData(DockDesign.Round, DockCornerStyle.Soft, DockCornerStyle.Soft)]
+    [InlineData(DockDesign.Round, DockCornerStyle.Round, DockCornerStyle.Round)]
+    [InlineData(DockDesign.Classic, DockCornerStyle.Round, DockCornerStyle.Round)]
+    public void EffectiveCorners_RoundBringsRoundCorners_ButAnExplicitChoiceWins(DockDesign design, DockCornerStyle chosen, DockCornerStyle expected) =>
+        Assert.Equal(expected, DockDesigns.EffectiveCorners(design, chosen));
+
+    [Fact]
+    public void RoundDesign_WithTheLookSquare_StillGetsRoundCornersUnlessTheUserChoseSquare()
+    {
+        // «Square corners» of the app look is not a choice made for the dock: the design asks for its pill shape.
+        Assert.Equal(2.0, DockCorners.Scale(DockDesigns.EffectiveCorners(DockDesign.Round, DockCornerStyle.FollowLook), lookSquare: true));
+        Assert.Equal(0.0, DockCorners.Scale(DockDesigns.EffectiveCorners(DockDesign.Round, DockCornerStyle.Square), lookSquare: false));
     }
 
     public static IEnumerable<object[]> Combos() =>

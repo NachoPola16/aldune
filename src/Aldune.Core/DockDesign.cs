@@ -6,5 +6,8 @@
 /// </summary>
 public enum DockDesign
 {
-    Classic = 0
+    Classic = 0,
+    Compact = 1,
+    Round = 2,
+    Minimal = 3
 }

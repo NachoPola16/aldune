@@ -14,6 +14,8 @@
 /// <param name="FooterLength">Height of the row of buttons, outside the scrolling list.</param>
 /// <param name="TabShadowHeadroom">Air above the first tab, inside the list, for its shadow.</param>
 /// <param name="FontScale">Scale of the text of the tabs against the Classic one (1 = as always). Not used by the geometry.</param>
+/// <param name="ShowsPreview">Whether a tab shows the first words of the note under its title (Minimal does not).</param>
+/// <param name="LabelTop">Distance from the top of a tab to its title when there is a preview under it.</param>
 public sealed record DockMetrics(
     double TabWidth = EdgeGeometry.TabWidth,
     double TabHeight = EdgeGeometry.TabHeight,
@@ -21,16 +23,36 @@ public sealed record DockMetrics(
     double MinPitch = EdgeGeometry.MinPitch,
     double FooterLength = EdgeGeometry.FooterLength,
     double TabShadowHeadroom = EdgeGeometry.TabShadowHeadroom,
-    double FontScale = 1.0)
+    double FontScale = 1.0,
+    bool ShowsPreview = true,
+    double LabelTop = 9)
 {
     /// <summary>The measures the dock had before designs existed.</summary>
     public static DockMetrics Classic { get; } = new();
+
+    // The sizes follow the spec (docs/specs/2026-11-28-customizable-dock-design.md) and are provisional until the final visual polish.
+    // MinPitch is what stays visible of a tab once they overlap: enough for its title line, so it scales with the tab and not with the gap.
+    internal static DockMetrics Compact { get; } = new(TabWidth: 176, TabHeight: 40, TabGap: 6, MinPitch: 26, FontScale: 0.9, LabelTop: 7);
+    internal static DockMetrics Round { get; } = new(TabWidth: 200, TabHeight: 48, TabGap: 8, MinPitch: 30, LabelTop: 8);
+    internal static DockMetrics Minimal { get; } = new(TabWidth: 150, TabHeight: 34, TabGap: 6, MinPitch: 26, FontScale: 0.9, ShowsPreview: false);
 
     /// <summary>Step between tabs when they all fit.</summary>
     public double NaturalPitch => TabHeight + TabGap;
 
     /// <summary>Step under which the preview is hidden instead of being cut by the next tab.</summary>
     public double PreviewVisiblePitch => TabHeight - 4;
+
+    /// <summary>Size of the title text (Classic: 12 pt).</summary>
+    public double TitleFontSize => 12 * FontScale;
+
+    /// <summary>Size of the preview text under the title (Classic: 11 pt).</summary>
+    public double PreviewFontSize => 11 * FontScale;
+
+    /// <summary>
+    /// Distance from the top of a tab to the centre of its preview line, where the waveform of the tinted skin sits: the label's top, the title line,
+    /// the gap and half the preview line (Classic: 9 + 16 + 2 + 2 = 29, kept as 9 + 20).
+    /// </summary>
+    public double WaveTop => LabelTop + 20 * FontScale;
 
     /// <summary>Thickness of the window: the tab plus the air of its shadow.</summary>
     public double WindowThickness => TabWidth + EdgeGeometry.ShadowMargin;
@@ -42,7 +64,16 @@ public static class DockDesigns
     /// <summary>The metrics of a design. A value this version does not know (a settings file written by a newer one) is read as Classic.</summary>
     public static DockMetrics MetricsFor(DockDesign design) => design switch
     {
-        DockDesign.Classic => DockMetrics.Classic,
+        DockDesign.Compact => DockMetrics.Compact,
+        DockDesign.Round => DockMetrics.Round,
+        DockDesign.Minimal => DockMetrics.Minimal,
         _ => DockMetrics.Classic
     };
+
+    /// <summary>
+    /// The corner style the dock really uses: the Round design brings round corners with it (its tab ends in a pill) when the setting just follows the look,
+    /// but whatever the user chose for the corners wins.
+    /// </summary>
+    public static DockCornerStyle EffectiveCorners(DockDesign design, DockCornerStyle chosen) =>
+        design == DockDesign.Round && chosen == DockCornerStyle.FollowLook ? DockCornerStyle.Round : chosen;
 }

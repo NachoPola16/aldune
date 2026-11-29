@@ -299,8 +299,17 @@ public partial class EdgeDockWindow : Window
     /// </summary>
     private void ApplyDesignResources()
     {
-        Resources["DockTabWidth"] = Metrics.TabWidth;
-        Resources["DockTabHeight"] = Metrics.TabHeight;
+        var m = Metrics;
+        Resources["DockTabWidth"] = m.TabWidth;
+        Resources["DockTabHeight"] = m.TabHeight;
+        Resources["DockTitleFontSize"] = m.TitleFontSize;
+        Resources["DockPreviewFontSize"] = m.PreviewFontSize;
+        Resources["DockPinFontSize"] = 11 * m.FontScale;       // pin and reminder
+        Resources["DockLinkFontSize"] = 10 * m.FontScale;
+        Resources["DockBadgeLargeFontSize"] = 14 * m.FontScale; // the badges grow a step when the title is alone in the tab
+        Resources["DockLabelMargin"] = new Thickness(16, m.LabelTop, 20, 0);
+        Resources["DockWaveMargin"] = new Thickness(0, m.WaveTop, 16, 0);
+        DockSnippetConverter.ShowsPreview = m.ShowsPreview;
         TabsList.Margin = new Thickness(0, Metrics.TabShadowHeadroom, 0, 0);
     }
 

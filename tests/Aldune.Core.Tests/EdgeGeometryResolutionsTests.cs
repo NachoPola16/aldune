@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Aldune.Core;
 using Xunit;
@@ -74,6 +75,49 @@ public class EdgeGeometryResolutionsTests
             Assert.True(EdgeGeometry.VisibleStripLength(area, edge, count) <= budget + 1e-6, $"{area} {edge} notes={count}: visible strip over the budget");
             double pitch = EdgeGeometry.PitchFor(area, edge, count);
             Assert.True(pitch >= EdgeGeometry.MinPitch - 1e-6 && pitch <= EdgeGeometry.NaturalPitch + 1e-6, $"{area} {edge} notes={count}: pitch {pitch} out of range");
+        }
+    }
+
+    public static IEnumerable<object[]> DesignCombos() =>
+        from design in Enum.GetValues<DockDesign>()
+        from screen in Screens
+        from edge in new[] { EdgePosition.Top, EdgePosition.Bottom, EdgePosition.Left, EdgePosition.Right }
+        select new object[] { design, screen, edge };
+
+    // Every design, on every screen, edge, alignment and number of notes the spec names (5, 30 and 150 and the rest): the window fits and the fan keeps its budget.
+    [Theory]
+    [MemberData(nameof(DesignCombos))]
+    public void EveryDesign_FitsEveryScreen_AndKeepsTheFanInItsBudget(DockDesign design, WorkingArea area, EdgePosition edge)
+    {
+        var metrics = DockDesigns.MetricsFor(design);
+        double budget = EdgeGeometry.FanBudget(area, edge, metrics);
+        foreach (var count in NoteCounts)
+        foreach (var alignment in new[] { DockAlignment.Start, DockAlignment.Center, DockAlignment.End })
+        {
+            var r = EdgeGeometry.WindowRect(area, edge, count, alignment, metrics);
+            var label = $"{design} {area} {edge} {alignment} notes={count}: {r}";
+            Assert.True(r.X >= area.X - 1e-6 && r.Y >= area.Y - 1e-6, "starts outside " + label);
+            Assert.True(r.X + r.Width <= area.X + area.Width + 1e-6, "ends right of the screen " + label);
+            Assert.True(r.Y + r.Height <= area.Y + area.Height + 1e-6, "ends below the screen " + label);
+            Assert.True(EdgeGeometry.VisibleStripLength(area, edge, count, metrics) <= budget + 1e-6, "fan over the budget " + label);
+            double pitch = EdgeGeometry.PitchFor(area, edge, count, metrics);
+            Assert.True(pitch >= metrics.MinPitch - 1e-6 && pitch <= metrics.NaturalPitch + 1e-6, $"pitch {pitch} out of range " + label);
+            var rest = EdgeGeometry.RestingVisibleRect(area, edge, count, alignment, metrics);
+            Assert.True(rest.X >= r.X - 1e-6 && rest.X + rest.Width <= r.X + r.Width + 1e-6 && rest.Y >= r.Y - 1e-6 && rest.Y + rest.Height <= r.Y + r.Height + 1e-6, "rest zone outside its window " + label);
+        }
+    }
+
+    [Fact]
+    public void TheNoteCascade_KeepsItsDistanceToTheDockOfEveryDesign()
+    {
+        var area = new WorkingArea(0, 0, 1920, 1040);
+        foreach (var design in Enum.GetValues<DockDesign>())
+        {
+            var metrics = DockDesigns.MetricsFor(design);
+            var dock = EdgeGeometry.WindowRect(area, EdgePosition.Right, 5, DockAlignment.Center, metrics);
+            var (left, _) = NoteCascade.Position(area, EdgePosition.Right, 5, 320, 240, 0, DockAlignment.Center, metrics);
+            // The first note opens at the same gap from the dock window whatever its thickness.
+            Assert.Equal(dock.X - NoteCascade.DockGap - 320, left, 3);
         }
     }
 

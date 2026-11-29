@@ -51,7 +51,7 @@
         <local:NoteDisplayColorConverter x:Key="NoteDisplayColorConverter" />
         <local:NoteRestOutlineConverter x:Key="NoteRestOutlineConverter" />
         <local:NoteLabelColorConverter x:Key="NoteLabelColorConverter" />
-        <local:NoteSnippetConverter x:Key="NoteSnippetConverter" />
+        <local:DockSnippetConverter x:Key="NoteSnippetConverter" />
         <local:NoteFaceConverter x:Key="NoteFaceConverter" />
         <local:NoteWaveConverter x:Key="NoteWaveConverter" />
 
@@ -153,7 +153,7 @@
                                  (ver los disparadores de Tinted). Centro vertical = centro de la línea de la vista
                                  previa (9 de margen + 16 de título + 2 + la mitad de la línea). -->
                             <Path x:Name="Waveform" Width="40" Height="12" Stretch="Fill"
-                                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,29,16,0"
+                                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="{DynamicResource DockWaveMargin}"
                                   Data="{Binding Converter={StaticResource NoteWaveConverter}}"
                                   Stroke="{Binding Converter={StaticResource NoteFaceConverter}, ConverterParameter=Accent}"
                                   StrokeThickness="1.25" Opacity="0.85" Visibility="Collapsed" />
@@ -165,7 +165,7 @@
 
                                  Ambas en tonos del propio color de la nota: el negro sería el
                                  único valor de la pestaña sin relación de hue con ella. -->
-                            <StackPanel x:Name="LabelStack" VerticalAlignment="Top" Margin="16,9,20,0">
+                            <StackPanel x:Name="LabelStack" VerticalAlignment="Top" Margin="{DynamicResource DockLabelMargin}">
                                 <!-- El título y los distintivos (fijada, vinculada, recordatorio) comparten fila: el título cede el sitio de los
                                      distintivos y se recorta con «…» antes de pisarlos, y ellos quedan siempre a la altura del título (arriba con vista
                                      previa, centrados sin ella). Antes iban en otra capa anclada arriba: con la vista previa apagada, el título se
@@ -177,26 +177,26 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding Converter={StaticResource NoteTabLabelConverter}}"
                                                Foreground="{Binding Converter={StaticResource NoteFaceConverter}, ConverterParameter=Label}"
-                                               FontSize="12"
+                                               FontSize="{DynamicResource DockTitleFontSize}"
                                                FontWeight="SemiBold"
                                                TextTrimming="CharacterEllipsis"
                                                TextWrapping="NoWrap" />
                                     <StackPanel x:Name="BadgeRow" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
                                         <!-- Fijada arriba en la lista (no el «siempre encima»). Filled pin in the face's ink (not its softer «label» tone) so it reads on every look. -->
-                                        <TextBlock x:Name="PinBadge" Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                        <TextBlock x:Name="PinBadge" Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="{DynamicResource DockPinFontSize}"
                                                    Foreground="{Binding Converter={StaticResource NoteFaceConverter}, ConverterParameter=Ink}"
                                                    VerticalAlignment="Center" Margin="0,0,7,0"
                                                    Visibility="{Binding IsPinnedToTop, Converter={StaticResource BoolToVisibility}}"
                                                    ToolTip="{x:Static res:Strings.PinnedToTopMarker}" />
                                         <!-- Nota vinculada a un archivo: página pequeña con la ruta en el tooltip (spec, decisión 6). -->
-                                        <TextBlock x:Name="LinkBadge" Text="&#xE7C3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                                        <TextBlock x:Name="LinkBadge" Text="&#xE7C3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="{DynamicResource DockLinkFontSize}"
                                                    Foreground="{Binding Converter={StaticResource NoteFaceConverter}, ConverterParameter=Label}"
                                                    VerticalAlignment="Center" Margin="0,0,7,0" Opacity="0.75"
                                                    Visibility="{Binding Converter={StaticResource NoteLinkedConverter}}"
                                                    ToolTip="{Binding Converter={StaticResource NoteLinkedConverter}, ConverterParameter=Path}" />
                                         <TextBlock x:Name="ReminderBadge"
                                                    Text="&#xE917;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                                   FontSize="11"
+                                                   FontSize="{DynamicResource DockPinFontSize}"
                                                    Foreground="{Binding Converter={StaticResource NoteFaceConverter}, ConverterParameter=Label}"
                                                    VerticalAlignment="Center"
                                                    Visibility="Collapsed" />
@@ -206,7 +206,7 @@
                                            Text="{Binding Converter={StaticResource NoteSnippetConverter}}"
                                            Foreground="{Binding Converter={StaticResource NoteFaceConverter}, ConverterParameter=Snippet}"
                                            Opacity="0.62"
-                                           FontSize="11"
+                                           FontSize="{DynamicResource DockPreviewFontSize}"
                                            TextTrimming="CharacterEllipsis"
                                            TextWrapping="NoWrap"
                                            Margin="0,2,0,0" />
@@ -221,9 +221,9 @@
                                 <Setter TargetName="LabelStack" Property="VerticalAlignment" Value="Center" />
                                 <Setter TargetName="LabelStack" Property="Margin" Value="16,0,20,0" />
                                 <!-- Sin vista previa el título se centra y es lo único de la pestaña: los distintivos crecen un paso para ir a su altura. -->
-                                <Setter TargetName="PinBadge" Property="FontSize" Value="14" />
-                                <Setter TargetName="LinkBadge" Property="FontSize" Value="14" />
-                                <Setter TargetName="ReminderBadge" Property="FontSize" Value="14" />
+                                <Setter TargetName="PinBadge" Property="FontSize" Value="{DynamicResource DockBadgeLargeFontSize}" />
+                                <Setter TargetName="LinkBadge" Property="FontSize" Value="{DynamicResource DockBadgeLargeFontSize}" />
+                                <Setter TargetName="ReminderBadge" Property="FontSize" Value="{DynamicResource DockBadgeLargeFontSize}" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding Card, Source={x:Static local:SkinState.Current}}" Value="{x:Static core:SkinCard.Stripe}">
                                 <Setter TargetName="StripeBar" Property="Visibility" Value="Visible" />
