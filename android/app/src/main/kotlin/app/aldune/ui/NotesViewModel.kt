@@ -853,6 +853,16 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     /** Cambia el ajuste de tareas hechas de la nota (0 por defecto, 1 mantener, 2 al final, 3 borrar tras [delayMinutes]). Cuenta como edición y viaja por la sync. */
     fun setCompletedTasks(id: String, policy: Int, delayMinutes: Int = 0) = change { it.setCompletedTasks(id, policy, delayMinutes) }
 
+    /** Saves the text as it is now as a version in the history (the draft first, so the version is what is on screen). Before an automatic deletion of done tasks.
+     *  A protected note saves nothing; two equal copies in a row are not stored. */
+    suspend fun saveVersionNow(key: String) = withContext(Dispatchers.IO) {
+        drafts[key]?.let { draft ->
+            draft.pending?.cancel()
+            persist(draft)
+        }
+        io.withLock { idOf(key).takeIf { it.isNotEmpty() }?.let { service?.recordVersion(it) } }
+    }
+
     /** El ajuste de tareas hechas de la nota que se edita en [key], sin tocar el borrador (a diferencia de [noteOptions]). */
     suspend fun completedTasksRule(key: String): Pair<Int, Int> = withContext(Dispatchers.IO) {
         io.withLock { idOf(key).takeIf { it.isNotEmpty() }?.let { service?.get(it) }?.let { it.completedTasks to it.completedTasksDelay } ?: (0 to 0) }

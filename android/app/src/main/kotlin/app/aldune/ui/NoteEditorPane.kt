@@ -492,12 +492,20 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
             if (tracked != stored) completedStore.save(key, tracked)
             if (tracked != completed) completed = tracked
             if (deleteActive) {
-                val spans = HiddenTasks.hiddenSpans(current, tracked, nowMs, deleteDelayMs)
-                if (spans.isNotEmpty()) {
+                // The rule can change while the note is open (another device syncs «stay in place» or a new delay): read it again right before deleting,
+                // never act on the one read when the note was opened. The text is checked too: if it moved while waiting, the next pass handles it.
+                val (freshPolicy, freshDelay) = viewModel.completedTasksRule(key)
+                doneTasksPolicy = freshPolicy; doneTasksDelay = freshDelay
+                val freshMinutes = CompletedTasksPolicy.deleteDelayMinutes(freshPolicy, freshDelay, settings.deleteDoneAfterMinutes.takeIf { settings.deleteDoneTasks })
+                val freshMs = freshMinutes?.let { it * 60_000L }
+                val spans = if (freshMs != null && state.text.toString() == current) HiddenTasks.hiddenSpans(current, tracked, nowMs, freshMs) else emptyList()
+                if (spans.isNotEmpty() && freshMs != null) {
+                    // What the automatic deletion removes is kept in the version history first, as on Windows (the usual 5 minute gap would otherwise leave it nowhere).
+                    viewModel.saveVersionNow(key)
                     // The caret moves up by what was removed before it (and to the start of a removed stretch it was inside).
                     fun shifted(index: Int): Int = spans.fold(index) { i, s -> if (index >= s.end) i - s.length else if (index > s.start) i - (index - s.start) else i }
                     val selection = state.selection
-                    commit(HiddenTasks.removeOverdue(current, tracked, nowMs, deleteDelayMs), TextRange(shifted(selection.start), shifted(selection.end)))
+                    commit(HiddenTasks.removeOverdue(current, tracked, nowMs, freshMs), TextRange(shifted(selection.start), shifted(selection.end)))
                 }
             }
         }
