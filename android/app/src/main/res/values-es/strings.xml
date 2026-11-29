@@ -703,4 +703,5 @@
     <string name="done_rule_delete">Borrar tras…</string>
     <string name="done_rule_after">Después de</string>
     <string name="done_rule_delete_notice">Las tareas hechas de esta nota se borrarán, en todos los dispositivos que la tengan, tras %1$s. Puedes recuperarlas desde el historial de versiones de la nota.</string>
+    <string name="whatsnew_351_rule">Tareas hechas: una nota puede borrar ahora sus propias tareas hechas pasado un plazo suyo (de 1 hora a 1 año), en todos los dispositivos que la tengan: ideal para una lista compartida. Se elige en el menú de la nota, en «Tareas hechas». Quien comparta la nota tiene que actualizar.</string>
 </resources>

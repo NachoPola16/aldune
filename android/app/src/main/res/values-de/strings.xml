@@ -703,4 +703,5 @@
     <string name="done_rule_delete">Löschen nach …</string>
     <string name="done_rule_after">Nach</string>
     <string name="done_rule_delete_notice">Die erledigten Aufgaben dieser Notiz werden auf allen Geräten, die sie haben, nach %1$s gelöscht. Du kannst sie über den Versionsverlauf der Notiz wiederherstellen.</string>
+    <string name="whatsnew_351_rule">Erledigte Aufgaben: Eine Notiz kann ihre erledigten Aufgaben jetzt nach einer eigenen Frist (1 Stunde bis 1 Jahr) selbst löschen, auf allen Geräten, die sie haben: ideal für eine geteilte Liste. Du wählst es im Menü der Notiz unter „Erledigte Aufgaben“. Alle, die die Notiz teilen, müssen aktualisieren.</string>
 </resources>

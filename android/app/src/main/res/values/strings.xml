@@ -703,4 +703,5 @@
     <string name="done_rule_delete">Delete after…</string>
     <string name="done_rule_after">After</string>
     <string name="done_rule_delete_notice">Done tasks of this note will be deleted, on every device that has it, after %1$s. You can recover them from the note\'s version history.</string>
+    <string name="whatsnew_351_rule">Done tasks: a note can now delete its own done tasks after a delay of its own (1 hour to 1 year), on every device that has it: ideal for a shared list. Choose it in the note\'s menu, under «Done tasks». Everyone who shares the note has to update.</string>
 </resources>

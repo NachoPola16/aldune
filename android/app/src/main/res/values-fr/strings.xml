@@ -703,4 +703,5 @@
     <string name="done_rule_delete">Supprimer après…</string>
     <string name="done_rule_after">Après</string>
     <string name="done_rule_delete_notice">Les tâches terminées de cette note seront supprimées, sur tous les appareils qui l\'ont, après %1$s. Vous pouvez les récupérer depuis l\'historique des versions de la note.</string>
+    <string name="whatsnew_351_rule">Tâches terminées : une note peut désormais supprimer elle-même ses tâches terminées après un délai qui lui est propre (de 1 heure à 1 an), sur tous les appareils qui l\'ont : idéal pour une liste partagée. Le choix se fait dans le menu de la note, sous « Tâches terminées ». Tous ceux qui partagent la note doivent mettre à jour.</string>
 </resources>
