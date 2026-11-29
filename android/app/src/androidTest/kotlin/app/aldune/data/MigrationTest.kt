@@ -97,4 +97,35 @@ class MigrationTest {
             db.execSQL("UPDATE note SET pinnedToTop = 1 WHERE id = 'x'")
         }
     }
+
+    @Test fun migration6To7AddsTheBaseColumnsAndKeepsRows() {
+        helper.createDatabase("migration-67", 6).use { db ->
+            db.execSQL("INSERT INTO sync_base (profileId, noteId, updatedAt, deviceId) VALUES ('p', 'x', '2026-10-17T10:00:00Z', 'pc')")
+        }
+        helper.runMigrationsAndValidate("migration-67", 7, true, MIGRATION_6_7).use { db ->
+            db.query("SELECT deviceId, baseCipher FROM sync_base WHERE noteId = 'x'").use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals("pc", c.getString(0))
+                assertTrue(c.isNull(1)) // the rows that were there have no base copy yet
+            }
+        }
+    }
+
+    @Test fun migration7To8AddsTheNoteDeleteDelayWithNoRuleAndKeepsRows() {
+        helper.createDatabase("migration-78", 7).use { db ->
+            db.execSQL(
+                "INSERT INTO note (id, textCipher, nonce, tag, color, createdAt, updatedAt, state, lineEnding, tags, dockPosition, " +
+                    "screenOrigin, syncAuthorDeviceId, isProtected, protectedContent, protectedTitle, pinnedToTop, completedTasks) VALUES ('x', x'00', x'00', x'00', " +
+                    "'#EBD38B', 't', 't', 0, 0, '[]', NULL, '', NULL, 0, NULL, NULL, 0, 1)",
+            )
+        }
+        helper.runMigrationsAndValidate("migration-78", 8, true, MIGRATION_7_8).use { db ->
+            db.query("SELECT completedTasks, completedTasksDelay FROM note WHERE id = 'x'").use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(1, c.getInt(0)) // the policy it had is untouched
+                assertEquals(0, c.getInt(1)) // no rule of its own
+            }
+            db.execSQL("UPDATE note SET completedTasks = 3, completedTasksDelay = 180 WHERE id = 'x'")
+        }
+    }
 }

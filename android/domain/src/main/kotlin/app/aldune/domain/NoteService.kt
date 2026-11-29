@@ -310,9 +310,9 @@ class NoteService(
     }
 
     /** Cambia el ajuste de tareas hechas de la nota. Cuenta como edición (la sella `change`) por la misma razón que [setPinned]. */
-    fun setCompletedTasks(id: String, policy: Int): NoteResult<Note> = synchronized(lock) {
-        val value = CompletedTasksPolicy.normalize(policy)
-        change(id) { if (it.completedTasks == value) it else it.copy(completedTasks = value) }
+    fun setCompletedTasks(id: String, policy: Int, delayMinutes: Int = 0): NoteResult<Note> = synchronized(lock) {
+        val (value, delay) = CompletedTasksPolicy.resolve(policy, delayMinutes)
+        change(id) { if (it.completedTasks == value && it.completedTasksDelay == delay) it else it.copy(completedTasks = value, completedTasksDelay = delay) }
     }
 
     fun archive(id: String): NoteResult<Note> = setState(id, NoteState.ARCHIVED)

@@ -94,6 +94,7 @@ fun toDomainNote(note: SyncNote, authorDeviceId: String?): Note? {
         protectedTitle = ProtectedTitleRules.visible(note.isProtected, note.protectedTitle),
         pinnedToTop = note.pinnedToTop,
         completedTasks = note.completedTasks,
+        completedTasksDelay = note.completedTasksDelay,
     )
 }
 
@@ -120,6 +121,7 @@ private fun Note.toSyncNote(): SyncNote {
         protectedTitle = ProtectedTitleRules.visible(isProtected, protectedTitle),
         pinnedToTop = pinnedToTop,
         completedTasks = completedTasks,
+        completedTasksDelay = completedTasksDelay,
     )
 }
 

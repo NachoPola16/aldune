@@ -62,6 +62,8 @@ data class Note(
     val pinnedToTop: Boolean = false,
     /** Qué hace con sus tareas hechas (ver [CompletedTasksPolicy]); viaja por la sync como campo opcional. */
     val completedTasks: Int = CompletedTasksPolicy.DEFAULT,
+    /** Plazo en minutos de [CompletedTasksPolicy.DELETE_AFTER_DELAY] (0 con cualquier otra política); viaja por la sync como campo opcional. */
+    val completedTasksDelay: Int = 0,
 ) {
     init {
         // Es un fallo de programa, no de usuario: quien construye la nota desde un fichero o desde sync debe normalizar antes.

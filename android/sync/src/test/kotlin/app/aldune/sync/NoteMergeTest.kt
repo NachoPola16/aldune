@@ -18,10 +18,10 @@ class NoteMergeTest {
 
     private fun make(
         text: String, minutes: Long = 0, color: String = "#EBD38B", state: Int = NoteState.ACTIVE,
-        tags: List<String> = emptyList(), pinned: Boolean = false, policy: Int = 0, dock: Double? = null, isProtected: Boolean = false,
+        tags: List<String> = emptyList(), pinned: Boolean = false, policy: Int = 0, dock: Double? = null, isProtected: Boolean = false, delay: Int = 0,
     ) = SyncNote(
         id, text, color, t0, t0.plusMinutes(minutes), state, "primary", tags, isProtected, null, dock,
-        pinnedToTop = pinned, completedTasks = policy,
+        pinnedToTop = pinned, completedTasks = policy, completedTasksDelay = delay,
     )
 
     @Test fun `el texto se fusiona y el color viene del unico lado que lo cambio`() {
@@ -83,5 +83,26 @@ class NoteMergeTest {
         assertTrue(result.merged!!.pinnedToTop)
         assertEquals(1, result.merged!!.completedTasks)
         assertEquals(2.5, result.merged!!.dockPosition)
+    }
+
+    @Test fun `policy and delay travel together from the side that changed them`() {
+        val base = make("a\nb")
+        val local = make("a\nb", 1, policy = 3, delay = 180)      // changed the rule
+        val remote = make("a\nb\nc", 2)                           // changed the text
+        val result = NoteMerge.merge(base, local, "a", remote, "b")
+        assertFalse(result.conflict)
+        assertEquals(3, result.merged!!.completedTasks)
+        assertEquals(180, result.merged!!.completedTasksDelay)
+        assertEquals("a\nb\nc", result.merged!!.text)
+    }
+
+    @Test fun `two different delays give one whole choice, never a mixture`() {
+        val base = make("x")
+        val local = make("x", 1, policy = 3, delay = 180)
+        val remote = make("x", 2, policy = 3, delay = 1440)       // the later one
+        val ab = NoteMerge.merge(base, local, "a", remote, "b").merged!!
+        val ba = NoteMerge.merge(base, remote, "b", local, "a").merged!!
+        assertEquals(3 to 1440, ab.completedTasks to ab.completedTasksDelay)
+        assertEquals(ab, ba)
     }
 }

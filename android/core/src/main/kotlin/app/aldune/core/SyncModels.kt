@@ -76,4 +76,6 @@ data class SyncNote(
     val pinnedToTop: Boolean = false,
     /** «Tareas hechas» de la nota: 0 según los ajustes del dispositivo, 1 mantener en su sitio, 2 bajar al final. Opcional: solo se escribe si no es 0. */
     val completedTasks: Int = 0,
+    /** Plazo propio de la nota con la política 3 («borrar tras X»), en minutos. Opcional: solo se escribe con la política 3; una política 3 sin plazo válido (60 a 525600) se lee como 0. */
+    val completedTasksDelay: Int = 0,
 )

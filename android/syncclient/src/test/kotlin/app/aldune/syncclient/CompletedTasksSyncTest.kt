@@ -58,4 +58,36 @@ class CompletedTasksSyncTest {
         // Un número desconocido cuenta como «por defecto», así que el siguiente es «mantener».
         assertEquals(1, CompletedTasksPolicy.next(42))
     }
+
+    @Test fun `the delay is written only with policy 3 so every other note stays as the older versions wrote it`() {
+        val none = Json.parseToJsonElement(SyncEnvelopeCodec.noteToJson(note(0))).jsonObject
+        assertFalse(none.containsKey("completedTasksDelay"))
+        val stray = Json.parseToJsonElement(SyncEnvelopeCodec.noteToJson(note(1).copy(completedTasksDelay = 180))).jsonObject
+        assertFalse(stray.containsKey("completedTasksDelay"))
+        val rule = Json.parseToJsonElement(SyncEnvelopeCodec.noteToJson(note(3).copy(completedTasksDelay = 180))).jsonObject
+        assertEquals(3, rule.getValue("completedTasks").jsonPrimitive.content.toInt())
+        assertEquals(180, rule.getValue("completedTasksDelay").jsonPrimitive.content.toInt())
+    }
+
+    @Test fun `policy 3 with a missing or invalid delay reads as the default, never as delete now`() {
+        for (minutes in listOf(0, 5, 700_000)) {
+            val read = SyncEnvelopeCodec.decryptNote(SyncEnvelopeCodec.createNote(note(3).copy(completedTasksDelay = minutes), key, "d"), key)
+            assertEquals(0, read.completedTasks, "$minutes")
+            assertEquals(0, read.completedTasksDelay, "$minutes")
+        }
+    }
+
+    @Test fun `the rule survives the trip through the domain note and back`() {
+        val rule = app.aldune.domain.Note(
+            id = "a1b2c3d4-0010-4000-8000-000000000010", text = "t", lineEnding = app.aldune.domain.LineEnding.LF, color = "#EBD38B",
+            createdAt = java.time.Instant.parse("2026-01-01T00:00:00Z"), updatedAt = java.time.Instant.parse("2026-01-01T00:00:00Z"),
+            state = app.aldune.domain.NoteState.ACTIVE, completedTasks = 3, completedTasksDelay = 90,
+        )
+        val snapshot = LocalSnapshot(listOf(rule), emptyList(), emptyMap())
+        val input = buildSyncInput(snapshot, SyncClientSettings(), "0123456789abcdef0123456789abcdef", java.time.Instant.parse("2026-01-02T00:00:00Z"))
+        val synced = input.localNotes.single().note
+        assertEquals(3 to 90, synced.completedTasks to synced.completedTasksDelay)
+        val back = toDomainNote(synced, null)!!
+        assertEquals(3 to 90, back.completedTasks to back.completedTasksDelay)
+    }
 }
