@@ -1976,7 +1976,28 @@ public partial class EdgeDockWindow : Window
         }
     }
 
+    private bool _hookFailureLogged;
+
+    // A hook callback runs inside Windows' input path: an exception that leaves it aborts the whole app, so the three procs catch everything, pass the event on and
+    // log once per dock (the type of the exception only, never the keys or the clicks).
+    private void LogHookFailure(Exception ex)
+    {
+        if (_hookFailureLogged) return;
+        _hookFailureLogged = true;
+        Aldune.Interop.AppLog.Write("dock", "A hook callback threw " + ex.GetType().Name + "; the event was passed on.");
+    }
+
     private IntPtr OnGlobalKeyboardHook(int code, IntPtr message, IntPtr data)
+    {
+        try { return HandleKeyboardHook(code, message, data); }
+        catch (Exception ex)
+        {
+            LogHookFailure(ex);
+            return NativeMethods.ContinueHook(_keyboardHook, code, message, data);
+        }
+    }
+
+    private IntPtr HandleKeyboardHook(int code, IntPtr message, IntPtr data)
     {
         if (_closed) return NativeMethods.ContinueHook(IntPtr.Zero, code, message, data);
         // Esc durante un arrastre lo cancela, esté el cursor donde esté: el gesto puede haber salido
@@ -2370,8 +2391,7 @@ public partial class EdgeDockWindow : Window
 
     private void UninstallWheelHook()
     {
-        NativeMethods.UninstallHook(_wheelHook);
-        _wheelHook = IntPtr.Zero;
+        if (NativeMethods.UninstallHook(_wheelHook)) _wheelHook = IntPtr.Zero;
     }
 
     private Aldune.Core.Rect CurrentWheelZonePx()
@@ -2408,6 +2428,16 @@ public partial class EdgeDockWindow : Window
     private void OnWheelSessionTimer(object? sender, EventArgs e) => EndWheelSession();
 
     private IntPtr OnWheelHook(int code, IntPtr message, IntPtr data)
+    {
+        try { return HandleWheelHook(code, message, data); }
+        catch (Exception ex)
+        {
+            LogHookFailure(ex);
+            return NativeMethods.ContinueHook(_wheelHook, code, message, data);
+        }
+    }
+
+    private IntPtr HandleWheelHook(int code, IntPtr message, IntPtr data)
     {
         if (_closed) return NativeMethods.ContinueHook(IntPtr.Zero, code, message, data);
         if (code >= 0 && NativeMethods.IsMouseWheel(message) && (WheelSessionActive || WantsWheelHook) && _settings is { WheelChangesDockView: true })
@@ -3842,11 +3872,20 @@ public partial class EdgeDockWindow : Window
 
     private void StopWatchingClicksOutside()
     {
-        NativeMethods.UninstallHook(_mouseHook);
-        _mouseHook = IntPtr.Zero;
+        if (NativeMethods.UninstallHook(_mouseHook)) _mouseHook = IntPtr.Zero;
     }
 
     private IntPtr OnGlobalMouseHook(int code, IntPtr message, IntPtr data)
+    {
+        try { return HandleMouseHook(code, message, data); }
+        catch (Exception ex)
+        {
+            LogHookFailure(ex);
+            return NativeMethods.ContinueHook(_mouseHook, code, message, data);
+        }
+    }
+
+    private IntPtr HandleMouseHook(int code, IntPtr message, IntPtr data)
     {
         if (_closed) return NativeMethods.ContinueHook(IntPtr.Zero, code, message, data);
         if (code >= 0 && NativeMethods.IsMouseButtonDown(message))
@@ -4070,8 +4109,7 @@ public partial class EdgeDockWindow : Window
     {
         _closed = true;
         UninstallWheelHook();
-        NativeMethods.UninstallHook(_keyboardHook);
-        _keyboardHook = IntPtr.Zero;
+        if (NativeMethods.UninstallHook(_keyboardHook)) _keyboardHook = IntPtr.Zero;
         StopWatchingClicksOutside();
     }
 }

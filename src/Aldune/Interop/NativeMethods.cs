@@ -96,9 +96,13 @@ internal static class NativeMethods
     }
 
     // Quitar y encadenar valen igual para el gancho de teclado y el de ratón: Win32 no distingue.
-    internal static void UninstallHook(IntPtr hook)
+    /// <summary>Removes the hook; false if Windows refused (the caller keeps the handle and the callback stays rooted, so a later try is possible and the hook never calls into a collected delegate).</summary>
+    internal static bool UninstallHook(IntPtr hook)
     {
-        if (hook != IntPtr.Zero && UnhookWindowsHookEx(hook)) HookKeepAlive.Remove(hook);
+        if (hook == IntPtr.Zero) return true;
+        if (!UnhookWindowsHookEx(hook)) return false;
+        HookKeepAlive.Remove(hook);
+        return true;
     }
 
     internal static IntPtr ContinueHook(IntPtr hook, int code, IntPtr wParam, IntPtr lParam) =>
