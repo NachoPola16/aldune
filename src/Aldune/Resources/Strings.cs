@@ -1067,6 +1067,15 @@ public static class Strings
         "Correzioni: la rotellina del dock non scorre più le viste a tutta velocità con un trackpad, una nota mantiene dimensione e posizione dopo lo spegnimento e l'accensione di un monitor, e il rilevamento dei monitor è più robusto.",
         "修正: トラックパッドでドックのホイール操作がビューを一気に飛ばさなくなり、モニターをオフ/オンしてもノートのサイズと位置が保たれ、モニターの検出がより堅牢になりました。",
         "修复：使用触控板时，停靠栏滚轮不再一下划过多个视图；关闭再开启显示器后，便笺会保持原有大小和位置；显示器检测也更加稳健。");
+    public static string WhatsNew351Fix => T(
+        "Fix: Aldune no longer closes by itself now and then, most often after a monitor change or a remote session.",
+        "Arreglo: Aldune ya no se cierra solo de vez en cuando, sobre todo tras un cambio de monitores o una sesión remota.",
+        "Korrektur: Aldune beendet sich nicht mehr gelegentlich von selbst, meist nach einem Monitorwechsel oder einer Remote-Sitzung.",
+        "Correction : Aldune ne se ferme plus tout seul de temps en temps, le plus souvent après un changement d'écran ou une session à distance.",
+        "Correção: o Aldune não se fecha mais sozinho de vez em quando, na maioria das vezes depois de uma troca de monitor ou de uma sessão remota.",
+        "Correzione: Aldune non si chiude più da solo di tanto in tanto, soprattutto dopo un cambio di monitor o una sessione remota.",
+        "修正: Aldune がときどき勝手に終了することがなくなりました(特にモニターの切り替えやリモート接続のあと)。",
+        "修复：Aldune 不再偶尔自行关闭（多发生在更换显示器或远程会话之后）。");
     public static string WhatsNew400Markdown => T(
         "Markdown as you type: bold, italic, headings, code and links are drawn in the note (switch it off in Settings). Hold Ctrl over a link to see the site it opens; Ctrl+click opens it.",
         "Markdown al escribir: la negrita, la cursiva, los títulos, el código y los enlaces se dibujan en la nota (se desactiva en Ajustes). Con Ctrl sobre un enlace ves el sitio al que va; Ctrl+clic lo abre.",
