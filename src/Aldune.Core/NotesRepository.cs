@@ -1417,6 +1417,19 @@ public sealed class NotesRepository
         command.ExecuteNonQuery();
     }
 
+    /// <summary>Whether any active, unprotected note has a delete rule of its own (policy 3 with a valid delay). A cheap query so the sweep of closed notes, which runs after
+    /// every sync, does not read every note when no note has such a rule and the device switch is off.</summary>
+    public bool HasActiveNotesWithDeleteRule()
+    {
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT EXISTS (SELECT 1 FROM Note WHERE State = $state AND IsProtected = 0 AND CompletedTasks = $policy AND CompletedTasksDelay >= $min);";
+        command.Parameters.AddWithValue("$state", NoteState.Active.ToString());
+        command.Parameters.AddWithValue("$policy", (int)CompletedTasksPolicy.DeleteAfterDelay);
+        command.Parameters.AddWithValue("$min", CompletedTasksPolicyRules.MinNoteDelayMinutes);
+        return Convert.ToInt64(command.ExecuteScalar()) != 0;
+    }
+
     /// <summary>Pone (o quita, si queda vacío) el nombre visible de una nota protegida. No pide la contraseña: el nombre es
     /// público por diseño. Cuenta como edición para que viaje por la sincronización.</summary>
     public void SetProtectedTitle(Guid id, string? title)

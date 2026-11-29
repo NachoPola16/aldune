@@ -63,6 +63,23 @@ public static class CompletedTasksPolicyRules
         };
     }
 
+    /// <summary>A note delay as number and unit for its editor: the largest of weeks, days or hours that divides it exactly; a value that is not a whole number of hours
+    /// is rounded up to hours (a note delay is hours at least). Minutes are only for the device-wide setting.</summary>
+    public static (int Value, TaskDelayUnit Unit) SplitNoteDelay(int minutes)
+    {
+        minutes = Math.Clamp(minutes, MinNoteDelayMinutes, MaxNoteDelayMinutes);
+        if (minutes % (7 * 24 * 60) == 0) return (minutes / (7 * 24 * 60), TaskDelayUnit.Weeks);
+        if (minutes % (24 * 60) == 0) return (minutes / (24 * 60), TaskDelayUnit.Days);
+        return ((minutes + 59) / 60, TaskDelayUnit.Hours);
+    }
+
+    /// <summary>The minutes of a number and unit typed in the editor, kept inside the valid range of a note delay (one hour to one year).</summary>
+    public static int NoteDelayMinutes(int value, TaskDelayUnit unit)
+    {
+        long perUnit = unit switch { TaskDelayUnit.Weeks => 7 * 24 * 60, TaskDelayUnit.Days => 24 * 60, TaskDelayUnit.Hours => 60, _ => 1 };
+        return (int)Math.Clamp(Math.Max(value, 0) * perUnit, MinNoteDelayMinutes, MaxNoteDelayMinutes);
+    }
+
     /// <summary>El plazo de borrado que ese dispositivo aplica a sus notas sin regla propia: el suyo si tiene el borrado automático activado, null si no.</summary>
     public static TimeSpan? DeviceDelay(AppSettings settings) => settings.AutoHideCompletedTasks ? settings.AutoHideCompletedTasksDelay : null;
 

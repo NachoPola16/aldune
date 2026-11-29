@@ -581,6 +581,50 @@ public sealed class CompletedTasksPolicyTests : IDisposable
         Assert.Contains(line, _a.Repository.GetById(note.Id)!.Text);
     }
 
+    [Fact]
+    public void TheCheapCheckSeesOnlyActiveNotesWithAValidDeleteRule()
+    {
+        // The sweep of closed notes runs after every sync: with no rule of its own anywhere and the device switch off it must not read every note.
+        var note = _a.Repository.Create("☒ a", "#EBD38B", "primary");
+        Assert.False(_a.Repository.HasActiveNotesWithDeleteRule());
+
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.KeepInPlace);
+        Assert.False(_a.Repository.HasActiveNotesWithDeleteRule());
+
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 180);
+        Assert.True(_a.Repository.HasActiveNotesWithDeleteRule());
+
+        _a.Repository.SetState(note.Id, NoteState.Trashed);
+        Assert.False(_a.Repository.HasActiveNotesWithDeleteRule());
+    }
+
+    [Theory]
+    [InlineData(60, 1, TaskDelayUnit.Hours)]
+    [InlineData(180, 3, TaskDelayUnit.Hours)]
+    [InlineData(1440, 1, TaskDelayUnit.Days)]
+    [InlineData(2880, 2, TaskDelayUnit.Days)]
+    [InlineData(10080, 1, TaskDelayUnit.Weeks)]
+    [InlineData(20160, 2, TaskDelayUnit.Weeks)]
+    [InlineData(1500, 25, TaskDelayUnit.Hours)]      // not a whole number of days: hours
+    [InlineData(90, 2, TaskDelayUnit.Hours)]         // rounded up to the smallest unit a note accepts
+    [InlineData(525600, 365, TaskDelayUnit.Days)]    // a year is 365 days, not a whole number of weeks
+    public void ANoteDelayIsShownInTheLargestExactUnit_HoursAtLeast(int minutes, int expectedValue, TaskDelayUnit expectedUnit)
+    {
+        var (value, unit) = CompletedTasksPolicyRules.SplitNoteDelay(minutes);
+
+        Assert.Equal((expectedValue, expectedUnit), (value, unit));
+    }
+
+    [Theory]
+    [InlineData(3, TaskDelayUnit.Hours, 180)]
+    [InlineData(1, TaskDelayUnit.Days, 1440)]
+    [InlineData(2, TaskDelayUnit.Weeks, 20160)]
+    [InlineData(0, TaskDelayUnit.Hours, 60)]          // never below the minimum
+    [InlineData(999, TaskDelayUnit.Weeks, 525600)]    // never above a year
+    [InlineData(30, TaskDelayUnit.Minutes, 60)]       // minutes are not a unit of a note delay: clamped to the hour
+    public void TheNumberAndUnitTurnIntoAValidNoteDelay(int value, TaskDelayUnit unit, int expectedMinutes) =>
+        Assert.Equal(expectedMinutes, CompletedTasksPolicyRules.NoteDelayMinutes(value, unit));
+
     private static JsonElement PayloadOf(Note note, byte[] key)
     {
         var envelope = SyncEnvelopeCodec.CreateNote(note, key, "d");

@@ -1856,13 +1856,14 @@ public partial class NoteWindow : Window
     private void PruneExpiredTasks()
     {
         if (IsLinked) return;   // no se borran líneas del archivo solas (spec, decisión 4)
-        if (_settings is not { AutoHideCompletedTasks: true } settings) return;
-        if (!CompletedTasksPolicyRules.MayDelete(CurrentCompletedTasks(), settings)) return;   // «se quedan» / «al final» nunca borran
+        // The rule of the note: its own delay (policy 3) wins over the device switch, «stay» / «to the end» never delete, and «as in my settings» follows this device.
+        var (policy, noteMinutes) = CurrentCompletedRule();
+        if (CompletedTasksPolicyRules.DeleteDelay(policy, noteMinutes, _settings is null ? null : CompletedTasksPolicyRules.DeviceDelay(_settings)) is not { } delay) return;
         if (!_coordinator.TaskPruningAllowed) return;
         if (TextBody.IsKeyboardFocusWithin && DateTime.UtcNow - _lastBodyKeyAt < TypingGrace) return;
 
         var now = DateTimeOffset.UtcNow;
-        var result = TaskCompletion.Prune(TextBody.Text, _repository.GetTaskCompletions(_note.Id), now, settings.AutoHideCompletedTasksDelay);
+        var result = TaskCompletion.Prune(TextBody.Text, _repository.GetTaskCompletions(_note.Id), now, delay);
         foreach (var hash in result.HashesToClear) _repository.ClearTaskCompletion(_note.Id, hash);
         foreach (var hash in result.HashesToStart) _repository.RecordTaskCompletion(_note.Id, hash, now);
 
@@ -2278,14 +2279,18 @@ public partial class NoteWindow : Window
     }
 
     /// <summary>
-    /// Cicla «tareas hechas»: según mis ajustes → se quedan → bajan al final. Sin aviso emergente: el propio elemento del menú dice el estado.
-    /// El menú se queda abierto para ver el cambio de texto, como en cualquier conmutador. Ver <see cref="CompletedTasksPolicy"/>.
+    /// Opens the dialog of the note's done-task rule (as in my settings / stay / to the bottom / delete after its own delay). The menu closes first: a dialog over an open
+    /// menu would leave it hanging. See <see cref="CompletedTasksPolicy"/>.
     /// </summary>
     private void OnDoneTasksPolicyClick(object sender, RoutedEventArgs e)
     {
         Flush();
-        _note.CompletedTasks = CompletedTasksPolicyRules.Next(CurrentCompletedTasks());
-        _repository.SetCompletedTasksPolicy(_note.Id, _note.CompletedTasks);
+        ActionsPopup.IsOpen = false;
+        var (policy, minutes) = CurrentCompletedRule();
+        if (DoneTasksRuleWindow.Show(this, policy, minutes) is not { } rule) return;
+        _note.CompletedTasks = rule.Policy;
+        _note.CompletedTasksDelayMinutes = rule.Minutes;
+        _repository.SetCompletedTasksPolicy(_note.Id, rule.Policy, rule.Minutes);
         UpdateDoneTasksPolicyButton();
         _coordinator.RefreshAll();
     }
@@ -2303,17 +2308,24 @@ public partial class NoteWindow : Window
     }
 
     private void UpdateDoneTasksPolicyButton() =>
-        DoneTasksPolicyButton.Content = Strings.DoneTasksPolicyLabel(CurrentCompletedTasks());
+        DoneTasksPolicyButton.Content = Strings.DoneTasksPolicyLabel(CurrentCompletedRule().Policy, CurrentCompletedRule().Minutes);
 
     /// <summary>
     /// The done-tasks policy as stored now. It is chosen per note and travels by sync, so another device can change it while this window stays open;
     /// <see cref="ReloadIfChangedBySync"/> only looks at the text, and a window that kept the old value kept deleting done tasks (auto-delete) in a note
     /// that had been set to «stay in place» elsewhere, and its menu showed the old choice. Every decision about done tasks reads it through here.
     /// </summary>
-    private CompletedTasksPolicy CurrentCompletedTasks()
+    private CompletedTasksPolicy CurrentCompletedTasks() => CurrentCompletedRule().Policy;
+
+    /// <summary>The policy and the note's own delay as stored now (the delay only means something with policy 3).</summary>
+    private (CompletedTasksPolicy Policy, int Minutes) CurrentCompletedRule()
     {
-        if (_repository.GetById(_note.Id) is { } stored) _note.CompletedTasks = stored.CompletedTasks;
-        return _note.CompletedTasks;
+        if (_repository.GetById(_note.Id) is { } stored)
+        {
+            _note.CompletedTasks = stored.CompletedTasks;
+            _note.CompletedTasksDelayMinutes = stored.CompletedTasksDelayMinutes;
+        }
+        return (_note.CompletedTasks, _note.CompletedTasksDelayMinutes);
     }
 
     private void UpdatePinToTopButton() =>

@@ -1,0 +1,132 @@
+﻿<Window x:Class="Aldune.Windowing.DoneTasksRuleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Aldune.Resources"
+        x:ClassModifier="internal"
+        Width="400"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="{DynamicResource AlduneGroundBrush}">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="34" ResizeBorderThickness="0" GlassFrameThickness="-1" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- One choice of the rule: a literal radio (a square one would read as a check box) in a raised row, like the monitor choices in Settings. -->
+        <Style x:Key="RuleRadioStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource AlduneTextBrush}" />
+            <Setter Property="FontSize" Value="{DynamicResource AlduneTextBody}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bg" Background="{DynamicResource AlduneSurfaceBrush}" CornerRadius="{DynamicResource AlduneRadius6}" Padding="12,9" Margin="0,0,0,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="DotOuter" Width="16" Height="16" CornerRadius="8"
+                                        BorderBrush="{DynamicResource AlduneTextFaintBrush}" BorderThickness="1.5"
+                                        VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <Ellipse x:Name="DotInner" Width="8" Height="8" Fill="{DynamicResource AlduneTextBrush}"
+                                             Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneRaisedHoverBrush}" />
+                                <Setter TargetName="DotOuter" Property="BorderBrush" Value="{DynamicResource AlduneTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneSelectedBrush}" />
+                                <Setter TargetName="DotOuter" Property="BorderBrush" Value="{DynamicResource AlduneTextBrush}" />
+                                <Setter TargetName="DotInner" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="DotOuter" Property="BorderBrush" Value="{DynamicResource AlduneFieldFocusBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- The unit of the delay (hours, days, weeks), as in Settings. -->
+        <Style x:Key="UnitToggleStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource AlduneMutedTextBrush}" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="FontSize" Value="{DynamicResource AlduneTextCaption}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bg" Background="Transparent" CornerRadius="{DynamicResource AlduneRadius5}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneRaisedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AlduneTextStrongBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource AlduneGroundBrush}" BorderBrush="{DynamicResource AlduneBorderSubtleBrush}" BorderThickness="1" Padding="20,17,20,16">
+        <StackPanel>
+            <Grid>
+                <TextBlock Text="{x:Static res:Strings.DoneRuleTitle}" Margin="0,0,36,0"
+                           Foreground="{DynamicResource AlduneTextStrongBrush}" FontSize="{DynamicResource AlduneTextHeading}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <Button Content="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Width="27" Height="27" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Style="{StaticResource ColorDialogButtonStyle}" Padding="0"
+                        WindowChrome.IsHitTestVisibleInChrome="True" Focusable="False"
+                        Click="OnCancelClick" ToolTip="{x:Static res:Strings.CloseTooltip}"
+                        AutomationProperties.Name="{x:Static res:Strings.CloseTooltip}" />
+            </Grid>
+
+            <StackPanel Margin="0,14,0,0">
+                <RadioButton x:Name="DefaultRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Content="{x:Static res:Strings.DoneRuleDefault}" Checked="OnChoiceChanged" />
+                <RadioButton x:Name="KeepRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Content="{x:Static res:Strings.DoneRuleKeep}" Checked="OnChoiceChanged" />
+                <RadioButton x:Name="EndRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Content="{x:Static res:Strings.DoneRuleEnd}" Checked="OnChoiceChanged" />
+                <RadioButton x:Name="DeleteRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Content="{x:Static res:Strings.DoneRuleDelete}" Checked="OnChoiceChanged" />
+            </StackPanel>
+
+            <!-- Only with «delete after»: the delay (number + unit, one hour at least) and the notice that it reaches every device. -->
+            <StackPanel x:Name="DelayPanel" Visibility="Collapsed" Margin="0,4,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{x:Static res:Strings.DoneRuleAfter}" Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Border Background="{DynamicResource AlduneSurfaceBrush}" CornerRadius="{DynamicResource AlduneRadius6}" VerticalAlignment="Center">
+                        <TextBox x:Name="DelayValueBox" Background="Transparent" Foreground="{DynamicResource AlduneTextBrush}" CaretBrush="{DynamicResource AlduneTextBrush}"
+                                 BorderThickness="0" FontSize="{DynamicResource AlduneTextBody}" MinWidth="40" MaxLength="3" TextAlignment="Center" Padding="6,6"
+                                 PreviewTextInput="OnDelayPreviewTextInput" TextChanged="OnDelayChanged"
+                                 AutomationProperties.Name="{x:Static res:Strings.DoneRuleAfter}" />
+                    </Border>
+                    <Border Background="{DynamicResource AlduneSurfaceBrush}" CornerRadius="{DynamicResource AlduneRadius7}" Padding="3" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <WrapPanel x:Name="UnitContainer" />
+                    </Border>
+                </StackPanel>
+                <TextBlock x:Name="NoticeText" Foreground="{DynamicResource AlduneMutedTextBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" LineHeight="17" Margin="0,10,0,0" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="{x:Static res:Strings.CustomColorCancel}" IsCancel="True" Style="{StaticResource ColorDialogButtonStyle}" Click="OnCancelClick" />
+                <Button x:Name="SaveButton" Content="{x:Static res:Strings.VisibleNameAction}" IsDefault="True" Margin="8,0,0,0"
+                        Style="{StaticResource PrimaryColorDialogButtonStyle}" Click="OnSaveClick" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

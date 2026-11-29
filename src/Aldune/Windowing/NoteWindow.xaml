@@ -419,7 +419,7 @@
                         <Button x:Name="HistoryButton" Click="OnHistoryClick" Content="{x:Static res:Strings.HistoryMenu}"
                                 Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="DoneTasksPolicyButton" Click="OnDoneTasksPolicyClick"
-                                ToolTip="{x:Static res:Strings.DoneTasksPolicyTooltip}"
+                                ToolTip="{x:Static res:Strings.DoneRuleTooltip}"
                                 Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="ProtectionButton" Click="OnProtectionClick" ToolTipService.ShowOnDisabled="True"
                                 Content="{x:Static res:Strings.ProtectNote}"
