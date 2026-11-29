@@ -86,13 +86,19 @@ internal static class NativeMethods
         SetWindowLong(hWnd, GWL_EXSTYLE, exStyle & ~WS_EX_NOACTIVATE);
     }
 
-    internal static IntPtr InstallKeyboardHook(LowLevelKeyboardProc callback) =>
-        SetWindowsHookEx(WH_KEYBOARD_LL, callback, GetModuleHandle(null), 0);
+    // Every installed hook keeps its callback rooted until Windows confirms the unhook (see HookKeepAlive): a hook left behind by a
+    // dock that closed through another path must never call into a collected delegate, which aborts the whole app.
+    internal static IntPtr InstallKeyboardHook(LowLevelKeyboardProc callback)
+    {
+        var hook = SetWindowsHookEx(WH_KEYBOARD_LL, callback, GetModuleHandle(null), 0);
+        HookKeepAlive.Add(hook, callback);
+        return hook;
+    }
 
     // Quitar y encadenar valen igual para el gancho de teclado y el de ratón: Win32 no distingue.
     internal static void UninstallHook(IntPtr hook)
     {
-        if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook);
+        if (hook != IntPtr.Zero && UnhookWindowsHookEx(hook)) HookKeepAlive.Remove(hook);
     }
 
     internal static IntPtr ContinueHook(IntPtr hook, int code, IntPtr wParam, IntPtr lParam) =>
@@ -109,8 +115,12 @@ internal static class NativeMethods
     /// Gancho global de ratón. Solo observa: quien lo instala tiene que devolver siempre
     /// <see cref="ContinueHook"/> para no comerse ningún clic.
     /// </summary>
-    internal static IntPtr InstallMouseHook(LowLevelMouseProc callback) =>
-        SetWindowsMouseHookEx(WH_MOUSE_LL, callback, GetModuleHandle(null), 0);
+    internal static IntPtr InstallMouseHook(LowLevelMouseProc callback)
+    {
+        var hook = SetWindowsMouseHookEx(WH_MOUSE_LL, callback, GetModuleHandle(null), 0);
+        HookKeepAlive.Add(hook, callback);
+        return hook;
+    }
 
     /// <summary>Si el mensaje del gancho de ratón es la pulsación de un botón (izquierdo, derecho, central o lateral).</summary>
     internal static bool IsMouseButtonDown(IntPtr message) =>
