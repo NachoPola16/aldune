@@ -175,7 +175,22 @@ class SyncController(
 
     /** Una pasada y lo que la política decida después (una repetición, un temporizador…). La política da la pasada por en curso hasta [SyncEvent.SyncFinished]. */
     private suspend fun pass() {
-        val outcome = passLock.withLock { runPass() }
+        val outcome = try {
+            passLock.withLock { runPass() }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // A cancelled pass (WorkManager stopped the worker, the network constraint went away) must still end for the policy: otherwise it
+            // keeps it "in progress" for the life of the process, swallows every later trigger and the list shows "Syncing…" forever.
+            // The follow-up it may ask for runs in the app scope, not in this cancelled coroutine.
+            val decision = withContext(NonCancellable) {
+                policyLock.withLock { policy.onEvent(SyncEvent.SyncFinished(SyncOutcome.Failure(SyncFailure(SyncFailureKind.UNKNOWN, "Sync pass cancelled")))) }
+            }
+            when (decision) {
+                SyncDecision.RunNow -> scope.launch(Dispatchers.IO) { pass() }
+                is SyncDecision.RunAt -> arm(decision)
+                SyncDecision.Nothing -> Unit
+            }
+            throw e
+        }
         run(SyncEvent.SyncFinished(outcome))
     }
 
@@ -212,7 +227,10 @@ class SyncController(
                 if (result is SyncOutcome.Success) reconcileLook(profile, transport, secrets.key)
                 result
             } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e // a cancelled pass (WorkManager, scope) is not a network failure: no "sync failed" sound and no retry
+                // A cancelled pass (WorkManager, scope) is not a network failure: no "sync failed" sound and no retry. But the profile must stop
+                // showing "Syncing…": nothing else would clear `running`.
+                setStatus(profile.id, (_statuses.value[profile.id] ?: before).copy(running = false))
+                throw e
             } catch (e: Exception) {
                 // Un fallo de programa (dato local que no cuadra) no debe tumbar la app: queda en el estado, con su detalle, para el diagnóstico.
                 SyncOutcome.Failure(classifyFailure(e))
