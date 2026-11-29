@@ -1330,7 +1330,9 @@ public partial class EdgeDockWindow : Window
                     labelTimer.Stop();
                     if (token != _viewSwapToken) return;
                     _viewLabelHold = false;
-                    if (flash) ShowViewLabel(CurrentViewLabel());
+                    // The dock may have folded while the cards were changing: the flash would then show up over a folded dock, far from its strip,
+                    // and hang there for its whole second. Refreshing takes the label down instead.
+                    if (flash && _fanState.IsExpanded) ShowViewLabel(CurrentViewLabel());
                     else RefreshViewLabel();
                 };
                 labelTimer.Start();

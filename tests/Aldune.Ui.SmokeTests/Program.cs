@@ -52,6 +52,7 @@ internal static class Program
             Check(Field<int>(dock, "_noteCount") == 2, "Initial repository refresh contains two notes");
             RunDockRound24(dock, settings, coordinator, repository);
             RunDockAnimation(dock, settings);
+            RunViewLabelFoldDuringSwap(dock, settings, coordinator);
             RunTagSelection(dock, settings);
             // The two scenarios below take the real mouse, grab the real screen and activate note windows (they steal keyboard focus):
             // ALDUNE_SMOKE_QUIET=1 skips them so the suite can run while someone is working at the PC.
@@ -213,6 +214,44 @@ internal static class Program
         Fold();
         Pump(TimeSpan.FromMilliseconds(100));
         settings.DockAnimation = DockAnimationMode.Normal;
+    }
+
+    /// <summary>
+    /// The name of the view comes back after a change of view (a one-second flash). If the dock folds while that change is still in flight, the
+    /// name must not appear over the folded dock: it used to show after the fold and hang there for over a second, far from the strip.
+    /// The fold is made right after the swap has taken its request for the label (<c>_labelOnSwap</c> goes from true to false) and before the timer
+    /// that shows it, so the order does not depend on a lucky delay.
+    /// </summary>
+    private static void RunViewLabelFoldDuringSwap(EdgeDockWindow dock, AppSettings settings, AppCoordinator coordinator)
+    {
+        var state = Field<FanStateMachine>(dock, "_fanState");
+        var cycle = typeof(EdgeDockWindow).GetMethod("CycleDockView", PrivateInstance)!;
+        // Open but at opacity 0 is the card waiting for its first frames, not a card on screen: what matters is whether it can be seen.
+        bool LabelOpen() => typeof(EdgeDockWindow).GetField("_viewLabelPopup", PrivateInstance)!.GetValue(dock) is Popup { IsOpen: true, Child.Opacity: > 0.05 };
+        foreach (var mode in new[] { DockAnimationMode.Normal, DockAnimationMode.Quick })
+        {
+            settings.DockAnimation = mode;
+            settings.KeepDockOpen = true; // the hover poll would fold the fan while the cursor is elsewhere
+            coordinator.SetDockView(DockViewKind.Active, null);
+            Pump(TimeSpan.FromMilliseconds(700));
+            state.PointerEntered();
+            Pump(TimeSpan.FromMilliseconds(400));
+            cycle.Invoke(dock, [1, true]); // Active -> the smoke tag: a change of view with a swap
+            Check(Field<bool>(dock, "_labelOnSwap"), $"Dock animation {mode}: the change of view is a swap that owes the view name");
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (Field<bool>(dock, "_labelOnSwap") && clock.ElapsedMilliseconds < 1000) Pump(TimeSpan.FromMilliseconds(1));
+            Check(!Field<bool>(dock, "_labelOnSwap"), $"Dock animation {mode}: the swap took its request for the name (waited {clock.ElapsedMilliseconds} ms)");
+            settings.KeepDockOpen = false;
+            state.PointerLeft();
+            state.CollapseTimerElapsed();
+            Pump(TimeSpan.FromMilliseconds(700));
+            Check(!LabelOpen(), $"Dock animation {mode}: the view name does not appear over a dock that folded during the change of view");
+        }
+        settings.KeepDockOpen = false;
+        coordinator.SetDockView(DockViewKind.Active, null);
+        settings.DockAnimation = DockAnimationMode.Normal;
+        Pump(TimeSpan.FromMilliseconds(700));
+        Console.WriteLine("PASS: view label does not appear after the dock folds during a change of view");
     }
 
     private static void RunDockRound24(EdgeDockWindow dock, AppSettings settings, AppCoordinator coordinator, NotesRepository repository)
