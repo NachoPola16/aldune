@@ -505,8 +505,15 @@ done_part_move	move to the bottom	bajan al final	wandern nach unten	descendent e
 done_part_stay	stay in place	se quedan en su sitio	bleiben an ihrem Platz	restent en place	ficam no lugar	restano dove sono	そのまま残す	保持原位
 done_part_hide	hidden after %1$s	se ocultan tras %1$s	ausgeblendet nach %1$s	masquées après %1$s	ocultas depois de %1$s	nascoste dopo %1$s	%1$s後に隠す	%1$s后隐藏
 done_part_delete	deleted after %1$s	se borran tras %1$s	gelöscht nach %1$s	supprimées après %1$s	apagadas depois de %1$s	eliminate dopo %1$s	%1$s後に削除	%1$s后删除
-done_hours	%1$d h	%1$d h	%1$d Std.	%1$d h	%1$d h	%1$d h	%1$d 時間	%1$d 小时
 done_parts_join	%1$s, %2$s	%1$s, %2$s	%1$s, %2$s	%1$s, %2$s	%1$s, %2$s	%1$s, %2$s	%1$s、%2$s	%1$s，%2$s
+delay_unit_minutes	Minutes	Minutos	Minuten	Minutes	Minutos	Minuti	分	分钟
+delay_unit_hours	Hours	Horas	Stunden	Heures	Horas	Ore	時間	小时
+delay_unit_days	Days	Días	Tage	Jours	Dias	Giorni	日	天
+delay_unit_weeks	Weeks	Semanas	Wochen	Semaines	Semanas	Settimane	週間	周
+done_delay_minutes	%1$d min	%1$d min	%1$d Min.	%1$d min	%1$d min	%1$d min	%1$d 分	%1$d 分钟
+done_delay_hours	%1$d h	%1$d h	%1$d Std.	%1$d h	%1$d h	%1$d h	%1$d 時間	%1$d 小时
+done_delay_days	%1$d d	%1$d d	%1$d Tage	%1$d j	%1$d d	%1$d gg	%1$d 日	%1$d 天
+done_delay_weeks	%1$d w	%1$d sem	%1$d Wochen	%1$d sem	%1$d sem	%1$d sett	%1$d 週間	%1$d 周
 history_menu	Version history…	Historial de versiones…	Versionsverlauf…	Historique des versions…	Histórico de versões…	Cronologia delle versioni…	バージョン履歴…	版本历史…
 history_title	Version history	Historial de versiones	Versionsverlauf	Historique des versions	Histórico de versões	Cronologia delle versioni	バージョン履歴	版本历史
 history_hint	Up to 20 earlier versions, kept on this device only. Restoring first saves the current text, so you can undo it.	Hasta 20 versiones anteriores, guardadas solo en este dispositivo. Restaurar guarda antes el texto actual, así se puede deshacer.	Bis zu 20 frühere Versionen, nur auf diesem Gerät gespeichert. Beim Wiederherstellen wird zuerst der aktuelle Text gesichert, sodass man es rückgängig machen kann.	Jusqu'à 20 versions précédentes, conservées sur cet appareil uniquement. Restaurer enregistre d'abord le texte actuel, ce qui permet d'annuler.	Até 20 versões anteriores, guardadas apenas neste dispositivo. Restaurar guarda antes o texto atual, então dá para desfazer.	Fino a 20 versioni precedenti, conservate solo su questo dispositivo. Il ripristino salva prima il testo attuale, così puoi annullarlo.	過去のバージョンを最大 20 件、このデバイスにのみ保存します。復元すると、先に現在のテキストが保存されるので、元に戻せます。	最多保留 20 个早期版本，仅保存在此设备上。恢复时会先保存当前文本，因此可以撤销。

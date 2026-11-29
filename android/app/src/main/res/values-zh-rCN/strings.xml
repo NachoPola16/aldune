@@ -506,8 +506,15 @@
     <string name="done_part_stay">保持原位</string>
     <string name="done_part_hide">%1$s后隐藏</string>
     <string name="done_part_delete">%1$s后删除</string>
-    <string name="done_hours">%1$d 小时</string>
     <string name="done_parts_join">%1$s，%2$s</string>
+    <string name="delay_unit_minutes">分钟</string>
+    <string name="delay_unit_hours">小时</string>
+    <string name="delay_unit_days">天</string>
+    <string name="delay_unit_weeks">周</string>
+    <string name="done_delay_minutes">%1$d 分钟</string>
+    <string name="done_delay_hours">%1$d 小时</string>
+    <string name="done_delay_days">%1$d 天</string>
+    <string name="done_delay_weeks">%1$d 周</string>
     <string name="history_menu">版本历史…</string>
     <string name="history_title">版本历史</string>
     <string name="history_hint">最多保留 20 个早期版本，仅保存在此设备上。恢复时会先保存当前文本，因此可以撤销。</string>

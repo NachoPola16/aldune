@@ -3,6 +3,7 @@ package app.aldune.data
 import android.content.Context
 import android.content.res.Configuration
 import app.aldune.capture.QuickList
+import app.aldune.domain.DoneTaskDelay
 import app.aldune.domain.KeyboardOnOpen
 import app.aldune.domain.SoundEvent
 import app.aldune.domain.SoundSettings
@@ -88,8 +89,8 @@ data class AppSettings(
      * de la nota y la sync la lleva a los demás dispositivos. Actúa al abrir la nota (y mientras está abierta), no en segundo plano.
      */
     val deleteDoneTasks: Boolean = false,
-    /** Horas que una tarea hecha se queda en el texto antes de borrarse. Por defecto una semana. */
-    val deleteDoneAfterHours: Int = 168,
+    /** Minutos que una tarea hecha se queda en el texto antes de borrarse (`DoneTaskDelay`). Por defecto una semana. */
+    val deleteDoneAfterMinutes: Int = 7 * 24 * 60,
     /** Orden propio de las etiquetas (codificado con `TagOrder.encode`); vacío = alfabético. Local: no viaja por la sync. */
     val tagOrder: String = "",
     /** El color que cada etiqueta da a sus notas (`TagColors.encode`). Local: no viaja por la sync; lo que viaja es el color de cada nota. */
@@ -109,7 +110,7 @@ data class AppSettings(
     /** Cuándo se abre el teclado solo al abrir una nota (`KeyboardOnOpen`): 0 nunca (por defecto), 1 solo en las nuevas, 2 siempre. */
     val keyboardOnOpen: Int = 0,
     /** Horas que una tarea hecha sigue a la vista antes de esconderse. */
-    val hideDoneAfterHours: Int = 24,
+    val hideDoneAfterMinutes: Int = 24 * 60,
     /** La bienvenida de la primera vez ya se enseñó (o no hacía falta: ya había notas). */
     val welcomeSeen: Boolean = false,
     /** El `versionCode` cuyas novedades ya se enseñaron (0 = nunca guardado). Local. */
@@ -212,7 +213,7 @@ class SettingsStore(context: Context) {
             syncInBackground = prefs.getBoolean(SYNC_IN_BACKGROUND, d.syncInBackground),
             hideDoneTasks = prefs.getBoolean(HIDE_DONE_TASKS, d.hideDoneTasks),
             deleteDoneTasks = prefs.getBoolean(DELETE_DONE_TASKS, d.deleteDoneTasks),
-            deleteDoneAfterHours = prefs.getInt(DELETE_DONE_AFTER_HOURS, d.deleteDoneAfterHours).coerceIn(1, 24 * 365),
+            deleteDoneAfterMinutes = DoneTaskDelay.clamp(prefs.getInt(DELETE_DONE_AFTER_MINUTES, d.deleteDoneAfterMinutes)),
             tagOrder = prefs.getString(TAG_ORDER, d.tagOrder) ?: d.tagOrder,
             tagColors = prefs.getString(TAG_COLORS, d.tagColors) ?: d.tagColors,
             knownTags = prefs.getString(KNOWN_TAGS, d.knownTags) ?: d.knownTags,
@@ -222,7 +223,12 @@ class SettingsStore(context: Context) {
             settingsTabsAtBottom = prefs.getBoolean(SETTINGS_TABS_AT_BOTTOM, d.settingsTabsAtBottom),
             groupByTag = prefs.getBoolean(GROUP_BY_TAG, d.groupByTag),
             keyboardOnOpen = KeyboardOnOpen.migrate(prefs.getInt(KEYBOARD_ON_OPEN, d.keyboardOnOpen), prefs.getBoolean(KEYBOARD_MIGRATED, false)),
-            hideDoneAfterHours = prefs.getInt(HIDE_DONE_AFTER_HOURS, d.hideDoneAfterHours).coerceIn(1, 24 * 365),
+            // Earlier builds stored hours: read them as minutes until the new key has been written once.
+            hideDoneAfterMinutes = DoneTaskDelay.clamp(
+                if (prefs.contains(HIDE_DONE_AFTER_MINUTES)) prefs.getInt(HIDE_DONE_AFTER_MINUTES, d.hideDoneAfterMinutes)
+                else if (prefs.contains(HIDE_DONE_AFTER_HOURS)) DoneTaskDelay.fromLegacyHours(prefs.getInt(HIDE_DONE_AFTER_HOURS, 24))
+                else d.hideDoneAfterMinutes,
+            ),
             welcomeSeen = prefs.getBoolean(WELCOME_SEEN, d.welcomeSeen),
             lastSeenVersionCode = prefs.getInt(LAST_SEEN_VERSION_CODE, d.lastSeenVersionCode),
             backupNoticeDismissed = prefs.getBoolean(BACKUP_NOTICE_DISMISSED, d.backupNoticeDismissed),
@@ -317,7 +323,7 @@ class SettingsStore(context: Context) {
             .putBoolean(SYNC_IN_BACKGROUND, settings.syncInBackground)
             .putBoolean(HIDE_DONE_TASKS, settings.hideDoneTasks)
             .putBoolean(DELETE_DONE_TASKS, settings.deleteDoneTasks)
-            .putInt(DELETE_DONE_AFTER_HOURS, settings.deleteDoneAfterHours)
+            .putInt(DELETE_DONE_AFTER_MINUTES, settings.deleteDoneAfterMinutes)
             .putString(TAG_ORDER, settings.tagOrder)
             .putString(TAG_COLORS, settings.tagColors)
             .putString(KNOWN_TAGS, settings.knownTags)
@@ -328,7 +334,7 @@ class SettingsStore(context: Context) {
             .putBoolean(GROUP_BY_TAG, settings.groupByTag)
             .putInt(KEYBOARD_ON_OPEN, settings.keyboardOnOpen)
             .putBoolean(KEYBOARD_MIGRATED, true)
-            .putInt(HIDE_DONE_AFTER_HOURS, settings.hideDoneAfterHours)
+            .putInt(HIDE_DONE_AFTER_MINUTES, settings.hideDoneAfterMinutes)
             .putBoolean(WELCOME_SEEN, settings.welcomeSeen)
             .putInt(LAST_SEEN_VERSION_CODE, settings.lastSeenVersionCode)
             .putBoolean(BACKUP_NOTICE_DISMISSED, settings.backupNoticeDismissed)
@@ -353,10 +359,11 @@ class SettingsStore(context: Context) {
         /** Portable preference keys and the kind of value each holds: i = Int, b = Boolean, s = String (see [backupValues]). */
         val PORTABLE: Map<String, Char> = mapOf(
             APPEARANCE to 'i', TRASH_DAYS to 'i', NEW_BUTTON_SHAPE to 'i', LIST_ORDER to 'i', COLOR_RULE to 'i', KEYBOARD_ON_OPEN to 'i',
-            HIDE_DONE_AFTER_HOURS to 'i', SOUND_VOLUME to 'i',
+            // The hours key is kept so a backup made by an earlier build still restores its hide delay (read as hours when no minutes key exists).
+            HIDE_DONE_AFTER_HOURS to 'i', HIDE_DONE_AFTER_MINUTES to 'i', DELETE_DONE_AFTER_MINUTES to 'i', SOUND_VOLUME to 'i',
             REORDER_ON_CHECK to 'b', LARGE_CHECKBOXES to 'b', JUSTIFY_TEXT to 'b', PLAIN_EDITOR to 'b', DARK_NOTES to 'b', WIDGET_PREVIEW to 'b', WIDGET_TASKS to 'b',
             FILL_NOTE_COLOR to 'b', SQUARE_CORNERS to 'b', SHOW_SYNC_SIGNAL to 'b', REMINDER_INCLUDES_TASKS to 'b', SYNC_IN_BACKGROUND to 'b',
-            HIDE_DONE_TASKS to 'b', SHOW_TAG_HASH to 'b', COMPACT_SETTINGS_TABS to 'b', SETTINGS_TABS_AT_BOTTOM to 'b', GROUP_BY_TAG to 'b',
+            HIDE_DONE_TASKS to 'b', DELETE_DONE_TASKS to 'b', SHOW_TAG_HASH to 'b', COMPACT_SETTINGS_TABS to 'b', SETTINGS_TABS_AT_BOTTOM to 'b', GROUP_BY_TAG to 'b',
             SIMPLIFIED_MODE to 'b', SOUNDS_ENABLED to 'b', CHECK_UPDATES to 'b',
             ASPECT_COLORS to 's', NOTE_THEME_ID to 's', UNIFORM_NOTE_COLOR to 's', FIXED_NOTE_COLOR to 's', TAG_ORDER to 's', TAG_COLORS to 's',
             KNOWN_TAGS to 's',
@@ -408,7 +415,7 @@ class SettingsStore(context: Context) {
         const val SYNC_IN_BACKGROUND = "syncInBackground"
         const val HIDE_DONE_TASKS = "hideDoneTasks"
         const val DELETE_DONE_TASKS = "deleteDoneTasks"
-        const val DELETE_DONE_AFTER_HOURS = "deleteDoneAfterHours"
+        const val DELETE_DONE_AFTER_MINUTES = "deleteDoneAfterMinutes"
         const val TAG_ORDER = "tagOrder"
         const val TAG_COLORS = "tagColors"
         const val KNOWN_TAGS = "knownTags"
@@ -424,5 +431,6 @@ class SettingsStore(context: Context) {
         const val KEYBOARD_ON_OPEN = "keyboardOnOpen"
         const val KEYBOARD_MIGRATED = "keyboardOnOpenMigrated"
         const val HIDE_DONE_AFTER_HOURS = "hideDoneAfterHours"
+        const val HIDE_DONE_AFTER_MINUTES = "hideDoneAfterMinutes"
     }
 }

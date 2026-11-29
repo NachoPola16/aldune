@@ -22,14 +22,14 @@ class DoneTasksSettingsTest {
     }
 
     @Test fun `with everything off the summary says tasks stay in place and nothing is hidden or deleted`() {
-        val s = CompletedTasksPolicy.deviceSummary(reorderOnCheck = false, hideDone = false, hideAfterHours = 24, deleteDone = false, deleteAfterHours = 168)
-        assertEquals(CompletedTasksPolicy.DeviceSummary(moveToEnd = false, hideAfterHours = null, deleteAfterHours = null), s)
+        val s = CompletedTasksPolicy.deviceSummary(reorderOnCheck = false, hideDone = false, hideAfterMinutes = 1_440, deleteDone = false, deleteAfterMinutes = 10_080)
+        assertEquals(CompletedTasksPolicy.DeviceSummary(moveToEnd = false, hideAfterMinutes = null, deleteAfterMinutes = null), s)
     }
 
     @Test fun `the delays only show when their switch is on`() {
-        val s = CompletedTasksPolicy.deviceSummary(reorderOnCheck = true, hideDone = true, hideAfterHours = 24, deleteDone = true, deleteAfterHours = 168)
-        assertEquals(CompletedTasksPolicy.DeviceSummary(moveToEnd = true, hideAfterHours = 24, deleteAfterHours = 168), s)
-        val onlyDelete = CompletedTasksPolicy.deviceSummary(reorderOnCheck = false, hideDone = false, hideAfterHours = 24, deleteDone = true, deleteAfterHours = 1)
-        assertEquals(CompletedTasksPolicy.DeviceSummary(moveToEnd = false, hideAfterHours = null, deleteAfterHours = 1), onlyDelete)
+        val s = CompletedTasksPolicy.deviceSummary(reorderOnCheck = true, hideDone = true, hideAfterMinutes = 1_440, deleteDone = true, deleteAfterMinutes = 10_080)
+        assertEquals(CompletedTasksPolicy.DeviceSummary(moveToEnd = true, hideAfterMinutes = 1_440, deleteAfterMinutes = 10_080), s)
+        val onlyDelete = CompletedTasksPolicy.deviceSummary(reorderOnCheck = false, hideDone = false, hideAfterMinutes = 1_440, deleteDone = true, deleteAfterMinutes = 90)
+        assertEquals(CompletedTasksPolicy.DeviceSummary(moveToEnd = false, hideAfterMinutes = null, deleteAfterMinutes = 90), onlyDelete)
     }
 }

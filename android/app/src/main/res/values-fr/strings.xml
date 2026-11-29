@@ -506,8 +506,15 @@
     <string name="done_part_stay">restent en place</string>
     <string name="done_part_hide">masquées après %1$s</string>
     <string name="done_part_delete">supprimées après %1$s</string>
-    <string name="done_hours">%1$d h</string>
     <string name="done_parts_join">%1$s, %2$s</string>
+    <string name="delay_unit_minutes">Minutes</string>
+    <string name="delay_unit_hours">Heures</string>
+    <string name="delay_unit_days">Jours</string>
+    <string name="delay_unit_weeks">Semaines</string>
+    <string name="done_delay_minutes">%1$d min</string>
+    <string name="done_delay_hours">%1$d h</string>
+    <string name="done_delay_days">%1$d j</string>
+    <string name="done_delay_weeks">%1$d sem</string>
     <string name="history_menu">Historique des versions…</string>
     <string name="history_title">Historique des versions</string>
     <string name="history_hint">Jusqu\'à 20 versions précédentes, conservées sur cet appareil uniquement. Restaurer enregistre d\'abord le texte actuel, ce qui permet d\'annuler.</string>

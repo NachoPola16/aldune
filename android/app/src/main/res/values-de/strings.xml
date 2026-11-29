@@ -506,8 +506,15 @@
     <string name="done_part_stay">bleiben an ihrem Platz</string>
     <string name="done_part_hide">ausgeblendet nach %1$s</string>
     <string name="done_part_delete">gelöscht nach %1$s</string>
-    <string name="done_hours">%1$d Std.</string>
     <string name="done_parts_join">%1$s, %2$s</string>
+    <string name="delay_unit_minutes">Minuten</string>
+    <string name="delay_unit_hours">Stunden</string>
+    <string name="delay_unit_days">Tage</string>
+    <string name="delay_unit_weeks">Wochen</string>
+    <string name="done_delay_minutes">%1$d Min.</string>
+    <string name="done_delay_hours">%1$d Std.</string>
+    <string name="done_delay_days">%1$d Tage</string>
+    <string name="done_delay_weeks">%1$d Wochen</string>
     <string name="history_menu">Versionsverlauf…</string>
     <string name="history_title">Versionsverlauf</string>
     <string name="history_hint">Bis zu 20 frühere Versionen, nur auf diesem Gerät gespeichert. Beim Wiederherstellen wird zuerst der aktuelle Text gesichert, sodass man es rückgängig machen kann.</string>
