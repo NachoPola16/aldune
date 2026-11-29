@@ -1124,6 +1124,15 @@ public static class Strings
         "Correzione: Aldune non si chiude più da solo di tanto in tanto, soprattutto dopo un cambio di monitor o una sessione remota.",
         "修正: Aldune がときどき勝手に終了することがなくなりました(特にモニターの切り替えやリモート接続のあと)。",
         "修复：Aldune 不再偶尔自行关闭（多发生在更换显示器或远程会话之后）。");
+    public static string WhatsNew351Rule => T(
+        "Done tasks: a note can now delete its own done tasks after a delay of its own (1 hour to 1 year), on every device that has it: ideal for a shared list. Choose it in the note's menu, under «Done tasks». Everyone who shares the note has to update.",
+        "Tareas hechas: una nota puede borrar ahora sus propias tareas hechas pasado un plazo suyo (de 1 hora a 1 año), en todos los dispositivos que la tengan: ideal para una lista compartida. Se elige en el menú de la nota, en «Tareas hechas». Quien comparta la nota tiene que actualizar.",
+        "Erledigte Aufgaben: Eine Notiz kann ihre erledigten Aufgaben jetzt nach einer eigenen Frist (1 Stunde bis 1 Jahr) selbst löschen, auf allen Geräten, die sie haben: ideal für eine geteilte Liste. Du wählst es im Menü der Notiz unter „Erledigte Aufgaben“. Alle, die die Notiz teilen, müssen aktualisieren.",
+        "Tâches faites : une note peut désormais supprimer elle-même ses tâches faites après un délai qui lui est propre (de 1 heure à 1 an), sur tous les appareils qui l'ont : idéal pour une liste partagée. Le choix se fait dans le menu de la note, sous « Tâches faites ». Tous ceux qui partagent la note doivent mettre à jour.",
+        "Tarefas feitas: uma nota agora pode apagar sozinha as suas tarefas feitas após um prazo próprio (de 1 hora a 1 ano), em todos os dispositivos que a têm: ideal para uma lista compartilhada. Escolha no menu da nota, em «Tarefas feitas». Todos que compartilham a nota precisam atualizar.",
+        "Attività completate: una nota può ora eliminare da sola le proprie attività completate dopo un tempo suo (da 1 ora a 1 anno), su tutti i dispositivi che la hanno: ideale per una lista condivisa. Si sceglie nel menu della nota, sotto «Attività completate». Chi condivide la nota deve aggiornare.",
+        "完了したタスク: ノートごとに、独自の時間(1時間〜1年)が過ぎると完了したタスクを自動で削除できるようになりました。ノートを持つすべての端末に適用されるため、共有リストに便利です。ノートのメニューの「完了したタスク」で選びます。ノートを共有する全員のアップデートが必要です。",
+        "已完成任务：便笺现在可以在各自设定的时间（1 小时到 1 年）后自动删除已完成的任务，并对所有拥有该便笺的设备生效，非常适合共享清单。在便笺菜单的“已完成任务”中选择。共享该便笺的所有人都需要更新。");
     public static string WhatsNew400Markdown => T(
         "Markdown as you type: bold, italic, headings, code and links are drawn in the note (switch it off in Settings). Hold Ctrl over a link to see the site it opens; Ctrl+click opens it.",
         "Markdown al escribir: la negrita, la cursiva, los títulos, el código y los enlaces se dibujan en la nota (se desactiva en Ajustes). Con Ctrl sobre un enlace ves el sitio al que va; Ctrl+clic lo abre.",
