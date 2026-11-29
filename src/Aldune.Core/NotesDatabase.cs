@@ -259,6 +259,8 @@ public sealed class NotesDatabase
             ["PinnedToTop"] = "INTEGER NOT NULL DEFAULT 0",
             // Política de tareas hechas de la nota (ver CompletedTasksPolicy). Una base anterior la recibe con 0 = Default.
             ["CompletedTasks"] = "INTEGER NOT NULL DEFAULT 0",
+            // Plazo propio de la nota con la política 3 (minutos; ver CompletedTasksPolicyRules.Resolve). Una base anterior la recibe con 0.
+            ["CompletedTasksDelay"] = "INTEGER NOT NULL DEFAULT 0",
             // Dispositivo que escribió la versión actual, si llegó por sincronización (NULL si se
             // editó aquí). Sin él, la copia local se firmaba con el id de este equipo y nunca
             // coincidía con la del almacén: ver SyncService.CreateLocalEnvelopes.

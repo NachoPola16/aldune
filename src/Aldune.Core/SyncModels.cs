@@ -364,7 +364,8 @@ public static class SyncEnvelopeCodec
             ProtectedTitle = ProtectedTitleRules.Visible(note),
             DockPosition = note.DockPosition,
             PinnedToTop = note.IsPinnedToTop,
-            CompletedTasks = note.CompletedTasks
+            CompletedTasks = note.CompletedTasks,
+            CompletedTasksDelay = note.CompletedTasks == CompletedTasksPolicy.DeleteAfterDelay ? note.CompletedTasksDelayMinutes : 0
         }, JsonOptions);
 
         try
@@ -470,6 +471,9 @@ public static class SyncEnvelopeCodec
         if (payload.IsProtected && payload.ProtectedContent is null)
             throw new FormatException("The protected sync note is missing its encrypted content.");
 
+        // A policy 3 without a valid delay reads as Default (never «delete now»); the delay of any other policy is dropped.
+        var resolvedPolicy = CompletedTasksPolicyRules.Resolve(payload.CompletedTasks, payload.CompletedTasksDelay);
+
         return new Note
         {
             Id = payload.Id,
@@ -485,7 +489,8 @@ public static class SyncEnvelopeCodec
             ProtectedTitle = payload.IsProtected ? ProtectedTitleRules.Normalize(payload.ProtectedTitle) : null,
             DockPosition = payload.DockPosition,
             IsPinnedToTop = payload.PinnedToTop,
-            CompletedTasks = CompletedTasksPolicyRules.Normalize(payload.CompletedTasks),
+            CompletedTasks = resolvedPolicy.Policy,
+            CompletedTasksDelayMinutes = resolvedPolicy.Minutes,
             IsUnlocked = !payload.IsProtected
         };
     }
@@ -534,6 +539,9 @@ public static class SyncEnvelopeCodec
         /// idéntico al de antes y una versión anterior lo ignora. Ausente = Default.</summary>
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
         public CompletedTasksPolicy CompletedTasks { get; set; }
+        /// <summary>Opcional: minutos del plazo propio de la nota, solo escrito con la política 3 (<see cref="CompletedTasksPolicy.DeleteAfterDelay"/>). Ausente = 0.</summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        public int CompletedTasksDelay { get; set; }
     }
 }
 

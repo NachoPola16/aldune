@@ -1076,6 +1076,7 @@ public sealed class SyncService
             // equipos el «fijada arriba» y el nombre visible de las protegidas (gana la versión más reciente, que era esta).
             IsPinnedToTop = note.IsPinnedToTop,
             CompletedTasks = note.CompletedTasks,
+            CompletedTasksDelayMinutes = note.CompletedTasksDelayMinutes,
             ProtectedTitle = note.ProtectedTitle
         };
         return SyncEnvelopeCodec.CreateNote(copy, key, deviceId);
