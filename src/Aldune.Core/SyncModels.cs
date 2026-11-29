@@ -538,11 +538,43 @@ public static class SyncEnvelopeCodec
         /// <summary>Opcional, como <see cref="PinnedToTop"/>: solo se escribe si no es Default (0), así que el contenido de una nota sin el ajuste es
         /// idéntico al de antes y una versión anterior lo ignora. Ausente = Default.</summary>
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(LenientCompletedTasksConverter))]
         public CompletedTasksPolicy CompletedTasks { get; set; }
         /// <summary>Opcional: minutos del plazo propio de la nota, solo escrito con la política 3 (<see cref="CompletedTasksPolicy.DeleteAfterDelay"/>). Ausente = 0.</summary>
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+        [System.Text.Json.Serialization.JsonConverter(typeof(LenientIntConverter))]
         public int CompletedTasksDelay { get; set; }
     }
+}
+
+/// <summary>
+/// Reads an integer the way the Kotlin client does (<c>toIntOrNull</c> on the text of the value): a number, or a number written as text, that fits an int; anything else
+/// (out of range, decimal, null, an object) reads as 0 instead of failing the whole note. A malformed rule field must neither make the note unreadable nor, worse, mean
+/// something: 0 is «no rule» for both fields.
+/// </summary>
+internal sealed class LenientIntConverter : System.Text.Json.Serialization.JsonConverter<int>
+{
+    public override int Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        int value = 0;
+        if (reader.TokenType == JsonTokenType.Number) reader.TryGetInt32(out value);
+        else if (reader.TokenType == JsonTokenType.String) int.TryParse(reader.GetString()?.Trim(), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out value);
+        reader.Skip();   // a value that is not a number (an object or a list) is passed over whole
+        return value;
+    }
+
+    public override void Write(Utf8JsonWriter writer, int value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
+}
+
+/// <summary>The same tolerance for the policy number of a note (<see cref="CompletedTasksPolicy"/>); an unknown number is dealt with later by <see cref="CompletedTasksPolicyRules.Resolve"/>.</summary>
+internal sealed class LenientCompletedTasksConverter : System.Text.Json.Serialization.JsonConverter<CompletedTasksPolicy>
+{
+    private static readonly LenientIntConverter Ints = new();
+
+    public override CompletedTasksPolicy Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+        (CompletedTasksPolicy)Ints.Read(ref reader, typeof(int), options);
+
+    public override void Write(Utf8JsonWriter writer, CompletedTasksPolicy value, JsonSerializerOptions options) => writer.WriteNumberValue((int)value);
 }
 
 public interface ISyncTransport
