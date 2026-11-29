@@ -25,8 +25,10 @@
 **A 3.x.y release cut while `main` is already on the next major (3.4.0, 3.4.1).** `main` keeps the number of the version to come (4.0.0) and the release is cut from a
 branch made from `main` where **only the numbers change**: `Version`/`AssemblyVersion`/`FileVersion` in `Aldune.csproj`, `versionName` and **`versionCode`** in
 `android/app/build.gradle.kts`, and the «What's new» entry of the version to come renamed to the number being published (so whoever updates sees the news). The tag goes on that
-commit (`git tag v3.4.1 <commit>`, then push the tag; the branch is not pushed). `versionCode` must be higher than every APK already published (3.4.0 used 24, 3.4.1 uses 25, 3.4.5 uses 26, 3.4.6 uses 27, 3.5.0 uses 28),
-so the final 4.0.0 needs **29 or more** and a «What's new» entry that lists only what came after 3.5.0 (Windows and Android).
+commit (`git tag v3.4.1 <commit>`, then push the tag; the branch is not pushed). `versionCode` must be higher than every APK already published (3.4.0 used 24, 3.4.1 uses 25, 3.4.5 uses 26, 3.4.6 uses 27, 3.5.0 uses 28, 3.5.1 will use 29),
+so the final 4.0.0 needs **30 or more** and a «What's new» entry that lists only what came after 3.5.0 (Windows and Android; it already carries the per-note delete rule and the fix for the app closing by itself).
+
+**3.5.1 is prepared and not published** (2026-11-29): the local branches `release-3.5.1` (Windows, `Version` 3.5.1) and `release-android-3.5.1` (Android, `versionCode` 29) hold the same changes as `main` since 3.5.0 that belong to it: the hooks fix, the per-note delete rule («delete after X», `completedTasks` 3 + `completedTasksDelay`), the editor and sync-reading fixes of the security review, and the «What's new» entries. Android 3.5.1 also carries the optional «Delete completed tasks» and the free delays. The Windows branch does not carry the Android commits. Publishing it still needs: the review of what else goes in before it, the tags (`v3.5.1`, `android-v3.5.1`), the Android release with `--latest=false`, the sync server up to date, and telling the family to update together (an older version that edits a note with the rule drops it). Each step outward needs the owner's OK.
 The 3.4.x «What's new» entries live only in the release branches, not in `main`: a new release branch merges the previous one first
 (`git merge --no-commit release-3.4.5`, as `release-3.5.0` did) so the entries of the skipped versions are not lost, and `main`'s 4.0.0 entry
 (everything since 3.3.0) is replaced there by the previous branch's entries plus the new one.
