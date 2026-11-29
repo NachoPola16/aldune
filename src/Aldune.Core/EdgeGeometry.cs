@@ -51,9 +51,9 @@ public static class EdgeGeometry
     public const double PreviewVisiblePitch = TabHeight - 4;
 
     /// <summary>Si a este paso cabe la vista previa completa.</summary>
-    public static bool ShowsPreview(WorkingArea area, EdgePosition edge, int noteCount) =>
+    public static bool ShowsPreview(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null) =>
         edge is EdgePosition.Top or EdgePosition.Bottom
-            || PitchFor(area, edge, noteCount) >= PreviewVisiblePitch;
+            || PitchFor(area, edge, noteCount, metrics) >= (metrics ?? DockMetrics.Classic).PreviewVisiblePitch;
 
     /// <summary>
     /// Paso mínimo al solaparse. Es lo que queda visible de cada pestaña, y por tanto si se lee o
@@ -74,44 +74,47 @@ public static class EdgeGeometry
     /// que se ciñe <see cref="WindowLength"/>: si no lo respetaran los dos, el abanico podría salir
     /// de la pantalla antes de que entrase en funcionamiento el scroll.
     /// </summary>
-    public static double FanBudget(WorkingArea area, EdgePosition edge)
+    public static double FanBudget(WorkingArea area, EdgePosition edge, DockMetrics? metrics = null)
     {
+        var m = metrics ?? DockMetrics.Classic;
         double available = area.Height;
         double budget = available * MaxScreenFraction
-            - FooterLength - TabShadowHeadroom;
+            - m.FooterLength - m.TabShadowHeadroom;
         double fitBudget = available - ShadowMargin * 2
-            - FooterLength - TabShadowHeadroom;
+            - m.FooterLength - m.TabShadowHeadroom;
 
         // Nunca por debajo del mínimo: en una pantalla diminuta el presupuesto podría salir negativo
         // y arrastrar al resto de cálculos.
-        return Math.Max(Math.Min(budget, fitBudget), MinContentLength);
+        return Math.Max(Math.Min(budget, fitBudget), m.NaturalPitch);
     }
 
     /// <summary>Paso real entre pestañas: se encoge conforme hay más notas.</summary>
-    public static double PitchFor(WorkingArea area, EdgePosition edge, int noteCount)
+    public static double PitchFor(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null)
     {
-        if (noteCount <= 1) return NaturalPitch;
+        var m = metrics ?? DockMetrics.Classic;
+        if (noteCount <= 1) return m.NaturalPitch;
 
-        double budget = FanBudget(area, edge);
+        double budget = FanBudget(area, edge, m);
 
         // Sin solapar: la última se ve entera, las demás aportan un paso.
-        double natural = (noteCount - 1) * NaturalPitch + TabHeight;
-        if (natural <= budget) return NaturalPitch;
+        double natural = (noteCount - 1) * m.NaturalPitch + m.TabHeight;
+        if (natural <= budget) return m.NaturalPitch;
 
-        double compressedPitch = (budget - TabHeight) / (noteCount - 1);
+        double compressedPitch = (budget - m.TabHeight) / (noteCount - 1);
 
         // Mientras el solape siga siendo legible, aprovechamos el espacio del monitor. Si para
         // mantener todas las tarjetas dentro del presupuesto habría que bajar de MinPitch, dejamos
         // de comprimirlas: el ScrollViewer conserva las tarjetas a tamaño natural y se recorre el
         // resto. Así no aparecen títulos apretados ni tarjetas partidas por la activación del scroll.
-        return compressedPitch < MinPitch ? NaturalPitch : Math.Max(compressedPitch, MinPitch);
+        return compressedPitch < m.MinPitch ? m.NaturalPitch : Math.Max(compressedPitch, m.MinPitch);
     }
 
     /// <summary>Longitud del abanico desplegado.</summary>
-    public static double TabStripLength(WorkingArea area, EdgePosition edge, int noteCount)
+    public static double TabStripLength(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null)
     {
         if (noteCount <= 0) return 0;
-        return (noteCount - 1) * PitchFor(area, edge, noteCount) + TabHeight;
+        var m = metrics ?? DockMetrics.Classic;
+        return (noteCount - 1) * PitchFor(area, edge, noteCount, m) + m.TabHeight;
     }
 
     // --- Reposo -------------------------------------------------------------------------------
@@ -168,15 +171,15 @@ public static class EdgeGeometry
     /// pero caía fuera de la zona sensible al ratón (ver docs/STATUS.md). Mejor enseñar los que caben
     /// y ya está: la tira es un indicador de que hay notas, no un índice.
     /// </summary>
-    public static int RestDashCapacity(WorkingArea area, EdgePosition edge, int noteCount)
+    public static int RestDashCapacity(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null)
     {
         double available = edge is EdgePosition.Top or EdgePosition.Bottom
-            ? HorizontalWindowWidth(area, edge, noteCount)
+            ? HorizontalWindowWidth(area, edge, noteCount, metrics)
             // En los laterales RestStrip vive dentro de ContentGrid, que deja ShadowMargin
             // arriba y abajo para la sombra. La ventana completa no es espacio útil: usarla aquí
             // admitía una pastilla más de la que luego podía medir el Border y la última quedaba
             // cortada por el viewport.
-            : Math.Max(0, WindowLength(area, edge, noteCount) - ShadowMargin * 2);
+            : Math.Max(0, WindowLength(area, edge, noteCount, metrics) - ShadowMargin * 2);
         double usable = available - RestContainerPad * 2;
         if (usable <= 0) return 0;
 
@@ -186,8 +189,8 @@ public static class EdgeGeometry
     }
 
     /// <summary>Guiones que se dibujan de verdad: los que hay, acotados a los que caben.</summary>
-    public static int VisibleRestDashes(WorkingArea area, EdgePosition edge, int noteCount) =>
-        Math.Min(noteCount, RestDashCapacity(area, edge, noteCount));
+    public static int VisibleRestDashes(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null) =>
+        Math.Min(noteCount, RestDashCapacity(area, edge, noteCount, metrics));
 
     // --- Ventana ------------------------------------------------------------------------------
 
@@ -205,15 +208,16 @@ public static class EdgeGeometry
     /// Ancho adaptativo del dock superior/inferior. Crece con la tira de reposo, como la longitud
     /// del dock lateral crece con sus pestañas, pero queda limitado para no ocupar toda la pantalla.
     /// </summary>
-    public static double HorizontalWindowWidth(WorkingArea area, EdgePosition edge, int noteCount)
+    public static double HorizontalWindowWidth(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null)
     {
-        if (edge is not (EdgePosition.Top or EdgePosition.Bottom)) return WindowThickness;
+        double thickness = (metrics ?? DockMetrics.Classic).WindowThickness;
+        if (edge is not (EdgePosition.Top or EdgePosition.Bottom)) return thickness;
 
         double required = Math.Max(
-            WindowThickness,
+            thickness,
             RestStripLength(noteCount) + RestContainerPad * 2);
-        double fitBudget = Math.Max(WindowThickness, area.Width - ShadowMargin * 2);
-        double budget = Math.Max(WindowThickness, Math.Min(area.Width * MaxScreenFraction, fitBudget));
+        double fitBudget = Math.Max(thickness, area.Width - ShadowMargin * 2);
+        double budget = Math.Max(thickness, Math.Min(area.Width * MaxScreenFraction, fitBudget));
         return Math.Min(required, budget);
     }
 
@@ -249,21 +253,25 @@ public static class EdgeGeometry
     /// alcanza con la rueda del ratón — el <c>ScrollViewer</c> del dock — en vez de estirar la
     /// ventana hasta salirse de la pantalla.
     /// </summary>
-    public static double VisibleStripLength(WorkingArea area, EdgePosition edge, int noteCount) =>
-        Math.Min(TabStripLength(area, edge, noteCount), FanBudget(area, edge));
+    public static double VisibleStripLength(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null) =>
+        Math.Min(TabStripLength(area, edge, noteCount, metrics), FanBudget(area, edge, metrics));
 
     /// <summary>Longitud total de la ventana: el abanico visible + la fila de botones + aire de sombra.</summary>
-    public static double WindowLength(WorkingArea area, EdgePosition edge, int noteCount) =>
-        Math.Max(VisibleStripLength(area, edge, noteCount), MinContentLength)
-        + TabShadowHeadroom + FooterLength + ShadowMargin * 2;
+    public static double WindowLength(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null)
+    {
+        var m = metrics ?? DockMetrics.Classic;
+        return Math.Max(VisibleStripLength(area, edge, noteCount, m), m.NaturalPitch)
+            + m.TabShadowHeadroom + m.FooterLength + ShadowMargin * 2;
+    }
 
     /// <summary>El rectángulo de la ventana, idéntico en reposo y desplegado. <paramref name="alignment"/>
     /// la coloca a lo largo de su borde: centrada (lo de siempre), al inicio o al final.</summary>
     public static Rect WindowRect(WorkingArea area, EdgePosition edge, int noteCount,
-        DockAlignment alignment = DockAlignment.Center)
+        DockAlignment alignment = DockAlignment.Center, DockMetrics? metrics = null)
     {
-        double length = WindowLength(area, edge, noteCount);
-        double width = HorizontalWindowWidth(area, edge, noteCount);
+        var m = metrics ?? DockMetrics.Classic;
+        double length = WindowLength(area, edge, noteCount, m);
+        double width = HorizontalWindowWidth(area, edge, noteCount, m);
 
         // Posición de una ventana de `size` dentro de [origin, origin + available] según la alineación.
         static double Along(double origin, double available, double size, DockAlignment alignment) => alignment switch
@@ -280,9 +288,9 @@ public static class EdgeGeometry
             EdgePosition.Bottom => new Rect(
                 Along(area.X, area.Width, width, alignment), area.Y + area.Height - length - EdgeMargin, width, length),
             EdgePosition.Left => new Rect(
-                area.X + EdgeMargin, Along(area.Y, area.Height, length, alignment), WindowThickness, length),
+                area.X + EdgeMargin, Along(area.Y, area.Height, length, alignment), m.WindowThickness, length),
             EdgePosition.Right => new Rect(
-                area.X + area.Width - WindowThickness - EdgeMargin, Along(area.Y, area.Height, length, alignment), WindowThickness, length),
+                area.X + area.Width - m.WindowThickness - EdgeMargin, Along(area.Y, area.Height, length, alignment), m.WindowThickness, length),
             _ => throw new ArgumentOutOfRangeException(nameof(edge))
         };
     }
@@ -304,15 +312,15 @@ public static class EdgeGeometry
     /// perdona la puntería.
     /// </summary>
     public static Rect RestingVisibleRect(WorkingArea area, EdgePosition edge, int noteCount,
-        DockAlignment alignment = DockAlignment.Center)
+        DockAlignment alignment = DockAlignment.Center, DockMetrics? metrics = null)
     {
-        var window = WindowRect(area, edge, noteCount, alignment);
-        double windowLength = WindowLength(area, edge, noteCount);
+        var window = WindowRect(area, edge, noteCount, alignment, metrics);
+        double windowLength = WindowLength(area, edge, noteCount, metrics);
 
         // Contra los guiones que se dibujan de verdad, no contra el número de notas: si hay más
         // notas de las que caben, la zona sensible tiene que coincidir con lo que se ve, o habría
         // una franja que responde al ratón sin nada debajo (o al revés).
-        int dashes = VisibleRestDashes(area, edge, noteCount);
+        int dashes = VisibleRestDashes(area, edge, noteCount, metrics);
         double stripAxisLength = edge is EdgePosition.Top or EdgePosition.Bottom
             ? window.Width
             : windowLength;

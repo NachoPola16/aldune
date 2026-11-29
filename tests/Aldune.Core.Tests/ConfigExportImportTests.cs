@@ -372,13 +372,13 @@ public class ConfigExportImportTests
             "language", "simplifiedMode", "hotkeyEnabled", "hotkeyModifiers", "hotkeyKey",
             "recentHotkeyEnabled", "recentHotkeyModifiers", "recentHotkeyKey",
             "managerHotkeyEnabled", "managerHotkeyModifiers", "managerHotkeyKey",
-            "quickFindHotkeyEnabled", "quickFindHotkeyModifiers", "quickFindHotkeyKey", "dockEdge", "dockAlignment", "dockViewLabel", "dockView", "dockViewButton", "dockCardShadow", "dockAnimation", "dockCorners",
+            "quickFindHotkeyEnabled", "quickFindHotkeyModifiers", "quickFindHotkeyKey", "dockEdge", "dockAlignment", "dockViewLabel", "dockView", "dockViewButton", "dockCardShadow", "dockAnimation", "dockCorners", "dockDesign",
             "keepDockOpen", "showNotePreview", "hideOnFullscreen", "wheelChangesDockView", "wheelStopArchived", "wheelStopTrash", "wheelStopActive", "wheelStopAll", "wheelStopTags", "trackpadGestures", "liveMarkdown", "spellCheck", "largeCheckboxes", "moveCompletedTasksToEnd",
             "autoHideCompletedTasks", "autoHideDelayValue", "autoHideDelayUnit", "trashRetentionDays",
             "rememberNotePositions", "rememberNoteSizes", "checkForUpdates", "reminderIncludesTasks", "textScale",
         ];
 
-        Assert.Equal(57, expected.Length);
+        Assert.Equal(58, expected.Length);
         Assert.Equal(expected, ConfigFields.All.Select(f => f.Id).ToArray());
     }
 

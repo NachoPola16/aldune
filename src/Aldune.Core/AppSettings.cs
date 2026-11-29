@@ -366,6 +366,12 @@ public sealed class AppSettings
     /// </summary>
     public DockCornerStyle DockCorners { get; set; } = DockCornerStyle.FollowLook;
 
+    /// <summary>
+    /// The look of the dock as a whole (see <see cref="DockDesign"/>): the shape of its tabs and of its folded state. Local to this device, never synced.
+    /// <see cref="DockDesign.Classic"/> is 0: an old settings.json keeps today's dock. There is no setting for it in the window until a second design exists.
+    /// </summary>
+    public DockDesign DockDesign { get; set; } = DockDesign.Classic;
+
     /// <summary>A fifth round button in the dock's bar (a tag) that opens the list of views and changes view with the wheel. Off by default: the wheel on the gear and the fixed view label already do it.</summary>
     public bool DockViewButton { get; set; }
 
