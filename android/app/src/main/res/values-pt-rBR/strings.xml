@@ -688,4 +688,12 @@
     <string name="whatsnew_400_merge">As notas compartilhadas se mesclam sozinhas: quando dois dispositivos editam a mesma nota (a lista de compras da família, por exemplo) em linhas diferentes, as duas alterações são mantidas em vez de gerar um conflito.</string>
     <string name="whatsnew_400_share">Compartilhe o texto de uma nota com qualquer app pelo menu do editor.</string>
     <string name="whatsnew_400_battery">Lembretes: se o celular põe o Aldune para dormir, as Configurações agora avisam e levam você a onde tirar a restrição.</string>
+    <string name="done_tasks_delete_after">Tarefas concluídas: apagar após %1$s</string>
+    <string name="done_rule_title">Tarefas concluídas</string>
+    <string name="done_rule_default">Conforme minhas configurações</string>
+    <string name="done_rule_keep">Ficam no lugar</string>
+    <string name="done_rule_end">Vão para o fim</string>
+    <string name="done_rule_delete">Apagar após…</string>
+    <string name="done_rule_after">Após</string>
+    <string name="done_rule_delete_notice">As tarefas concluídas desta nota serão apagadas, em todos os dispositivos que a têm, após %1$s. Você pode recuperá-las pelo histórico de versões da nota.</string>
 </resources>

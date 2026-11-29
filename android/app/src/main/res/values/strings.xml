@@ -688,4 +688,12 @@
     <string name="whatsnew_400_merge">Shared notes merge on their own: when two devices edit the same note (a family shopping list, for instance) on different lines, both changes are kept instead of raising a conflict.</string>
     <string name="whatsnew_400_share">Share the text of a note with any app from the editor menu.</string>
     <string name="whatsnew_400_battery">Reminders: if your phone puts Aldune to sleep, Settings now says so and takes you to where the restriction is lifted.</string>
+    <string name="done_tasks_delete_after">Done tasks: delete after %1$s</string>
+    <string name="done_rule_title">Done tasks</string>
+    <string name="done_rule_default">As in my settings</string>
+    <string name="done_rule_keep">Stay in place</string>
+    <string name="done_rule_end">Move to the bottom</string>
+    <string name="done_rule_delete">Delete after…</string>
+    <string name="done_rule_after">After</string>
+    <string name="done_rule_delete_notice">Done tasks of this note will be deleted, on every device that has it, after %1$s. You can recover them from the note\'s version history.</string>
 </resources>

@@ -688,4 +688,12 @@
     <string name="whatsnew_400_merge">Le note condivise si uniscono da sole: quando due dispositivi modificano la stessa nota (ad esempio la lista della spesa di famiglia) su righe diverse, entrambe le modifiche vengono mantenute invece di creare un conflitto.</string>
     <string name="whatsnew_400_share">Condividi il testo di una nota con qualsiasi app dal menu dell\'editor.</string>
     <string name="whatsnew_400_battery">Promemoria: se il telefono mette in pausa Aldune, le Impostazioni ora te lo dicono e ti portano dove rimuovere la restrizione.</string>
+    <string name="done_tasks_delete_after">Attività completate: elimina dopo %1$s</string>
+    <string name="done_rule_title">Attività completate</string>
+    <string name="done_rule_default">Come nelle mie impostazioni</string>
+    <string name="done_rule_keep">Restano al loro posto</string>
+    <string name="done_rule_end">Scendono in fondo</string>
+    <string name="done_rule_delete">Elimina dopo…</string>
+    <string name="done_rule_after">Dopo</string>
+    <string name="done_rule_delete_notice">Le attività completate di questa nota verranno eliminate, su tutti i dispositivi che la hanno, dopo %1$s. Puoi recuperarle dalla cronologia delle versioni della nota.</string>
 </resources>

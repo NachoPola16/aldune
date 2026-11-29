@@ -464,7 +464,9 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     // «Tareas hechas» por nota (0 según mis ajustes, 1 se quedan, 2 bajan al final): manda sobre los ajustes del dispositivo y las dos últimas nunca ocultan.
     var doneTasksPolicy by remember(key) { mutableIntStateOf(0) }
-    LaunchedEffect(key, loaded) { if (loaded) doneTasksPolicy = viewModel.completedTasksPolicy(key) }
+    var doneTasksDelay by remember(key) { mutableIntStateOf(0) }
+    var doneRuleOpen by remember(key) { mutableStateOf(false) }
+    LaunchedEffect(key, loaded) { if (loaded) viewModel.completedTasksRule(key).let { doneTasksPolicy = it.first; doneTasksDelay = it.second } }
     val settleChecked = CompletedTasksPolicy.shouldMoveToEnd(doneTasksPolicy, settings.reorderOnCheck)
 
     // «Ocultar tareas hechas»: el texto real no cambia; el campo dibuja el texto sin esas líneas (OutputTransformation) y los toques se
@@ -474,8 +476,10 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     // «Borrar tareas hechas» (apagado de fábrica): a diferencia de ocultar, QUITA la línea del texto real, y la sync lleva el cambio a los demás
     // dispositivos. Usa el mismo apunte de cuándo se marcó cada tarea. Solo actúa con la nota abierta (al abrirla y mientras se edita), no en
     // segundo plano; una tarea hecha que este dispositivo no había visto marcada empieza a contar al verla por primera vez.
-    val deleteActive = CompletedTasksPolicy.mayDelete(doneTasksPolicy, settings.deleteDoneTasks) && !protectedNote
-    val deleteDelayMs = settings.deleteDoneAfterMinutes * 60_000L
+    // The note's own delay (policy 3) wins over the device switch: it deletes even where the switch is off, after the note's delay and not the device's.
+    val noteDeleteMinutes = CompletedTasksPolicy.deleteDelayMinutes(doneTasksPolicy, doneTasksDelay, settings.deleteDoneAfterMinutes.takeIf { settings.deleteDoneTasks })
+    val deleteActive = noteDeleteMinutes != null && !protectedNote
+    val deleteDelayMs = (noteDeleteMinutes ?: settings.deleteDoneAfterMinutes) * 60_000L
     val completedStore = remember { CompletedTasksStore(context) }
     var completed by remember(key) { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var showDone by remember(key) { mutableStateOf(false) }
@@ -741,19 +745,10 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                         text = { Text(stringResource(if (pinnedNow) R.string.note_unpin else R.string.note_pin)) },
                         onClick = { topMenu = false; scope.launch { viewModel.noteOptions(key)?.let { viewModel.setPinned(it.noteId, !pinnedNow) } } },
                     )
-                    // Un elemento que cicla, sin avisos: el propio texto dice el estado. El menú se cierra al pulsarlo, como los demás.
+                    // The item says the rule in force (including a delete rule with its delay); it opens the dialog with the four choices.
                     DropdownMenuItem(
-                        text = { Text(doneTasksPolicyText(doneTasksPolicy, settings)) },
-                        onClick = {
-                            topMenu = false
-                            scope.launch {
-                                viewModel.noteOptions(key)?.let {
-                                    val next = CompletedTasksPolicy.next(doneTasksPolicy)
-                                    doneTasksPolicy = next
-                                    viewModel.setCompletedTasks(it.noteId, next)
-                                }
-                            }
-                        },
+                        text = { Text(doneTasksPolicyText(doneTasksPolicy, doneTasksDelay, settings)) },
+                        onClick = { topMenu = false; doneRuleOpen = true },
                     )
                     // Hands the plain text to any app (a messenger, mail...). Never for a protected note: its text must not leave the app by a shortcut.
                     if (!protectedNote && text().isNotBlank()) {
@@ -791,9 +786,24 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                 }
             }
         }
+        if (doneRuleOpen) {
+            DoneTasksRuleDialog(
+                doneTasksPolicy, doneTasksDelay, settings, onDismiss = { doneRuleOpen = false },
+                onSave = { policy, delay ->
+                    doneRuleOpen = false
+                    scope.launch {
+                        viewModel.noteOptions(key)?.let {
+                            doneTasksPolicy = policy; doneTasksDelay = delay
+                            viewModel.setCompletedTasks(it.noteId, policy, delay)
+                        }
+                    }
+                },
+            )
+        }
         options?.let { current ->
             NoteOptionsDialog(
-                current, viewModel, onClose = { options = null },
+                // The options dialog can change the rule too: read it again when it closes so the editor acts on the new one.
+                current, viewModel, onClose = { options = null; scope.launch { viewModel.completedTasksRule(key).let { doneTasksPolicy = it.first; doneTasksDelay = it.second } } },
                 // Lo que se ve ahora en el editor (como en Windows). Una protegida cerrada no tiene texto que exportar.
                 exportText = if (!current.isProtected || unlocked) fullText() else null,
                 onRestored = { setFullText(it) },

@@ -688,4 +688,12 @@
     <string name="whatsnew_400_merge">共有ノートが自動でマージされます。2台のデバイスが同じノート(たとえば家族の買い物リスト)の別の行を編集した場合、競合にならず両方の変更が残ります。</string>
     <string name="whatsnew_400_share">エディターのメニューから、ノートのテキストを任意のアプリに共有できます。</string>
     <string name="whatsnew_400_battery">リマインダー: スマートフォンが Aldune を休止させている場合、設定でお知らせし、制限を解除する画面へご案内します。</string>
+    <string name="done_tasks_delete_after">完了したタスク: %1$s後に削除</string>
+    <string name="done_rule_title">完了したタスク</string>
+    <string name="done_rule_default">設定に従う</string>
+    <string name="done_rule_keep">その場所に残す</string>
+    <string name="done_rule_end">末尾に移動</string>
+    <string name="done_rule_delete">一定時間後に削除…</string>
+    <string name="done_rule_after">削除までの時間</string>
+    <string name="done_rule_delete_notice">このノートの完了したタスクは、ノートを持つすべての端末で%1$s後に削除されます。ノートのバージョン履歴から復元できます。</string>
 </resources>

@@ -688,4 +688,12 @@
     <string name="whatsnew_400_merge">Geteilte Notizen werden von selbst zusammengeführt: Bearbeiten zwei Geräte dieselbe Notiz (etwa die Einkaufsliste der Familie) in verschiedenen Zeilen, bleiben beide Änderungen erhalten, statt einen Konflikt zu erzeugen.</string>
     <string name="whatsnew_400_share">Teile den Text einer Notiz über das Editor-Menü mit jeder App.</string>
     <string name="whatsnew_400_battery">Erinnerungen: Schickt dein Handy Aldune schlafen, sagen es dir die Einstellungen jetzt und führen dich dorthin, wo du die Einschränkung aufhebst.</string>
+    <string name="done_tasks_delete_after">Erledigte Aufgaben: Löschen nach %1$s</string>
+    <string name="done_rule_title">Erledigte Aufgaben</string>
+    <string name="done_rule_default">Wie in meinen Einstellungen</string>
+    <string name="done_rule_keep">Bleiben an ihrem Platz</string>
+    <string name="done_rule_end">Rutschen ans Ende</string>
+    <string name="done_rule_delete">Löschen nach …</string>
+    <string name="done_rule_after">Nach</string>
+    <string name="done_rule_delete_notice">Die erledigten Aufgaben dieser Notiz werden auf allen Geräten, die sie haben, nach %1$s gelöscht. Du kannst sie über den Versionsverlauf der Notiz wiederherstellen.</string>
 </resources>

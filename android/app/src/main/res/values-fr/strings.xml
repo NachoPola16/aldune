@@ -688,4 +688,12 @@
     <string name="whatsnew_400_merge">Les notes partagées se fusionnent toutes seules : quand deux appareils modifient la même note (la liste de courses de la famille, par exemple) sur des lignes différentes, les deux changements sont conservés au lieu de créer un conflit.</string>
     <string name="whatsnew_400_share">Partagez le texte d’une note avec n’importe quelle appli depuis le menu de l’éditeur.</string>
     <string name="whatsnew_400_battery">Rappels : si votre téléphone met Aldune en veille, les Réglages vous le disent et vous mènent à l’endroit où lever la restriction.</string>
+    <string name="done_tasks_delete_after">Tâches terminées : suppression après %1$s</string>
+    <string name="done_rule_title">Tâches terminées</string>
+    <string name="done_rule_default">Selon mes réglages</string>
+    <string name="done_rule_keep">Restent à leur place</string>
+    <string name="done_rule_end">Descendent en bas</string>
+    <string name="done_rule_delete">Supprimer après…</string>
+    <string name="done_rule_after">Après</string>
+    <string name="done_rule_delete_notice">Les tâches terminées de cette note seront supprimées, sur tous les appareils qui l\'ont, après %1$s. Vous pouvez les récupérer depuis l\'historique des versions de la note.</string>
 </resources>

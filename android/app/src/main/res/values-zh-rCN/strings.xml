@@ -688,4 +688,12 @@
     <string name="whatsnew_400_merge">共享笔记会自动合并：两台设备编辑同一条笔记（例如家人共用的购物清单）的不同行时，两处修改都会保留，而不会产生冲突。</string>
     <string name="whatsnew_400_share">可在编辑器菜单中把笔记文本分享给任何应用。</string>
     <string name="whatsnew_400_battery">提醒：如果手机让 Aldune 休眠，设置现在会提示你，并带你前往解除限制的位置。</string>
+    <string name="done_tasks_delete_after">已完成的任务：%1$s后删除</string>
+    <string name="done_rule_title">已完成的任务</string>
+    <string name="done_rule_default">按我的设置</string>
+    <string name="done_rule_keep">保持原位</string>
+    <string name="done_rule_end">移到末尾</string>
+    <string name="done_rule_delete">经过一段时间后删除…</string>
+    <string name="done_rule_after">等待时间</string>
+    <string name="done_rule_delete_notice">此便笺的已完成任务将在所有拥有该便笺的设备上于%1$s后删除。可从便笺的版本历史中恢复。</string>
 </resources>
