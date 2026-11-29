@@ -68,7 +68,7 @@ public sealed class NotesRepository
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT n.Id, n.EncryptedText, n.Nonce, n.Tag, n.Color, n.CreatedAt, n.UpdatedAt, n.State, n.ScreenOrigin
-            , n.IsProtected, n.ProtectionSalt, n.ProtectionCipherText, n.ProtectionNonce, n.ProtectionTag, n.ProtectedTitle, n.PinnedToTop, n.CompletedTasks
+            , n.IsProtected, n.ProtectionSalt, n.ProtectionCipherText, n.ProtectionNonce, n.ProtectionTag, n.ProtectedTitle, n.PinnedToTop, n.CompletedTasks, n.CompletedTasksDelay
             , o.Position AS DockPosition
             FROM Note n LEFT JOIN NoteOrder o ON o.NoteId = n.Id
             WHERE n.State = $state
@@ -111,7 +111,7 @@ public sealed class NotesRepository
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT n.Id, n.EncryptedText, n.Nonce, n.Tag, n.Color, n.CreatedAt, n.UpdatedAt, n.State, n.ScreenOrigin
-            , n.IsProtected, n.ProtectionSalt, n.ProtectionCipherText, n.ProtectionNonce, n.ProtectionTag, n.ProtectedTitle, n.PinnedToTop, n.CompletedTasks
+            , n.IsProtected, n.ProtectionSalt, n.ProtectionCipherText, n.ProtectionNonce, n.ProtectionTag, n.ProtectedTitle, n.PinnedToTop, n.CompletedTasks, n.CompletedTasksDelay
             , o.Position AS DockPosition
             FROM Note n LEFT JOIN NoteOrder o ON o.NoteId = n.Id ORDER BY n.CreatedAt;
             """;
@@ -366,7 +366,7 @@ public sealed class NotesRepository
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT n.Id, n.EncryptedText, n.Nonce, n.Tag, n.Color, n.CreatedAt, n.UpdatedAt, n.State, n.ScreenOrigin
-            , n.IsProtected, n.ProtectionSalt, n.ProtectionCipherText, n.ProtectionNonce, n.ProtectionTag, n.ProtectedTitle, n.PinnedToTop, n.CompletedTasks
+            , n.IsProtected, n.ProtectionSalt, n.ProtectionCipherText, n.ProtectionNonce, n.ProtectionTag, n.ProtectedTitle, n.PinnedToTop, n.CompletedTasks, n.CompletedTasksDelay
             , o.Position AS DockPosition
             FROM Note n
             JOIN NoteTag nt ON nt.NoteId = n.Id
@@ -1141,9 +1141,9 @@ public sealed class NotesRepository
         command.CommandText = """
             INSERT INTO Note (Id, EncryptedText, Nonce, Tag, Color, CreatedAt, UpdatedAt, State, ScreenOrigin,
                               IsProtected, ProtectionSalt, ProtectionCipherText, ProtectionNonce, ProtectionTag,
-                              ProtectedTitle, PinnedToTop, CompletedTasks, SyncAuthorDeviceId)
+                              ProtectedTitle, PinnedToTop, CompletedTasks, CompletedTasksDelay, SyncAuthorDeviceId)
             VALUES ($id, $text, $nonce, $tag, $color, $createdAt, $updatedAt, $state, $screenOrigin,
-                    $isProtected, $salt, $protectedText, $protectedNonce, $protectedTag, $protectedTitle, $pinnedToTop, $completedTasks, $syncAuthorDeviceId)
+                    $isProtected, $salt, $protectedText, $protectedNonce, $protectedTag, $protectedTitle, $pinnedToTop, $completedTasks, $completedTasksDelay, $syncAuthorDeviceId)
             ON CONFLICT(Id) DO UPDATE SET
                 EncryptedText = excluded.EncryptedText,
                 Nonce = excluded.Nonce,
@@ -1161,6 +1161,7 @@ public sealed class NotesRepository
                 ProtectedTitle = excluded.ProtectedTitle,
                 PinnedToTop = excluded.PinnedToTop,
                 CompletedTasks = excluded.CompletedTasks,
+                CompletedTasksDelay = excluded.CompletedTasksDelay,
                 SyncAuthorDeviceId = excluded.SyncAuthorDeviceId;
             DELETE FROM SyncTombstone WHERE NoteId = $id;
             """
@@ -1183,7 +1184,9 @@ public sealed class NotesRepository
         command.Parameters.AddWithValue("$protectedTag", (object?)note.ProtectedContent?.Tag ?? DBNull.Value);
         command.Parameters.AddWithValue("$protectedTitle", (object?)ProtectedTitleRules.Visible(note) ?? DBNull.Value);
         command.Parameters.AddWithValue("$pinnedToTop", note.IsPinnedToTop ? 1 : 0);
-        command.Parameters.AddWithValue("$completedTasks", (int)CompletedTasksPolicyRules.Normalize(note.CompletedTasks));
+        var (storedPolicy, storedDelay) = CompletedTasksPolicyRules.Resolve(note.CompletedTasks, note.CompletedTasksDelayMinutes);
+        command.Parameters.AddWithValue("$completedTasks", (int)storedPolicy);
+        command.Parameters.AddWithValue("$completedTasksDelay", storedDelay);
         command.Parameters.AddWithValue("$syncAuthorDeviceId", (object?)authorDeviceId ?? DBNull.Value);
         command.ExecuteNonQuery();
 
@@ -1401,12 +1404,14 @@ public sealed class NotesRepository
 
     /// <summary>Cambia la política de tareas hechas de la nota. Cuenta como una edición (refresca <c>UpdatedAt</c> y borra el autor), por la misma razón que
     /// <see cref="SetPinnedToTop"/>: sin ello el cambio nunca saldría hacia los demás dispositivos.</summary>
-    public void SetCompletedTasksPolicy(Guid id, CompletedTasksPolicy policy)
+    public void SetCompletedTasksPolicy(Guid id, CompletedTasksPolicy policy, int delayMinutes = 0)
     {
+        var (resolved, minutes) = CompletedTasksPolicyRules.Resolve(policy, delayMinutes);
         using var connection = _database.OpenConnection();
         using var command = connection.CreateCommand();
-        command.CommandText = "UPDATE Note SET CompletedTasks = $policy, UpdatedAt = $updatedAt, SyncAuthorDeviceId = NULL WHERE Id = $id;";
-        command.Parameters.AddWithValue("$policy", (int)CompletedTasksPolicyRules.Normalize(policy));
+        command.CommandText = "UPDATE Note SET CompletedTasks = $policy, CompletedTasksDelay = $delay, UpdatedAt = $updatedAt, SyncAuthorDeviceId = NULL WHERE Id = $id;";
+        command.Parameters.AddWithValue("$policy", (int)resolved);
+        command.Parameters.AddWithValue("$delay", minutes);
         command.Parameters.AddWithValue("$updatedAt", DateTimeOffset.UtcNow.ToString("O"));
         command.Parameters.AddWithValue("$id", id.ToString());
         command.ExecuteNonQuery();
@@ -1854,7 +1859,7 @@ public sealed class NotesRepository
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT n.Id, n.EncryptedText, n.Nonce, n.Tag, n.Color, n.CreatedAt, n.UpdatedAt, n.State, n.ScreenOrigin
-            , n.IsProtected, n.ProtectionSalt, n.ProtectionCipherText, n.ProtectionNonce, n.ProtectionTag, n.ProtectedTitle, n.PinnedToTop, n.CompletedTasks
+            , n.IsProtected, n.ProtectionSalt, n.ProtectionCipherText, n.ProtectionNonce, n.ProtectionTag, n.ProtectedTitle, n.PinnedToTop, n.CompletedTasks, n.CompletedTasksDelay
             , o.Position AS DockPosition
             FROM Note n LEFT JOIN NoteOrder o ON o.NoteId = n.Id WHERE n.Id = $id;
             """;
@@ -1951,13 +1956,22 @@ public sealed class NotesRepository
     /// guardarse encima). Se salta las protegidas: se leen sin texto, y podarlas con él borraría sus
     /// relojes. Devuelve cuántas notas cambiaron.
     /// </summary>
-    public int PruneExpiredCompletedTasksInActiveNotes(TimeSpan delay, IReadOnlySet<Guid> skip)
+    public int PruneExpiredCompletedTasksInActiveNotes(TimeSpan delay, IReadOnlySet<Guid> skip) =>
+        PruneExpiredCompletedTasksInActiveNotes(deviceDelay: delay, skip);
+
+    /// <summary>The same sweep with the rule of each note (see <see cref="CompletedTasksPolicyRules.DeleteDelay"/>): a note with its own delay deletes after that
+    /// delay even on a device whose switch is off; a note left on «as in my settings» follows this device's switch and delay.</summary>
+    public int PruneExpiredCompletedTasksInActiveNotes(AppSettings settings, IReadOnlySet<Guid> skip) =>
+        PruneExpiredCompletedTasksInActiveNotes(CompletedTasksPolicyRules.DeviceDelay(settings), skip);
+
+    private int PruneExpiredCompletedTasksInActiveNotes(TimeSpan? deviceDelay, IReadOnlySet<Guid> skip)
     {
         int changed = 0;
         foreach (var note in GetByState(NoteState.Active))
         {
-            // Una nota con política propia (mantener / al final) nunca borra: es lo que protege una lista compartida de que otro PC la vacíe.
-            if (note.IsProtected || note.CompletedTasks != CompletedTasksPolicy.Default || skip.Contains(note.Id)) continue;
+            if (note.IsProtected || skip.Contains(note.Id)) continue;
+            // Keep in place / move to the end never delete: that is what protects a shared list from another PC emptying it.
+            if (CompletedTasksPolicyRules.DeleteDelay(note.CompletedTasks, note.CompletedTasksDelayMinutes, deviceDelay) is not { } delay) continue;
             if (PruneExpiredCompletedTasks(note.Id, note.Text, delay)) changed++;
         }
         return changed;
@@ -2050,7 +2064,8 @@ public sealed class NotesRepository
             ProtectedContent = protectedContent,
             ProtectedTitle = isProtected && reader["ProtectedTitle"] is string title ? title : null,
             IsPinnedToTop = reader["PinnedToTop"] is long pinned && pinned != 0,
-            CompletedTasks = reader["CompletedTasks"] is long policy ? CompletedTasksPolicyRules.Normalize((CompletedTasksPolicy)policy) : CompletedTasksPolicy.Default,
+            CompletedTasks = ReadPolicy(reader).Policy,
+            CompletedTasksDelayMinutes = ReadPolicy(reader).Minutes,
             IsUnlocked = !isProtected
         };
     }
@@ -2060,6 +2075,12 @@ public sealed class NotesRepository
     /// la nota no tiene orden manual o si viene de un sobre de una versión anterior a que el orden
     /// se sincronizara: en ese caso conserva su orden local en vez de perderlo.
     /// </summary>
+    // Policy and delay as stored: a policy 3 row without a valid delay reads as Default (never «delete now»).
+    private static (CompletedTasksPolicy Policy, int Minutes) ReadPolicy(SqliteDataReader reader) =>
+        CompletedTasksPolicyRules.Resolve(
+            reader["CompletedTasks"] is long policy ? (CompletedTasksPolicy)policy : CompletedTasksPolicy.Default,
+            reader["CompletedTasksDelay"] is long minutes ? (int)Math.Clamp(minutes, int.MinValue, int.MaxValue) : 0);
+
     private static double? ReadDockPosition(SqliteDataReader reader)
     {
         int index = reader.GetOrdinal("DockPosition");

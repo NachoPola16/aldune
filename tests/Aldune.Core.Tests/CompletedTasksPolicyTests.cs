@@ -306,6 +306,281 @@ public sealed class CompletedTasksPolicyTests : IDisposable
         Assert.False(NoteEquivalence.SameContent(one, two));
     }
 
+    // ---- Policy 3: delete done tasks after the NOTE's own delay (per-note, synced). docs/superpowers/specs/2026-11-29-per-note-done-delay-design.md ----
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(59, false)]
+    [InlineData(60, true)]
+    [InlineData(1440, true)]
+    [InlineData(525600, true)]
+    [InlineData(525601, false)]
+    [InlineData(-5, false)]
+    public void ANoteDelayIsValidFromOneHourToOneYear(int minutes, bool valid) =>
+        Assert.Equal(valid, CompletedTasksPolicyRules.IsValidNoteDelay(minutes));
+
+    [Fact]
+    public void ThePolicyCycleOfTheMenuNeverLandsOnDeleteAfter()
+    {
+        // The fourth choice needs a delay, so it is picked in its own dialog, not by cycling.
+        Assert.Equal(CompletedTasksPolicy.Default, CompletedTasksPolicyRules.Next(CompletedTasksPolicy.MoveToEnd));
+        Assert.Equal(CompletedTasksPolicy.Default, CompletedTasksPolicyRules.Next(CompletedTasksPolicy.DeleteAfterDelay));
+    }
+
+    [Fact]
+    public void TheNoteDelayWinsOverTheDeviceSwitchBothWays()
+    {
+        TimeSpan? off = null, on = TimeSpan.FromDays(1);
+
+        Assert.Equal(TimeSpan.FromHours(3), CompletedTasksPolicyRules.DeleteDelay(CompletedTasksPolicy.DeleteAfterDelay, 180, off));   // device switch off: the note still deletes
+        Assert.Equal(TimeSpan.FromHours(3), CompletedTasksPolicyRules.DeleteDelay(CompletedTasksPolicy.DeleteAfterDelay, 180, on));    // device delay on: the note's own delay is used
+        Assert.Null(CompletedTasksPolicyRules.DeleteDelay(CompletedTasksPolicy.KeepInPlace, 0, on));
+        Assert.Null(CompletedTasksPolicyRules.DeleteDelay(CompletedTasksPolicy.MoveToEnd, 0, on));
+        Assert.Equal(on, CompletedTasksPolicyRules.DeleteDelay(CompletedTasksPolicy.Default, 0, on));
+        Assert.Null(CompletedTasksPolicyRules.DeleteDelay(CompletedTasksPolicy.Default, 0, off));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(30)]
+    [InlineData(-1)]
+    [InlineData(600000)]
+    public void DeleteAfterWithoutAValidDelayNeverMeansDeleteNow_ItReadsAsAsInMySettings(int minutes)
+    {
+        Assert.Null(CompletedTasksPolicyRules.DeleteDelay(CompletedTasksPolicy.DeleteAfterDelay, minutes, null));
+        Assert.Equal(TimeSpan.FromDays(2), CompletedTasksPolicyRules.DeleteDelay(CompletedTasksPolicy.DeleteAfterDelay, minutes, TimeSpan.FromDays(2)));
+        Assert.Equal((CompletedTasksPolicy.Default, 0), CompletedTasksPolicyRules.Resolve(CompletedTasksPolicy.DeleteAfterDelay, minutes));
+    }
+
+    [Fact]
+    public void ADelayOnlyBelongsToDeleteAfter_OtherPoliciesDropIt()
+    {
+        Assert.Equal((CompletedTasksPolicy.DeleteAfterDelay, 180), CompletedTasksPolicyRules.Resolve(CompletedTasksPolicy.DeleteAfterDelay, 180));
+        Assert.Equal((CompletedTasksPolicy.KeepInPlace, 0), CompletedTasksPolicyRules.Resolve(CompletedTasksPolicy.KeepInPlace, 180));
+        Assert.Equal((CompletedTasksPolicy.Default, 0), CompletedTasksPolicyRules.Resolve(CompletedTasksPolicy.Default, 180));
+        Assert.Equal((CompletedTasksPolicy.Default, 0), CompletedTasksPolicyRules.Resolve((CompletedTasksPolicy)9, 180));
+    }
+
+    [Fact]
+    public void TheNoteDelayIsStoredAndCountsAsAnEdit()
+    {
+        var note = _a.Repository.Create("x", "#EBD38B", "primary");
+        var before = _a.Repository.GetById(note.Id)!.UpdatedAt;
+        Thread.Sleep(15);
+
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 180);
+
+        var read = _a.Repository.GetById(note.Id)!;
+        Assert.Equal(CompletedTasksPolicy.DeleteAfterDelay, read.CompletedTasks);
+        Assert.Equal(180, read.CompletedTasksDelayMinutes);
+        Assert.True(read.UpdatedAt > before);
+        Assert.Equal(180, _a.Repository.GetByState(NoteState.Active).Single().CompletedTasksDelayMinutes);
+    }
+
+    [Fact]
+    public void ASmallDelayIsNotStored_TheNoteGoesBackToAsInMySettings()
+    {
+        var note = _a.Repository.Create("x", "#EBD38B", "primary");
+
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 5);
+
+        var read = _a.Repository.GetById(note.Id)!;
+        Assert.Equal(CompletedTasksPolicy.Default, read.CompletedTasks);
+        Assert.Equal(0, read.CompletedTasksDelayMinutes);
+    }
+
+    [Fact]
+    public void ChangingToAnotherPolicyClearsTheDelay()
+    {
+        var note = _a.Repository.Create("x", "#EBD38B", "primary");
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 180);
+
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.KeepInPlace);
+
+        Assert.Equal(0, _a.Repository.GetById(note.Id)!.CompletedTasksDelayMinutes);
+    }
+
+    [Fact]
+    public void TheNoteDelayReachesTheOtherDevice()
+    {
+        var note = _a.Repository.Create("[ ] milk", "#EBD38B", "primary");
+        ShareKeyAndSync();
+
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 1440);
+        SyncBoth();
+
+        var onB = _b.Repository.GetById(note.Id)!;
+        Assert.Equal(CompletedTasksPolicy.DeleteAfterDelay, onB.CompletedTasks);
+        Assert.Equal(1440, onB.CompletedTasksDelayMinutes);
+        Assert.Equal("[ ] milk", onB.Text);
+    }
+
+    [Fact]
+    public void TheDelayAloneIsASyncedChange_SoTheNextPassIsQuiet()
+    {
+        var note = _a.Repository.Create("x", "#EBD38B", "primary");
+        ShareKeyAndSync();
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 180);
+        SyncBoth();
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 360);   // only the delay changes
+        SyncBoth();
+        Assert.Equal(360, _b.Repository.GetById(note.Id)!.CompletedTasksDelayMinutes);
+
+        var again = _a.Sync.Synchronize();
+
+        Assert.True(again.Succeeded, again.Error);
+        Assert.Equal(0, again.Uploaded);
+        Assert.Equal(0, again.Downloaded);
+    }
+
+    [Fact]
+    public void TheDelayIsWrittenOnlyWithPolicy3_SoEveryOtherPayloadIsTheOneOfAnOlderVersion()
+    {
+        var key = new byte[32];
+        var note = new Note
+        {
+            Id = Guid.NewGuid(), Text = "t", Color = "#EBD38B", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow,
+            State = NoteState.Active, ScreenOrigin = "primary"
+        };
+
+        Assert.False(PayloadOf(note, key).TryGetProperty("completedTasksDelay", out _));
+        note.CompletedTasks = CompletedTasksPolicy.KeepInPlace;
+        note.CompletedTasksDelayMinutes = 180;   // a stray value must not travel
+        Assert.False(PayloadOf(note, key).TryGetProperty("completedTasksDelay", out _));
+        note.CompletedTasks = CompletedTasksPolicy.DeleteAfterDelay;
+        var payload = PayloadOf(note, key);
+        Assert.Equal(3, payload.GetProperty("completedTasks").GetInt32());
+        Assert.Equal(180, payload.GetProperty("completedTasksDelay").GetInt32());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(700000)]
+    public void AnEnvelopeWithPolicy3AndAnInvalidOrMissingDelayReadsAsDefault_NeverAsDeleteNow(int minutes)
+    {
+        var key = new byte[32];
+        var note = new Note
+        {
+            Id = Guid.NewGuid(), Text = "t", Color = "#EBD38B", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow,
+            State = NoteState.Active, ScreenOrigin = "primary", CompletedTasks = CompletedTasksPolicy.DeleteAfterDelay, CompletedTasksDelayMinutes = minutes
+        };
+
+        var read = SyncEnvelopeCodec.DecryptNote(SyncEnvelopeCodec.CreateNote(note, key, "d"), key);
+
+        Assert.Equal(CompletedTasksPolicy.Default, read.CompletedTasks);
+        Assert.Equal(0, read.CompletedTasksDelayMinutes);
+    }
+
+    [Fact]
+    public void ARekeyedEnvelopeKeepsThePolicyAndTheDelay()
+    {
+        var key = new byte[32];
+        var note = new Note
+        {
+            Id = Guid.NewGuid(), Text = "t", Color = "#EBD38B", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow,
+            State = NoteState.Active, ScreenOrigin = "primary", CompletedTasks = CompletedTasksPolicy.DeleteAfterDelay, CompletedTasksDelayMinutes = 90
+        };
+
+        var envelope = SyncService.CreateRekeyedNoteEnvelope(note, key, "d", DateTimeOffset.UtcNow.AddMinutes(1));
+
+        var read = SyncEnvelopeCodec.DecryptNote(envelope, key);
+        Assert.Equal(CompletedTasksPolicy.DeleteAfterDelay, read.CompletedTasks);
+        Assert.Equal(90, read.CompletedTasksDelayMinutes);
+    }
+
+    [Fact]
+    public void TheDelayCountsInTheContentComparison()
+    {
+        Note Make(int minutes) => new()
+        {
+            Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), Text = "t", Color = "#EBD38B", CreatedAt = DateTimeOffset.UnixEpoch, UpdatedAt = DateTimeOffset.UnixEpoch,
+            State = NoteState.Active, ScreenOrigin = "primary", CompletedTasks = CompletedTasksPolicy.DeleteAfterDelay, CompletedTasksDelayMinutes = minutes
+        };
+
+        Assert.True(NoteEquivalence.SameContent(Make(180), Make(180)));
+        Assert.False(NoteEquivalence.SameContent(Make(180), Make(360)));
+    }
+
+    [Fact]
+    public void TheMergeKeepsPolicyAndDelayTogether_FromTheSideThatChangedThem()
+    {
+        Note Make(string text, CompletedTasksPolicy policy, int minutes, int second) => new()
+        {
+            Id = Guid.Parse("22222222-2222-2222-2222-222222222222"), Text = text, Color = "#EBD38B", CreatedAt = DateTimeOffset.UnixEpoch,
+            UpdatedAt = DateTimeOffset.UnixEpoch.AddSeconds(second), State = NoteState.Active, ScreenOrigin = "primary",
+            CompletedTasks = policy, CompletedTasksDelayMinutes = minutes
+        };
+        var baseNote = Make("a\r\nb", CompletedTasksPolicy.Default, 0, 0);
+        var local = Make("a\r\nb", CompletedTasksPolicy.DeleteAfterDelay, 180, 10);   // changed the rule
+        var remote = Make("a\r\nb\r\nc", CompletedTasksPolicy.Default, 0, 20);        // changed the text
+
+        var result = NoteMerge.Merge(baseNote, local, "a", remote, "b");
+
+        Assert.False(result.Conflict);
+        Assert.Equal(CompletedTasksPolicy.DeleteAfterDelay, result.Merged!.CompletedTasks);
+        Assert.Equal(180, result.Merged.CompletedTasksDelayMinutes);
+        Assert.Equal("a\r\nb\r\nc", result.Merged.Text);
+    }
+
+    [Fact]
+    public void TwoPeopleSettingDifferentDelays_EndUpWithOneWholeChoice_NotAMixture()
+    {
+        var note = _a.Repository.Create("Compra\r\n☒ leche", "#EBD38B", "primary");
+        ShareKeyAndSync();
+
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 180);
+        Thread.Sleep(30);
+        _b.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 1440);   // the later choice
+        SyncBoth();
+        SyncBoth();
+
+        var onA = _a.Repository.GetById(note.Id)!;
+        var onB = _b.Repository.GetById(note.Id)!;
+        Assert.Equal((onA.CompletedTasks, onA.CompletedTasksDelayMinutes), (onB.CompletedTasks, onB.CompletedTasksDelayMinutes));
+        Assert.Equal((CompletedTasksPolicy.DeleteAfterDelay, 1440), (onA.CompletedTasks, onA.CompletedTasksDelayMinutes));
+    }
+
+    [Fact]
+    public void ADeviceWithTheDeleteSwitchOff_ObeysTheNoteDelayItReceives_AndUsesTheNotesDelayNotItsOwn()
+    {
+        // The family case: A sets «delete after 1 h» on the shared list; B has «Delete completed tasks» off and a 1 day delay of its own.
+        var line = "☒ leche";
+        var kept = "☒ pan";
+        var text = $"Compra\r\n{line}\r\n{kept}\r\n☐ huevos";
+        var note = _a.Repository.Create(text, "#EBD38B", "primary");
+        ShareKeyAndSync();
+        _a.Repository.SetCompletedTasksPolicy(note.Id, CompletedTasksPolicy.DeleteAfterDelay, 60);
+        SyncBoth();
+
+        _b.Repository.RecordTaskCompletion(note.Id, TaskCompletion.HashLine(line), DateTimeOffset.UtcNow - TimeSpan.FromHours(2));      // past the note's hour
+        _b.Repository.RecordTaskCompletion(note.Id, TaskCompletion.HashLine(kept), DateTimeOffset.UtcNow - TimeSpan.FromMinutes(20));   // still inside it
+        var deviceB = new AppSettings { AutoHideCompletedTasks = false, AutoHideCompletedTasksDelayValue = 1, AutoHideCompletedTasksDelayUnit = TaskDelayUnit.Days };
+
+        var changed = _b.Repository.PruneExpiredCompletedTasksInActiveNotes(deviceB, new HashSet<Guid>());
+        SyncBoth();
+
+        Assert.Equal(1, changed);
+        var onB = _b.Repository.GetById(note.Id)!.Text;
+        Assert.DoesNotContain(line, onB);
+        Assert.Contains(kept, onB);
+        Assert.Contains("☐ huevos", onB);
+        Assert.Equal(onB, _a.Repository.GetById(note.Id)!.Text);   // A converges on the same text
+    }
+
+    [Fact]
+    public void TheSweepTouchesNothingOnADeviceWithTheSwitchOff_WhenTheNoteHasNoRuleOfItsOwn()
+    {
+        var line = "☒ leche";
+        var note = _a.Repository.Create($"Compra\r\n{line}", "#EBD38B", "primary");
+        _a.Repository.RecordTaskCompletion(note.Id, TaskCompletion.HashLine(line), DateTimeOffset.UtcNow - TimeSpan.FromDays(30));
+
+        var changed = _a.Repository.PruneExpiredCompletedTasksInActiveNotes(new AppSettings { AutoHideCompletedTasks = false }, new HashSet<Guid>());
+
+        Assert.Equal(0, changed);
+        Assert.Contains(line, _a.Repository.GetById(note.Id)!.Text);
+    }
+
     private static JsonElement PayloadOf(Note note, byte[] key)
     {
         var envelope = SyncEnvelopeCodec.CreateNote(note, key, "d");
