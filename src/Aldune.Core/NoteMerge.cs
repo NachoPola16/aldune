@@ -63,6 +63,9 @@ public static class NoteMerge
             .OrderBy(tag => tag, StringComparer.Ordinal)
             .ToArray();
 
+        // Policy and delay are one choice: they travel together from the side that changed them (never policy of one and delay of the other).
+        var mergedRule = Scalar(note => (Policy: note.CompletedTasks, Minutes: note.CompletedTasksDelayMinutes));
+
         var merged = new Note
         {
             Id = newer.Id,
@@ -75,7 +78,8 @@ public static class NoteMerge
             Tags = tags,
             DockPosition = Scalar(note => note.DockPosition),
             IsPinnedToTop = Scalar(note => note.IsPinnedToTop),
-            CompletedTasks = Scalar(note => note.CompletedTasks)
+            CompletedTasks = mergedRule.Policy,
+            CompletedTasksDelayMinutes = mergedRule.Minutes
         };
         return new(merged, false);
     }
