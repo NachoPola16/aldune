@@ -1,0 +1,123 @@
+{
+  "description": "Per-note done-task rule. 'expected' is what a reader must end up with: the policy (0 as in my settings, 1 stay, 2 to the end, 3 delete after the note's delay) and the delay in minutes (0 unless the policy is 3 with a delay from 60 to 525600; a policy 3 without a valid delay reads as policy 0, never as 'delete now').",
+  "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "vectors": [
+    {
+      "name": "written by Core: delete after 3 hours",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"rZu7GPduKCfl3ymWj3iPhJPbmnRbnGDPnQ2rVy9vlK0tT4L\\u002BJR4xbe7GKMFKlQV9y5PnJJo49H9ETVayWxhYand3E4b/9oZjHeKWBEKhhREXfPQISm0xCLgmsw7AbtS5aG7LHTk55mv/sFGmUDAUAej4w4lomvPU/BZGawChDvY3MntAx8T8TMX8TKUXle8dqJkppeJ/oElLmUAqMfVewOEGQQDZzLcFv\\u002BqHnw\\u002BhLDFxAdibe4mUJsYvqY/URW6ZnZ22a/Vu8ti9VPbtj4k40lKu0Y7f3ngRdh4sF2Bf3fhvpT8n\\u002B1A3bZZ359AQ/Y/KA5FBj5kUsZ6dKQpBuhR\\u002BKvsIjCN1os3XfVmjsp21kLlGnIQ3Spq/BEz4cc\\u002Bo4/rMnLsofe5HKFQCGibKGp3GZ5rlmIGNaO3r70OSOJS8hx/0T4b3\\u002BtBIehwdZiTup\\u002B4XPTY3wxzFM3h0mDO/\\u002Bpoe8xYlweiQHnr8n/hlV1i8j73yGzwcGGy3EKhe4vwnJzIOiAYmUMIEHqad/KgR4bQKgxcUYZ5u6V/TkjEUkDR2KsnJEprO468lbWR5G1ITg69BmsLaWNNvrbS3j6MDsC\\u002BqJkDa8gCRJW/XZT9w6srFGmfnprGC\",\"nonce\":\"IWUXAlAuVsaXsj\\u002BN\",\"tag\":\"ldNH\\u002BM5jaFKxJ3FDT56WYQ==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"protectedTitle\":null,\"dockPosition\":null,\"completedTasks\":3,\"completedTasksDelay\":180}",
+      "expected": {
+        "completedTasks": 3,
+        "completedTasksDelay": 180
+      }
+    },
+    {
+      "name": "delete after one hour (the minimum)",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"Edw3T2wNDjcwp9ShHJLlI52HQiFbHflQ176VxvzCP2MtpsK8tOzxDMGijmt\\u002By7c5lhgKf4MxgPgkbedbRinB29iNiOBpzayDjmlfDJhSGW2eplHPhiAxSn0YUcE4ZdelyEjrwc7o97QE4lULeWXvpF/\\u002B2OL0yAjhXpE1mhTraazwipvgapLasmKD1lnaTp6vbBucd5\\u002B0x0z82sRNxHd5hIFap1Zrae7WUgBwRgRR5m5cZ5QPm0IquwFmZ2rH9NEflWAxE5mHoDjOtMQ3H32npcfed\\u002B3WGyd4jwYm97M5TI1GBNEbribeHEUlaBdWRd9Y1EkQVKCLruNaTDl0r9QXp1X2pxRZQklfpUYOoftMwh\\u002B7kNP7Tm//8OAZVgfpnTeoHuNBLxuev3h0uO3Ier2WAzwrXB9ocB\\u002Bpuz7zNJwOlXqb7Dp/lQvZZSPMbhKd3e7gjquBKy\\u002BLuXKA0R9YwyhpTT1ZWZsH7GZv7odYvzzez0TwpCvwGMJPxL4Zewz2BItyN\\u002BkSLIWCzMfEyBZNJBVcLA6ZItqop5/WpBki2\\u002BoXPyvlI7rtH7tWHIed78ORtLO8UrMjxQ==\",\"nonce\":\"SPCFIVIrqGjlAHBf\",\"tag\":\"XO1RVcMd3fGN\\u002Bk0zXDZAMA==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":3,\"completedTasksDelay\":60}",
+      "expected": {
+        "completedTasks": 3,
+        "completedTasksDelay": 60
+      }
+    },
+    {
+      "name": "delete after one year (the maximum)",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"jf30UGLd5/tjbm1N7dd2mVyNpQvhQUhHGFegZyNNV4MjYaDR/TNe9SrErJotMXFVzuQYl7F00EqRWFKpPT9C/tcSKkN4tLJCcfXBeysHJfRgqddQ555NVd6FyCINztl/hnU2\\u002B1dsPvqQ5zT2DgUJ81Oi9UXVvjcrEt4m0gl23TtMp8SerlksvNlc5kLdKnm2s2ufv5c5uPV0u0NIdhexiJIM2DN4UF7xP1ZAwYGVtr0zJad\\u002BPB1ntnpnLEoO54qpTNF2Y7HOUJoLHvbrbCcdfNoXkaZWGUZMCP7L0Ot2RcXINOwXpuhiz/gJ\\u002Bb/fS5noRQV5aVSxNK2ThNHvjSSGK4VLcI5\\u002BMb9vd5etwu6zJJXyqxwKCZgRpOO/6J/ct8/as1mOICoIvD0bGYo5AXxe0W6liLpRFMmyOw6lRlgOD4QvSmNNTzFRgCNPgeCT/bCFo2NLwM9IkeWmlpL7mPYbLI6lNQBHqBLNboJPvb8ZzUZtu3lSdKkyrU2US066AeVc1i8Lvja3iUJDZCZlbPqFMuJny/uv77JxdJBQrHoHnqc3kW\\u002BW1aF58sMLk9S0dXfROqW\\u002BEEX3Uv4=\",\"nonce\":\"WUinasRld3\\u002BL4aM7\",\"tag\":\"MAv5nmsDvZ4B1M7nDTSz9g==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":3,\"completedTasksDelay\":525600}",
+      "expected": {
+        "completedTasks": 3,
+        "completedTasksDelay": 525600
+      }
+    },
+    {
+      "name": "policy 3 without a delay reads as 0",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"\\u002Bo4XqDyhyYN0eXKl/W9CU98o5gJ/xpcfPq4vDWjjrkTwaft57f6At8lpS\\u002BAuo9BrjOjSrHTBFtOXg9zEKgyUlZCaSdF1Ju9YmaSjvYguoDm3DQgbwOpO22Snqm2YBZiiciTjlUjvEuiYjZYE3fnleb5PNcuEiQWdpJy4TCsXp3dlyXOZwTwh8wB2XxWIdJUUQhTQkeBMEbB34W5O6\\u002B0tj\\u002BnxxIBj7/VxgDfSBXLowhSJ8MIPS2LMUJdplaS5WROlpRahKp0QH3fjaZbNcJ4LZIpSp91MOmsgqL0MitizdPYZSkh\\u002BKSucYvYyVstHO0N0lZ12UuMk5LAlTIR3MGRA8aGLqmlUBvI4GfTanK8PhqD9Azbn0rvmjdklEv5m9h7Ow8uJyqAGxEzYtaN6fO184J6a3B/BlIuObR5oH/lLrgJdUyRi/JXKU6as1dpV4v0qUwumhj5cxQhXbj6TbEIiFf5wzHki1firsVstNNBEn2jSxcTyj/3AthSQtl5a5yS9kWvxWNZIupzJ1UZhsp0PHPVy6Oo=\",\"nonce\":\"y8W3FrZDSfdTgexo\",\"tag\":\"Ch6Cq9eB2qghIlGiw5Nt6A==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":3}",
+      "expected": {
+        "completedTasks": 0,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "policy 3 with a zero delay reads as 0",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"Czrqe5MMAZuSDznF2ruPpzl8lvDfMGKcwBe7IzG5inz5eKrlAPHztc1GPWMHJTz4TxUQ9Jpu\\u002BA2oUGT6r5bEWgtWA/CaGqTG6ggPJio7oW6tf8\\u002BmK7k/OplJlpEe8KdZF5I9c61cynI20UuIkALeFK\\u002B8SNP6K35YyX2HyFrFiFc3lN8NLOg9jynDdSQBs0uUQWu5DzxRBKxTLf7dv3L6RpyYNuOOm3KhYtAiwX1gG016pr8l7kV0pf8aSjMsd1PcqHyzPrUliUAoRlLGL5c1sC6hGVjvVBodMuz\\u002BzsWnpzevKJzDs2wYVXZ8ACk9C0PbQ0X2Ypz\\u002BBnrzbX2gLxHr1FnYkLL5ZhD8OsVP8MzXx78K1gAnjB/hYUrQufGrGSgqAbIL6\\u002BZHq/5CiuIC2I5fiHynR3epYouEySMbaIRSTxnLqxanOWQJBaMc2Z4k0yq2Bry4t3Nd3mr\\u002Bnzp6DytKyibUZGVPcygA4NUh5gXwNYIzdi6pxpv/jgoEjQPWW5D7MZbMwvlFDGCeqSm3HyncRvZ9h/Av0cNc3N5t8GPD\\u002Bgq9SociWdatBtEHpQV\\u002BJyQ\\u002B5QtS9w==\",\"nonce\":\"jzTTGISelAj7tfmy\",\"tag\":\"8DsUAMZpk5w6jkPlnwlXLw==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":3,\"completedTasksDelay\":0}",
+      "expected": {
+        "completedTasks": 0,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "policy 3 with a delay under one hour reads as 0",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"nMKiJ2e5\\u002BvTgI0sFjYHGHcCbcabuAGXKv2tmZZ\\u002BJF94cQH0VEn6UHcBaSvBnIBd8tzswJL7zXiT\\u002BfJXavYM8j4m5AihK9vsda4zMzZ4HkSSCEvGTLQ4FDN0HWSiW1mUJzsprGUL2yoTD0IxqGdTrBCYGZOqYDJStg0xDx0I//8vT12l1Eh0k2Na6/IQ2/YIe8pR5kan1wJsQ\\u002BQFYMh6nCrrefZHkvRUAeLNfskQdXyKxGB/s6LZI//9P0eKx6RtQHUqvEdQDCrCCY7jVRIvK4y9p5N/L9dW6y4kjGkDL429PyY2njuYBu\\u002BBZpH3FNbT89f9IC\\u002BWF8OsAKDvJMhWdRQJL3Wwz\\u002BZYyatTwKkMMD529Z/3/9kmOhvZwEypTF2krA6nSk1U9dnKlxbXWNcPFrPJF2Q5eGz70BhKYekRHmpjQZBedK7jtsXaxeKs9PqTf12SGgrZY3aYhTgxKHKj9NRIQ/v8ib5b9G2i6TD5uJYtMW4MsZWqmM7Nn348aeBPkq0Iznp11h3pHiRCD0bnX6\\u002BsfXd8fy74\\u002BQsCXVg4zRtujORC2MX4/lUmrKfSv9yO305YfXA==\",\"nonce\":\"CFRVU4KIiBSzK2a7\",\"tag\":\"ST3VE5vW5bSm2lAynpP7TQ==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":3,\"completedTasksDelay\":30}",
+      "expected": {
+        "completedTasks": 0,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "policy 3 with a delay over one year reads as 0",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"PucHHnv31AFb/jLllr985jQCM704HkUPr7mjt1dCfbPwhQqjZr1/5nbFQfL2Lpm0dmxQHiYedjuyr8Tcip8pKV7\\u002BZACqE1WxZPG2aIwxNMoiBy6k9rbCs8XkP1SE8kEwLsitj7VUX4uYOeEziTLAkFvDyrhpI6yoBKIvHC3VoPQpAWFaPMqjUU4dnY2uGFjSRizS75aIzv36OGtnc2l7TC7tLwMWz12apKYZxj3rgnxoJ7fiXDBxHwjLGmykfxZjPmr4xiD4sqQaCpgXbCuYdQv\\u002BCqQ6OAwsSMamyn0fppPONXZCMMapZNKrx0VzvHrH6YiEGmZ2usj/fLu1q2yvxcWJGZk2wDosIl78ZMZYxSBW7tLpYDJvl\\u002BW2\\u002BgecYmpAL29IHqiW1lTUgSfJzSTdhRwp4NtohLx4v3cEnJ3fiOxaJLjhrYozmFtPadWY7WKv1llK62wSF2PAeIVs62NT\\u002B0qgCf0jOoJd1CSWh0Nu6CKdPeZdIwHWlQdp67fv5tw2v3H8sBMUT87i4QMf7y1\\u002BfvU4XLP9QOgKFlF1k/64qk3rHyGwioRw1haQkzdlXXX25DAfn5EDDw4=\",\"nonce\":\"xGqMsBKcsJGkhQjD\",\"tag\":\"BUpDfXdn5Ok4wBcxo2XpiA==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":3,\"completedTasksDelay\":600000}",
+      "expected": {
+        "completedTasks": 0,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "a stray delay with policy 1 is dropped",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"wpIMtqwosqmhzkF1GHGrFM51z1FIkml8eZrNKFm7Yr/uVL1O10Pl\\u002Bppc1EhG6U5EvhD1n6GcwyzE90G6WEyNT9b78\\u002Bq7q8urVTfkzKFLEk4XXRv4bIP8Lice56MVYALmJaepUhgWdVtQ19pMK/GPfVKCp\\u002BuboFkTbA4Nhocq\\u002BkEZfR94xn8jpkW9h4cHdYKWo8VIxq/0sAWMLd7h9BWQY5hII2jwHpFp5RRK8RjUi6xdH2GRIkIYLsBs\\u002BMMb9yXz4huDMUO/FEDVw0C4b3nymaVbjO2CEcxYtSjd0vicZNSztJ4cFumwD79ElO5g/b8Zwlm7vpZCQCrJEQQDrb5Kuuzm4qGehp0x/Wb5Lns6zeNOMPZDKE7uwiE6u6p3hOPGkI55kuAsXi3Au8Ff8YINOf1ll5bNMZXSS79midlcN7QydFvKpb6sDgTlRJmE6Ewh/gw3p0UyESl9f7hyqiQ0HrCZm25xo6pinCJRg1O1njBDwyxZYSOP3yLnI1tLXW5vsErDWeFyworJLdXXUWXe4eU0wPxppGumJ4kLyY\\u002B7voz2HsBDJcjT2VN10TNuTEseWx0yog==\",\"nonce\":\"7YJJz5lEZj3q/VLE\",\"tag\":\"wSzIP6k6GJswlVQKS9PLpg==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":1,\"completedTasksDelay\":180}",
+      "expected": {
+        "completedTasks": 1,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "a stray delay with no policy is dropped",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"DL6vVyoc3Nv2yZuqT23Y9JoLXLOMaIabQnFvOX12viKEP64LGj4IWTKkPczzAViMCOKFr19TDGIwQaxLwKAQrYkri8OTiOf8mhfJ4S9nIjHMtz7xCalx1xRWNELUH1ryecSrDG1BXfLcSdxFOBn9t2vV/Xuy3zvFj3F6/rEYpQZtXBHhoSp8mvdGO4K47QMPrICslGE/WEq6AEiBiuWEjnqC5gfMPgW7vmKKG8ZYEcZtHLI66oLm8s2Nd3A3CjBQyMlpCdeKdpgN9MIlSOJx6bu3J6xqOvfrJ8MFOAYH8LEhYYG/QqPvLdtJ9aTarS3MDXouDs8Js4h0SJk25An7RbdzvgIJjsObeV4/cixYlAONPc5REOckyTK5xPbrELhPqxYn9w2fjxRkBJDfWbVUiMgiLYW4GAhX2TqOwxXW8nAXidReVLtjHAJPtygUyON7NoDPQq0S2X25pVsdcCjGJbK8JVouxiw73MZ8j8RvBTN\\u002BVTiAoxbIeVDUExrsJitfYfuznn\\u002B5bmDh8MxRfiKCSXxS45GdwNq9ACH5tg==\",\"nonce\":\"eOItYXbRUWWDTquD\",\"tag\":\"DPZh55eh5qIXnO0qaP84gA==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasksDelay\":180}",
+      "expected": {
+        "completedTasks": 0,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "stay in place",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"a78PbXUt1e0ZjLDltKQTjGAtoGFCP10q\\u002B1CmzduzKPDz0REZU1/t3KWHbQjrZl/Gf9q\\u002BbhDBXvbHTavCDmTcr\\u002BNG3ED4j5Fl02f415ry5pSENOgXECQrA8bTzdMigcANDDJ\\u002BP79WT\\u002B3OAMGOGHUBgnrb8sOqxVDcOmvrVBoTikSKQaiLOqm2oru9mCMkbi\\u002B2bCCLYLbFYAZWptIUWu\\u002BpXnFENVjdcrSbku8LyVisLWsvQEt8iVXx5VkkXXrJsDUWEl7V7yhfPwJNcEJ7ESWh6K0aEk\\u002BUM\\u002BozuMkUlsDKsh2XF2YL/9N32bwjpOfbgCXXGx\\u002BhxkxHP\\u002B/0A0csRfR/MhxuVHZwi13d17pVOvcuDqflBKh7aldvqJ8xd/Zdh5JUJr4C10oZFDDyEk7uzu\\u002B6wvak9xprd1oaSZhBv3SD9UuVEh0IJNOTgEl94ox5zJ030lvduRNHLQd3YNyCRjoimfsI49U0aAygSt\\u002BfJx01cn2Cou\\u002BRa5F\\u002Bq0KzL2ZoJDttkRZP\\u002BhcEZL5vjRAmtncn8bro1Sc=\",\"nonce\":\"g7F649EDuOeV/ptx\",\"tag\":\"7zzloqfU25O2rzNLuHUIQw==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":1}",
+      "expected": {
+        "completedTasks": 1,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "move to the end",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"Gy7PYfuy6Kqk16mcy9fenyQjQkouegzxKrsM3qMde56EFd1IfwrwkUhwmltZPHc6uNDFWIr3DUpMLthYI/ksML7sGUxkHKOf2Effj7n7L1ia38HKCg51iSwe0PyuTwimDxQaZc12/WeCsU4S3dS6L9Hf4W\\u002BmhwtFo\\u002BF1EVkJF9A3930Ufsehl\\u002B2h74HAYmeAzoI1XlWNb\\u002B8Ako4fnYatwn87udsQM4k7bvxbzhdTIWYDQDqmvZkIVghGNuYuU43nQynOxaVS2mCaJ589P0lDJ/smFOuoO/WNvZsTcLLjsrAW4zfSV3AL8KyJ3esqXcaIj8j7dh2VLmUr2Gskmch7C40cYF47KHRS1YKL4brQPydVMYCpNQSCoQhlaVC0O8PCxtoO8R9\\u002BWIDEAXxAFAuzEGQobgVNXpt6SpEZqfE\\u002B80yft3vWQ/YZuj0LDIN\\u002BZr/fm3HcsSks/xpgp0FCiRr1k2//f9/EaF51H1KJ0U3fSIf109VtUqZGugXjrybMuBPXSXhrALgyMKZJAuNi4pK93uXZRoo=\",\"nonce\":\"ibr3y3w//HxKDS/p\",\"tag\":\"wRalHBFMXSR5WOd3HGQLIQ==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":2}",
+      "expected": {
+        "completedTasks": 2,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "an unknown policy number reads as 0",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"yzOKxzSmj6nSLIlNPhVaKGb7jaVx4D32rE4ahTCxHbLpIOXTofNuhifx3Ml2ZkuzdI2g2CyVDVNkirbCPbH8mOSntLHWRA3mlQF4HZ24ffqqHetqqrJSfkTWNtdHpj28myrD5TMr5OMSoGLN4AXZqbiK2VdeYUzmnqc3DBvjMfEgJvZM0Mmrys2Cb0AeRyUkekLdxJDEKV9wul8RxcKPeEZp0SdKvuUxEzooaGzvo3j246RoU5yPjA0amZuSwZbcAEE/hiuznUvHIwSk0mBtuCYWa1r0WzdMZf/xXL\\u002BbZqCTdON38oq3H5WKVuXflLPHA9/xsu/69Z/9O1s1Wngd1gQpgMeRmjtJ6/8aaLDBf5eSHwa7wEWfgcCfznW1rQSGrIQ2qNTwMRSrOZgcjG9Rj1XqLwBNLbGUDt\\u002B1tLZHTvp6pC7ZQtrT/PWTNSxOGl5Q6yrXo6wNZTx\\u002BNhJvdDMjM2Fd3R5ZLbiJWmWMXSUXK3SRIMW3KW7kZqOYzbjTBxr5vU49NoojRh/JTB00/4UN1dqgShQGw/V6iSO9uFzQQuE5ozSdmrhRUgfGI6o05LfmTa82Bg==\",\"nonce\":\"9RtUm1Z/1c/R8XgG\",\"tag\":\"3F40DASMsUjOtkZzBEGeWQ==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null,\"completedTasks\":7,\"completedTasksDelay\":180}",
+      "expected": {
+        "completedTasks": 0,
+        "completedTasksDelay": 0
+      }
+    },
+    {
+      "name": "no field at all (a note of an older version)",
+      "envelopeJson": "{\"format\":4,\"noteId\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"tombstone\":false,\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"deviceId\":\"device-a\",\"cipherText\":\"VzckSkdS3GyGIk2QtJLixYevt7ABG/yTKTMfuw\\u002BN5pN7DxZgVL2OSE3UVxUWqhxLmOG4fZgRsQKDAq4pODDLsnRxuwypkmn9JicX8Is431uQLfaeefXq09TZFAIXY\\u002B9zWb1OYn/qPCnb9EqunGkVv8Qq0NZfaGZewiYkYg3Efi/7WV/ZJwfTVTli4alaTZZzLfepNTIajPjE18jl3uFsnrf8xnIbsBSFXoPcUj3AVleSDJfB5XOE2IkQrpC70BTFCQK3PDgEDpiM5dkXJOZQmuNS09WOQ5wsfAlLyRyUR2wwHAmrTO9YilcPn08V3iLrQPevFXoY2AC4w8yDybeaNMFYHFDbT1TE5zAoEEkCATNjM6Eh2VssTzOSFZ2mSfGvjMm6PziHJKIHuGIRHaMtfLhaAIk\\u002BlfJktEUDjQ2i6QCffMWN0A4BEKT7Rj9D24CD/aBjd98zmEhy2pt4gJsHBfQqYeNRFrXDGBCC2YQTIDEz8F\\u002BM6he0DA==\",\"nonce\":\"QWNY664JHm2Xar\\u002BR\",\"tag\":\"gSABe/DyCne2Z0hGF7lr5Q==\"}",
+      "payloadJson": "{\"id\":\"6d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b\",\"text\":\"Compra\\n\\u2612 leche\",\"color\":\"#EBD38B\",\"createdAt\":\"2026-11-29T10:00:00+00:00\",\"updatedAt\":\"2026-11-29T10:00:00+00:00\",\"state\":0,\"screenOrigin\":\"primary\",\"tags\":[],\"isProtected\":false,\"protectedContent\":null,\"dockPosition\":null}",
+      "expected": {
+        "completedTasks": 0,
+        "completedTasksDelay": 0
+      }
+    }
+  ]
+}
