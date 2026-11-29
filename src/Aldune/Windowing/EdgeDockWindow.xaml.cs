@@ -3624,7 +3624,7 @@ public partial class EdgeDockWindow : Window
         TabMenuTrashButton.Content = note.State == NoteState.Trashed ? Strings.Restore : Strings.MoveToTrash;
         TabMenuPinToTopButton.Content = note.IsPinnedToTop ? Strings.UnpinFromTop : Strings.PinToTop;
         TabMenuPinToTopButton.Visibility = note.State == NoteState.Active ? Visibility.Visible : Visibility.Collapsed;
-        TabMenuDoneTasksButton.Content = Strings.DoneTasksPolicyLabel(note.CompletedTasks);
+        TabMenuDoneTasksButton.Content = Strings.DoneTasksPolicyLabel(note.CompletedTasks, note.CompletedTasksDelayMinutes);
         TabMenuDoneTasksButton.Visibility = note.State == NoteState.Active && !note.IsProtected ? Visibility.Visible : Visibility.Collapsed;
         TabMenuProtectionButton.Content = note.IsProtected ? Strings.RemoveProtection : Strings.ProtectNote;
         TabMenuVisibleNameButton.Visibility = note.IsProtected ? Visibility.Visible : Visibility.Collapsed;
@@ -3743,13 +3743,15 @@ public partial class EdgeDockWindow : Window
         CloseTabMenu();
     }
 
-    // Cicla la política y deja el menú abierto con el texto nuevo, igual que el menú de la propia nota: son tres estados y se ve el cambio.
+    // Opens the dialog of the note's done-task rule; the tab menu closes first so the dialog is not left over a hanging menu.
     private void OnTabMenuDoneTasksClick(object sender, RoutedEventArgs e)
     {
         if (_tabMenuNote is not { } note) return;
-        note.CompletedTasks = CompletedTasksPolicyRules.Next(note.CompletedTasks);
-        _repository.SetCompletedTasksPolicy(note.Id, note.CompletedTasks);
-        TabMenuDoneTasksButton.Content = Strings.DoneTasksPolicyLabel(note.CompletedTasks);
+        CloseTabMenu();
+        if (DoneTasksRuleWindow.Show(this, note.CompletedTasks, note.CompletedTasksDelayMinutes) is not { } rule) return;
+        note.CompletedTasks = rule.Policy;
+        note.CompletedTasksDelayMinutes = rule.Minutes;
+        _repository.SetCompletedTasksPolicy(note.Id, rule.Policy, rule.Minutes);
         _coordinator.RefreshAll();
     }
 

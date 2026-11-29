@@ -608,17 +608,65 @@ public static class Strings
         "Erledigte Aufgaben: bleiben an ihrem Platz", "Tâches faites : restent en place", "Tarefas feitas: ficam no lugar", "Attività completate: restano dove sono", "完了したタスク: そのまま残す", "已完成任务：保持原位");
     public static string DoneTasksMoveToEnd => T("Done tasks: move to the bottom", "Tareas hechas: bajan al final",
         "Erledigte Aufgaben: wandern nach unten", "Tâches faites : descendent en bas", "Tarefas feitas: descem para o fim", "Attività completate: vanno in fondo", "完了したタスク: 末尾に移動", "已完成任务：移到底部");
-    public static string DoneTasksPolicyTooltip => T("Click to change. The last two never delete anything, even if another device deletes done tasks.",
-        "Pulsa para cambiar. Las dos últimas nunca borran nada, aunque otro dispositivo borre las tareas hechas.",
-        "Zum Ändern klicken. Die letzten beiden löschen nie etwas, auch wenn ein anderes Gerät erledigte Aufgaben löscht.",
-        "Cliquez pour changer. Les deux dernières ne suppriment jamais rien, même si un autre appareil supprime les tâches faites.",
-        "Clique para mudar. As duas últimas nunca apagam nada, mesmo que outro dispositivo apague as tarefas feitas.", "Fai clic per cambiare. Le ultime due non cancellano mai nulla, anche se un altro dispositivo elimina le attività completate.", "クリックで切り替えます。後ろの 2 つは、別のデバイスが完了したタスクを削除しても、何も削除しません。", "点击切换。后两项永远不会删除任何内容，即使其他设备删除了已完成的任务。");
-    public static string DoneTasksPolicyLabel(Aldune.Core.CompletedTasksPolicy policy) => policy switch
+    // The rule of a note: «delete after» is its own delay and acts on every device that has the note (policy 3, see CompletedTasksPolicy).
+    public static string DoneTasksPolicyLabel(Aldune.Core.CompletedTasksPolicy policy, int delayMinutes = 0)
     {
-        Aldune.Core.CompletedTasksPolicy.KeepInPlace => DoneTasksKeepInPlace,
-        Aldune.Core.CompletedTasksPolicy.MoveToEnd => DoneTasksMoveToEnd,
-        _ => DoneTasksFollowSettings
-    };
+        var (resolved, minutes) = Aldune.Core.CompletedTasksPolicyRules.Resolve(policy, delayMinutes);
+        return resolved switch
+        {
+            Aldune.Core.CompletedTasksPolicy.KeepInPlace => DoneTasksKeepInPlace,
+            Aldune.Core.CompletedTasksPolicy.MoveToEnd => DoneTasksMoveToEnd,
+            Aldune.Core.CompletedTasksPolicy.DeleteAfterDelay => DoneTasksDeleteAfter(minutes),
+            _ => DoneTasksFollowSettings
+        };
+    }
+    /// <summary>A note delay as short text, in the largest exact unit: «3 h», «2 d», «1 w».</summary>
+    public static string DoneDelayText(int minutes)
+    {
+        var (v, unit) = Aldune.Core.CompletedTasksPolicyRules.SplitNoteDelay(minutes);
+        // A no-break space keeps the number with its unit when the notice wraps («after 3 / h»).
+        return (unit switch
+        {
+            Aldune.Core.TaskDelayUnit.Weeks => T($"{v} w", $"{v} sem", $"{v} Wochen", $"{v} sem", $"{v} sem", $"{v} sett", $"{v} 週間", $"{v} 周"),
+            Aldune.Core.TaskDelayUnit.Days => T($"{v} d", $"{v} d", $"{v} Tage", $"{v} j", $"{v} d", $"{v} gg", $"{v} 日", $"{v} 天"),
+            _ => T($"{v} h", $"{v} h", $"{v} Std.", $"{v} h", $"{v} h", $"{v} h", $"{v} 時間", $"{v} 小时")
+        }).Replace(' ', ' ');
+    }
+    public static string DoneTasksDeleteAfter(int minutes)
+    {
+        var t = DoneDelayText(minutes);
+        return T($"Done tasks: delete after {t}", $"Tareas hechas: se borran tras {t}", $"Erledigte Aufgaben: Löschen nach {t}", $"Tâches faites : suppression après {t}",
+            $"Tarefas feitas: apagar após {t}", $"Attività completate: elimina dopo {t}", $"完了したタスク: {t}後に削除", $"已完成任务：{t}后删除");
+    }
+    public static string DoneRuleTitle => T("Done tasks", "Tareas hechas", "Erledigte Aufgaben", "Tâches faites", "Tarefas feitas", "Attività completate", "完了したタスク", "已完成任务");
+    public static string DoneRuleDefault => T("As in my settings", "Según mis ajustes", "Wie in meinen Einstellungen", "Selon mes réglages", "Conforme minhas configurações",
+        "Come nelle mie impostazioni", "設定に従う", "按我的设置");
+    public static string DoneRuleKeep => T("Stay in place", "Se quedan en su sitio", "Bleiben an ihrem Platz", "Restent à leur place", "Ficam no lugar",
+        "Restano al loro posto", "その場所に残す", "保持原位");
+    public static string DoneRuleEnd => T("Move to the bottom", "Bajan al final", "Rutschen ans Ende", "Descendent en bas", "Vão para o fim",
+        "Scendono in fondo", "末尾に移動", "移到末尾");
+    public static string DoneRuleDelete => T("Delete after…", "Borrar tras…", "Löschen nach …", "Supprimer après…", "Apagar após…", "Elimina dopo…", "一定時間後に削除…", "经过一段时间后删除…");
+    public static string DoneRuleAfter => T("After:", "Después de:", "Nach:", "Après :", "Após:", "Dopo:", "削除までの時間:", "等待时间：");
+    public static string DoneRuleNotice(int minutes)
+    {
+        var t = DoneDelayText(minutes);
+        return T($"Done tasks of this note will be deleted, on every device that has it, after {t}. You can recover them from the note's version history.",
+            $"Las tareas hechas de esta nota se borrarán, en todos los dispositivos que la tengan, tras {t}. Puedes recuperarlas desde el historial de versiones de la nota.",
+            $"Die erledigten Aufgaben dieser Notiz werden auf allen Geräten, die sie haben, nach {t} gelöscht. Du kannst sie über den Versionsverlauf der Notiz wiederherstellen.",
+            $"Les tâches faites de cette note seront supprimées, sur tous les appareils qui l'ont, après {t}. Vous pouvez les récupérer depuis l'historique des versions de la note.",
+            $"As tarefas feitas desta nota serão apagadas, em todos os dispositivos que a têm, após {t}. Você pode recuperá-las pelo histórico de versões da nota.",
+            $"Le attività completate di questa nota verranno eliminate, su tutti i dispositivi che la hanno, dopo {t}. Puoi recuperarle dalla cronologia delle versioni della nota.",
+            $"このノートの完了したタスクは、ノートを持つすべての端末で{t}後に削除されます。ノートのバージョン履歴から復元できます。",
+            $"此便笺的已完成任务将在所有拥有该便笺的设备上于{t}后删除。可从便笺的版本历史中恢复。");
+    }
+    public static string DoneRuleTooltip => T("Click to choose what this note does with its done tasks. A choice of its own wins over this device's settings; «Delete after…» acts on every device that has the note.",
+        "Pulsa para elegir qué hace esta nota con sus tareas hechas. Su elección manda sobre los ajustes de este dispositivo; «Borrar tras…» actúa en todos los dispositivos que tengan la nota.",
+        "Klicken, um zu wählen, was diese Notiz mit erledigten Aufgaben tut. Eine eigene Wahl geht vor die Einstellungen dieses Geräts; „Löschen nach …“ gilt auf allen Geräten, die die Notiz haben.",
+        "Cliquez pour choisir ce que cette note fait de ses tâches faites. Son choix l'emporte sur les réglages de cet appareil ; « Supprimer après… » agit sur tous les appareils qui ont la note.",
+        "Clique para escolher o que esta nota faz com as tarefas feitas. A escolha dela vale mais que as configurações deste dispositivo; «Apagar após…» vale em todos os dispositivos que têm a nota.",
+        "Fai clic per scegliere cosa fa questa nota delle attività completate. La sua scelta prevale sulle impostazioni di questo dispositivo; «Elimina dopo…» vale su tutti i dispositivi che hanno la nota.",
+        "クリックして、このノートが完了したタスクをどう扱うかを選びます。ノート自身の選択がこの端末の設定より優先され、「一定時間後に削除…」はノートを持つすべての端末に適用されます。",
+        "点击选择此便笺如何处理已完成的任务。便笺自己的选择优先于本设备的设置；“经过一段时间后删除…”对所有拥有该便笺的设备生效。");
     public static string PinnedToTopMarker => T("Pinned to the top of the list", "Fijada arriba en la lista",
         "Oben in der Liste angeheftet", "Épinglée en haut de la liste", "Fixada no topo da lista", "Fissata in cima all'elenco", "リストの先頭に固定済み", "已固定在列表顶部");
     public static string ProtectNote => T("Protect with password…", "Proteger con contraseña…",

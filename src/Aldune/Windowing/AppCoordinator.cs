@@ -305,12 +305,14 @@ public sealed class AppCoordinator
     /// </summary>
     public void PruneCompletedTasksInClosedNotes()
     {
-        if (_settings is not { AutoHideCompletedTasks: true } || !TaskPruningAllowed) return;
+        if (_settings is null || !TaskPruningAllowed) return;
+        // A cheap check first: with the device switch off and no note with a delete rule of its own there is nothing to do, and the sweep reads every note.
+        if (!_settings.AutoHideCompletedTasks && !_repository.HasActiveNotesWithDeleteRule()) return;
         var open = _openNoteWindows.Keys.ToHashSet();
         // En una nota vinculada no se reescriben líneas solas: borrarían líneas del archivo sin que el usuario
         // haga nada (spec, decisión 4).
         open.UnionWith(_repository.GetFileLinks().Select(link => link.NoteId));
-        if (_repository.PruneExpiredCompletedTasksInActiveNotes(_settings.AutoHideCompletedTasksDelay, open) > 0)
+        if (_repository.PruneExpiredCompletedTasksInActiveNotes(_settings, open) > 0)
         {
             RefreshAll();
         }
