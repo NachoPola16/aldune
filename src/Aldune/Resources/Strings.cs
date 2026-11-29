@@ -1004,6 +1004,15 @@ public static class Strings
         "Markdown mentre scrivi: grassetto, corsivo, titoli, codice e link vengono disegnati nella nota (si disattiva in Impostazioni). Tenendo Ctrl su un link vedi il sito di destinazione; Ctrl+clic lo apre.",
         "入力中の Markdown 表示: 太字、斜体、見出し、コード、リンクがノート上に表示されます（設定でオフにできます）。リンク上で Ctrl を押すと移動先のサイトが表示され、Ctrl+クリックで開きます。",
         "输入时显示 Markdown：粗体、斜体、标题、代码和链接会在便笺中绘制（可在设置中关闭）。按住 Ctrl 悬停在链接上可看到目标网站，Ctrl+单击打开。");
+    public static string WhatsNew400Fix => T(
+        "Fix: Aldune no longer closes by itself now and then, most often after a monitor change or a remote session.",
+        "Arreglo: Aldune ya no se cierra solo de vez en cuando, sobre todo tras un cambio de monitores o una sesión remota.",
+        "Korrektur: Aldune beendet sich nicht mehr gelegentlich von selbst, meist nach einem Monitorwechsel oder einer Remote-Sitzung.",
+        "Correction : Aldune ne se ferme plus tout seul de temps en temps, le plus souvent après un changement d'écran ou une session à distance.",
+        "Correção: o Aldune não se fecha mais sozinho de vez em quando, na maioria das vezes depois de uma troca de monitor ou de uma sessão remota.",
+        "Correzione: Aldune non si chiude più da solo di tanto in tanto, soprattutto dopo un cambio di monitor o una sessione remota.",
+        "修正: Aldune がときどき勝手に終了することがなくなりました(特にモニターの切り替えやリモート接続のあと)。",
+        "修复：Aldune 不再偶尔自行关闭（多发生在更换显示器或远程会话之后）。");
     public static string WhatsNew300Plain => T(
         "New option: open notes can use the look's plain background while the dock tab and Manage notes keep the note's color. The dock now folds at once when you click elsewhere.",
         "Opción nueva: las notas abiertas pueden usar el fondo neutro del aspecto mientras la pestaña del dock y Gestionar notas conservan el color de la nota. El dock se pliega al momento si pulsas fuera.",
