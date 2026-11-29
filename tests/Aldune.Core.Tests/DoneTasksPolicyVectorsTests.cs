@@ -138,4 +138,37 @@ public sealed class DoneTasksPolicyVectorsTests
 
         Assert.Equal(first["payloadJson"]!.GetValue<string>(), payload);
     }
+
+    // Core and Kotlin must agree on a payload with a malformed rule: the note is still read, and the rule reads as 0 (never a failure, never a deletion).
+    [Theory]
+    [InlineData("\"completedTasks\":3,\"completedTasksDelay\":99999999999")]
+    [InlineData("\"completedTasks\":3,\"completedTasksDelay\":180.5")]
+    [InlineData("\"completedTasks\":3,\"completedTasksDelay\":null")]
+    [InlineData("\"completedTasks\":99999999999,\"completedTasksDelay\":180")]
+    [InlineData("\"completedTasks\":1.5")]
+    [InlineData("\"completedTasks\":{\"a\":1},\"completedTasksDelay\":[1,2]")]
+    public void AMalformedRuleStillReadsTheNote_AsAsInMySettings(string extra)
+    {
+        var vector = Vector("malformed", Payload(null, null).TrimEnd('}') + "," + extra + "}", 0, 0);
+        var envelope = SyncEnvelopeCodec.Deserialize(Encoding.UTF8.GetBytes(vector["envelopeJson"]!.GetValue<string>()));
+
+        var note = SyncEnvelopeCodec.DecryptNote(envelope, Key);
+
+        Assert.Equal("Compra\n☒ leche", note.Text);
+        Assert.Equal(CompletedTasksPolicy.Default, note.CompletedTasks);
+        Assert.Equal(0, note.CompletedTasksDelayMinutes);
+    }
+
+    // Kotlin reads a number written as text ("180") as the number, so Core does too: the same payload gives the same rule on both sides.
+    [Fact]
+    public void ANumberWrittenAsTextReadsAsTheNumber_LikeKotlin()
+    {
+        var vector = Vector("as text", Payload(null, null).TrimEnd('}') + "," + "\"completedTasks\":\"3\",\"completedTasksDelay\":\" 180 \"" + "}", 3, 180);
+        var envelope = SyncEnvelopeCodec.Deserialize(Encoding.UTF8.GetBytes(vector["envelopeJson"]!.GetValue<string>()));
+
+        var note = SyncEnvelopeCodec.DecryptNote(envelope, Key);
+
+        Assert.Equal(CompletedTasksPolicy.DeleteAfterDelay, note.CompletedTasks);
+        Assert.Equal(180, note.CompletedTasksDelayMinutes);
+    }
 }
