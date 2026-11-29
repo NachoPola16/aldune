@@ -1,5 +1,6 @@
 package app.aldune.domain.backup
 
+import app.aldune.domain.CompletedTasksPolicy
 import app.aldune.domain.LineEnding
 import app.aldune.domain.Note
 import app.aldune.domain.NoteState
@@ -121,6 +122,8 @@ object BackupArchive {
         put("ProtectedTitle", n.protectedTitle?.let { JsonPrimitive(it) } ?: JsonNull)
         put("PinnedToTop", n.pinnedToTop)
         put("CompletedTasks", n.completedTasks)
+        // Only with the per-note delete rule; a backup without the key (older versions) restores as no rule.
+        if (n.completedTasksDelay != 0) put("CompletedTasksDelay", n.completedTasksDelay)
     }
 
     /** Reads and validates a backup. Never throws for bad data: the answer says what was wrong. */
@@ -233,7 +236,8 @@ object BackupArchive {
             isProtected = isProtected, protectedContentJson = if (isProtected) protectedContent else null,
             protectedTitle = o.str("ProtectedTitle"),
             pinnedToTop = o.bool("PinnedToTop") ?: false,
-            completedTasks = o.int("CompletedTasks") ?: 0,
+            completedTasks = CompletedTasksPolicy.resolve(o.int("CompletedTasks") ?: 0, o.int("CompletedTasksDelay") ?: 0).first,
+            completedTasksDelay = CompletedTasksPolicy.resolve(o.int("CompletedTasks") ?: 0, o.int("CompletedTasksDelay") ?: 0).second,
         )
     }
 }

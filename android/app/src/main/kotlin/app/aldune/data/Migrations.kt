@@ -38,6 +38,13 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** v7 → v8: plazo propio de la nota para «borrar tareas hechas» (minutos; 0 = sin regla propia). Las notas que había quedan como estaban. */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `note` ADD COLUMN `completedTasksDelay` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 /**
  * v6 → v7: el contenido de la última versión acordada de cada nota, en tres columnas nuevas (nulas) de `sync_base`. Las filas que había
  * quedan sin copia: dos ediciones concurrentes de esas notas siguen siendo un conflicto hasta la siguiente pasada, que la guarda.

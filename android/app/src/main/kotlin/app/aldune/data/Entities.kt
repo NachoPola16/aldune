@@ -35,6 +35,8 @@ class NoteEntity(
     @ColumnInfo(defaultValue = "0") val pinnedToTop: Boolean = false,
     /** Tareas hechas de la nota: 0 por defecto, 1 mantener, 2 al final (v6). */
     @ColumnInfo(defaultValue = "0") val completedTasks: Int = 0,
+    /** Plazo propio de la nota con la política 3 («borrar tras X»), en minutos; 0 con cualquier otra política (v8). */
+    @ColumnInfo(defaultValue = "0") val completedTasksDelay: Int = 0,
 )
 
 /** Borrado definitivo pendiente de firmar por la sync. */

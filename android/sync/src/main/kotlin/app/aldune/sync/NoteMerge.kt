@@ -59,6 +59,9 @@ object NoteMerge {
                 remote.tags.filter { it !in base.tags }
             ).distinct().sorted()
 
+        // Policy and delay are one choice: they travel together from the side that changed them (never the policy of one and the delay of the other).
+        val rule = scalar { it.completedTasks to it.completedTasksDelay }
+
         val merged = SyncNote(
             id = newer.id,
             text = text.text,
@@ -72,7 +75,8 @@ object NoteMerge {
             protectedContent = null,
             dockPosition = scalar { it.dockPosition },
             pinnedToTop = scalar { it.pinnedToTop },
-            completedTasks = scalar { it.completedTasks },
+            completedTasks = rule.first,
+            completedTasksDelay = rule.second,
         )
         return NoteMergeResult(merged, false)
     }

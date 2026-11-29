@@ -14,9 +14,38 @@ object CompletedTasksPolicy {
     const val KEEP_IN_PLACE = 1
     /** La tarea hecha baja al final y la nota no oculta nada. */
     const val MOVE_TO_END = 2
+    /** Las tareas hechas se borran pasado el plazo PROPIO de la nota (`Note.completedTasksDelay`), en todos los dispositivos y aunque su interruptor esté apagado. Una versión anterior lo lee como 0. */
+    const val DELETE_AFTER_DELAY = 3
+
+    /** Plazo mínimo de una nota: una hora. Un plazo de segundos en una lista compartida sería una trampa (el ajuste del dispositivo sí admite minutos). */
+    const val MIN_NOTE_DELAY_MINUTES = 60
+
+    /** Plazo máximo de una nota: un año (el mismo tope que [DoneTaskDelay.MAX_MINUTES]). */
+    const val MAX_NOTE_DELAY_MINUTES = DoneTaskDelay.MAX_MINUTES
+
+    fun isValidNoteDelay(minutes: Int): Boolean = minutes in MIN_NOTE_DELAY_MINUTES..MAX_NOTE_DELAY_MINUTES
+
+    /** Política y plazo tal como se leen: el plazo solo es de [DELETE_AFTER_DELAY] y sin uno válido esa política se lee como [DEFAULT] (nunca «borrar ya»). */
+    fun resolve(policy: Int, minutes: Int): Pair<Int, Int> = when (val p = normalize(policy)) {
+        DELETE_AFTER_DELAY -> if (isValidNoteDelay(minutes)) p to minutes else DEFAULT to 0
+        else -> p to 0
+    }
+
+    /**
+     * La regla efectiva del borrado de una nota: tras cuántos minutos puede borrar sus tareas hechas, o `null` si no debe borrar. La política 3 con su plazo manda sobre
+     * el interruptor del dispositivo; 1 y 2 nunca borran; con [DEFAULT] (o la 3 sin plazo válido) vale lo del dispositivo ([deviceDeleteMinutes], `null` si lo tiene apagado).
+     */
+    fun deleteDelayMinutes(policy: Int, noteDelayMinutes: Int, deviceDeleteMinutes: Int?): Int? {
+        val (resolved, minutes) = resolve(policy, noteDelayMinutes)
+        return when (resolved) {
+            DELETE_AFTER_DELAY -> minutes
+            DEFAULT -> deviceDeleteMinutes
+            else -> null
+        }
+    }
 
     /** Un número desconocido (de una versión futura) se lee como «por defecto»: peor sería fallar al leer la nota. */
-    fun normalize(value: Int): Int = if (value == KEEP_IN_PLACE || value == MOVE_TO_END) value else DEFAULT
+    fun normalize(value: Int): Int = if (value == KEEP_IN_PLACE || value == MOVE_TO_END || value == DELETE_AFTER_DELAY) value else DEFAULT
 
     /** El elemento de menú que cicla: por defecto → mantener → al final → por defecto. */
     fun next(current: Int): Int = when (normalize(current)) {

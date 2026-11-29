@@ -64,6 +64,7 @@ internal object ConflictPayload {
         .put("dockPosition", n.dockPosition ?: JSONObject.NULL)
         .put("pinnedToTop", n.pinnedToTop)
         .put("completedTasks", n.completedTasks)
+        .put("completedTasksDelay", n.completedTasksDelay)
 
     private fun readNote(o: JSONObject): SyncNote {
         val tags = o.getJSONArray("tags").let { a -> List(a.length()) { a.getString(it) } }
@@ -81,6 +82,8 @@ internal object ConflictPayload {
             pinnedToTop = o.optBoolean("pinnedToTop", false),
             // Los conflictos guardados antes de este ajuste no traen la clave.
             completedTasks = o.optInt("completedTasks", 0),
+            // Los conflictos guardados antes del plazo propio de la nota no traen la clave.
+            completedTasksDelay = o.optInt("completedTasksDelay", 0),
         )
     }
 }

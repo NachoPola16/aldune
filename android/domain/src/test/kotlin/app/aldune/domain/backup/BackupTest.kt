@@ -42,6 +42,14 @@ class BackupTest {
     private fun manifest(version: Int, kind: String = BackupArchive.KIND) = """{"Kind":"$kind","FormatVersion":$version}"""
 
     @Test
+    fun `the per-note delete rule survives a round trip`() {
+        val rule = note(A, "☒ a", NoteState.ACTIVE).copy(completedTasks = 3, completedTasksDelay = 180)
+        val read = roundTrip(BackupContent(listOf(rule), emptyList(), emptyMap())) as BackupReadResult.Ok
+        assertEquals(3, read.content.notes.single().completedTasks)
+        assertEquals(180, read.content.notes.single().completedTasksDelay)
+    }
+
+    @Test
     fun `every field of every kind of note survives a round trip`() {
         val rich = note(A, "line1\nline2", NoteState.ARCHIVED).copy(
             lineEnding = LineEnding.CRLF, tags = listOf("Work", "ideas"), dockPosition = 2.5, screenOrigin = "DISPLAY1",

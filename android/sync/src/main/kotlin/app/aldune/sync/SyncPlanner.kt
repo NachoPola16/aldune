@@ -303,6 +303,7 @@ private fun sameContent(a: SyncNote?, b: SyncNote?): Boolean {
         a.dockPosition == b.dockPosition &&
         a.pinnedToTop == b.pinnedToTop &&
         a.completedTasks == b.completedTasks &&
+        a.completedTasksDelay == b.completedTasksDelay &&
         a.isProtected == b.isProtected &&
         a.protectedTitle == b.protectedTitle &&
         a.tags.sorted() == b.tags.sorted() &&

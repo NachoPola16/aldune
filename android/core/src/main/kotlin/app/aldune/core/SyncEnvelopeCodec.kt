@@ -145,6 +145,8 @@ object SyncEnvelopeCodec {
         if (note.pinnedToTop) it["pinnedToTop"] = JsonPrimitive(true)
         // Igual: solo si no es «según mis ajustes» (0), para que una nota sin el ajuste siga idéntica a como la escribían las versiones anteriores.
         if (note.completedTasks != 0) it["completedTasks"] = JsonPrimitive(note.completedTasks)
+        // El plazo solo viaja con la política 3 (como en Core): cualquier otra nota queda idéntica a como la escribían las versiones anteriores.
+        if (note.completedTasks == POLICY_DELETE_AFTER && note.completedTasksDelay != 0) it["completedTasksDelay"] = JsonPrimitive(note.completedTasksDelay)
     }).toString()
 
     internal fun base64Text(json: String): String = Base64.getEncoder().encodeToString(json.toByteArray(Charsets.UTF_8))
@@ -207,10 +209,23 @@ object SyncEnvelopeCodec {
             throw SyncFormatException("A note sync object is missing encrypted content.")
     }
 
+    private const val POLICY_DELETE_AFTER = 3
+    private const val MIN_NOTE_DELAY_MINUTES = 60
+    private const val MAX_NOTE_DELAY_MINUTES = 365 * 24 * 60
+
+    /** Política y plazo tal como se leen (`CompletedTasksPolicyRules.Resolve` de Core): el plazo solo es de la política 3 y debe estar entre una hora y un año. */
+    private fun resolveDoneRule(policy: Int, delay: Int): Pair<Int, Int> = when (policy) {
+        1, 2 -> policy to 0
+        POLICY_DELETE_AFTER -> if (delay in MIN_NOTE_DELAY_MINUTES..MAX_NOTE_DELAY_MINUTES) policy to delay else 0 to 0
+        else -> 0 to 0
+    }
+
     private fun readNote(o: JsonObject): SyncNote {
         val default = OffsetDateTime.ofInstant(DEFAULT_INSTANT, java.time.ZoneOffset.UTC)
         val isProtected = o.boolean("isProtected") ?: false
         val tags = (o.field("tags") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+        // Un número que esta versión no conoce, o la política 3 sin un plazo válido, se leen como «según mis ajustes» (como Core): nunca como «borrar ya».
+        val rule = resolveDoneRule(o.int("completedTasks") ?: 0, o.int("completedTasksDelay") ?: 0)
         return SyncNote(
             id = o.string("id")?.let(::parseUuid) ?: NIL_UUID,
             text = o.string("text") ?: "",
@@ -227,7 +242,8 @@ object SyncEnvelopeCodec {
             protectedTitle = normalizeTitle(o.string("protectedTitle")?.takeIf { isProtected }),
             pinnedToTop = o.boolean("pinnedToTop") ?: false,
             // Un número que esta versión no conoce se lee como «según mis ajustes» (como Core) en vez de fallar al leer la nota.
-            completedTasks = (o.int("completedTasks") ?: 0).let { if (it == 1 || it == 2) it else 0 },
+            completedTasks = rule.first,
+            completedTasksDelay = rule.second,
         )
     }
 
