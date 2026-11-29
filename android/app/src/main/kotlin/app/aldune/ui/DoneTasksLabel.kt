@@ -21,8 +21,16 @@ fun doneTasksPolicyLabel(policy: Int): Int = when (CompletedTasksPolicy.normaliz
  * after 1 day)»), so nobody has to go to Settings to find out what it will do. A note with a choice of its own already says it.
  */
 @Composable
-fun doneTasksPolicyText(policy: Int, settings: AppSettings): String {
-    if (CompletedTasksPolicy.normalize(policy) != CompletedTasksPolicy.DEFAULT) return stringResource(doneTasksPolicyLabel(policy))
+fun doneTasksPolicyText(policy: Int, delayMinutes: Int, settings: AppSettings): String {
+    val (resolved, minutes) = CompletedTasksPolicy.resolve(policy, delayMinutes)
+    if (resolved == CompletedTasksPolicy.DELETE_AFTER_DELAY) return stringResource(R.string.done_tasks_delete_after, doneDelayText(minutes))
+    if (resolved != CompletedTasksPolicy.DEFAULT) return stringResource(doneTasksPolicyLabel(resolved))
+    return stringResource(R.string.done_tasks_default_detail, deviceSummaryText(settings))
+}
+
+/** What the device settings do with done tasks, as one phrase («stay in place, deleted after 1 day»). */
+@Composable
+fun deviceSummaryText(settings: AppSettings): String {
     val summary = CompletedTasksPolicy.deviceSummary(
         reorderOnCheck = settings.reorderOnCheck,
         hideDone = settings.hideDoneTasks, hideAfterMinutes = settings.hideDoneAfterMinutes,
@@ -34,7 +42,7 @@ fun doneTasksPolicyText(policy: Int, settings: AppSettings): String {
         summary.deleteAfterMinutes?.let { add(stringResource(R.string.done_part_delete, doneDelayText(it))) }
     }
     val join = stringResource(R.string.done_parts_join, "\u0001", "\u0002")
-    return stringResource(R.string.done_tasks_default_detail, parts.reduce { a, b -> join.replace("\u0001", a).replace("\u0002", b) })
+    return parts.reduce { a, b -> join.replace("\u0001", a).replace("\u0002", b) }
 }
 
 /** «1 hour», «1 day», «1 week» when it is exactly that, otherwise «90 min», «3 h», «2 d», «2 w» (the largest unit that divides it exactly). */

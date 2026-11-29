@@ -695,4 +695,12 @@
     <string name="whatsnew_346_fold">Tags: ao recolher uma tag, as notas dela não ficam mais como um fantasma sobre o título da próxima enquanto a lista sobe.</string>
     <string name="whatsnew_350_polish">Tarefas e sync: a caixa, a alça de arrastar e a seta de uma tarefa se alinham com a primeira linha de texto, e as linhas do painel Sync são destacadas em toda a largura ao serem tocadas.</string>
     <string name="whatsnew_351_tasks">Tarefas concluídas: há uma nova opção para apagar as tarefas concluídas (desativada por padrão), e os prazos para ocultá-las ou apagá-las são um número e uma unidade, de minutos a semanas, como no Windows.</string>
+    <string name="done_tasks_delete_after">Tarefas concluídas: apagar após %1$s</string>
+    <string name="done_rule_title">Tarefas concluídas</string>
+    <string name="done_rule_default">Conforme minhas configurações</string>
+    <string name="done_rule_keep">Ficam no lugar</string>
+    <string name="done_rule_end">Vão para o fim</string>
+    <string name="done_rule_delete">Apagar após…</string>
+    <string name="done_rule_after">Após</string>
+    <string name="done_rule_delete_notice">As tarefas concluídas desta nota serão apagadas, em todos os dispositivos que a têm, após %1$s. Você pode recuperá-las pelo histórico de versões da nota.</string>
 </resources>

@@ -695,4 +695,12 @@
     <string name="whatsnew_346_fold">Etiquetas: al plegar una etiqueta, sus notas ya no se quedan como un fantasma sobre el título de la siguiente mientras la lista sube.</string>
     <string name="whatsnew_350_polish">Tareas y Sync: la casilla, el asa de arrastre y la flecha de una tarea se alinean con la primera línea de texto, y las filas del panel Sync se resaltan en todo su ancho al pulsarlas.</string>
     <string name="whatsnew_351_tasks">Tareas hechas: hay una opción nueva para borrar las tareas completadas (desactivada por defecto), y los plazos para ocultarlas o borrarlas son un número y una unidad, de minutos a semanas, como en Windows.</string>
+    <string name="done_tasks_delete_after">Tareas hechas: se borran tras %1$s</string>
+    <string name="done_rule_title">Tareas hechas</string>
+    <string name="done_rule_default">Según mis ajustes</string>
+    <string name="done_rule_keep">Se quedan en su sitio</string>
+    <string name="done_rule_end">Bajan al final</string>
+    <string name="done_rule_delete">Borrar tras…</string>
+    <string name="done_rule_after">Después de</string>
+    <string name="done_rule_delete_notice">Las tareas hechas de esta nota se borrarán, en todos los dispositivos que la tengan, tras %1$s. Puedes recuperarlas desde el historial de versiones de la nota.</string>
 </resources>

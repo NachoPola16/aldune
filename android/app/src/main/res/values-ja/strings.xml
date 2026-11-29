@@ -695,4 +695,12 @@
     <string name="whatsnew_346_fold">タグ: タグを折りたたむとき、リストが上にスライドする間、そのノートが次のタグの見出しの上に残像として残らなくなりました。</string>
     <string name="whatsnew_350_polish">タスクと同期: タスクのチェックボックス、ドラッグハンドル、矢印が最初のテキスト行にそろい、同期パネルの行はタップすると全幅でハイライトされます。</string>
     <string name="whatsnew_351_tasks">完了したタスク: 完了したタスクを削除する新しいオプション(初期設定はオフ)が加わり、非表示や削除までの時間は、Windows と同じく分から週までの数値と単位で指定します。</string>
+    <string name="done_tasks_delete_after">完了したタスク: %1$s後に削除</string>
+    <string name="done_rule_title">完了したタスク</string>
+    <string name="done_rule_default">設定に従う</string>
+    <string name="done_rule_keep">その場所に残す</string>
+    <string name="done_rule_end">末尾に移動</string>
+    <string name="done_rule_delete">一定時間後に削除…</string>
+    <string name="done_rule_after">削除までの時間</string>
+    <string name="done_rule_delete_notice">このノートの完了したタスクは、ノートを持つすべての端末で%1$s後に削除されます。ノートのバージョン履歴から復元できます。</string>
 </resources>

@@ -753,8 +753,12 @@ internal fun Choice(label: String, selected: Boolean, preview: (@Composable () -
  * local state so that typing «24» in hours does not turn into «1 day» under the person's fingers; only a valid number (1 or more) is written back.
  */
 @Composable
-internal fun DelayPicker(minutes: Int, onChange: (Int) -> Unit) {
-    val (initialValue, initialUnit) = remember { DoneTaskDelay.split(minutes) }
+internal fun DelayPicker(minutes: Int, units: List<DoneTaskDelay.Unit> = DoneTaskDelay.Unit.entries, onChange: (Int) -> Unit) {
+    // A delay that the offered units cannot show exactly (a minutes value in a hours-and-up picker) is shown rounded up to the smallest offered unit.
+    val (initialValue, initialUnit) = remember {
+        val (value, unit) = DoneTaskDelay.split(minutes)
+        if (unit in units) value to unit else ((minutes + units.first().minutes - 1) / units.first().minutes).coerceAtLeast(1) to units.first()
+    }
     var text by remember { mutableStateOf(initialValue.toString()) }
     var unit by remember { mutableStateOf(initialUnit) }
     var unitOpen by remember { mutableStateOf(false) }
@@ -776,7 +780,7 @@ internal fun DelayPicker(minutes: Int, onChange: (Int) -> Unit) {
                 Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
             }
             androidx.compose.material3.DropdownMenu(expanded = unitOpen, onDismissRequest = { unitOpen = false }) {
-                for (option in DoneTaskDelay.Unit.entries) {
+                for (option in units) {
                     androidx.compose.material3.DropdownMenuItem(
                         text = { Text(stringResource(delayUnitLabel(option))) },
                         onClick = { unit = option; unitOpen = false; write(text, option) },

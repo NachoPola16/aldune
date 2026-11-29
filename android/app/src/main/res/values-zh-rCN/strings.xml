@@ -695,4 +695,12 @@
     <string name="whatsnew_346_fold">标签：折叠标签时，列表上滑过程中其便笺不再作为残影停留在下一个标签的标题上。</string>
     <string name="whatsnew_350_polish">任务与同步：任务的复选框、拖动手柄和箭头与第一行文字对齐；同步面板的各行在按下时会整行高亮。</string>
     <string name="whatsnew_351_tasks">已完成的任务：新增“删除已完成任务”选项（默认关闭）；隐藏或删除的等待时间改为数字加单位（从分钟到周），与 Windows 一致。</string>
+    <string name="done_tasks_delete_after">已完成的任务：%1$s后删除</string>
+    <string name="done_rule_title">已完成的任务</string>
+    <string name="done_rule_default">按我的设置</string>
+    <string name="done_rule_keep">保持原位</string>
+    <string name="done_rule_end">移到末尾</string>
+    <string name="done_rule_delete">经过一段时间后删除…</string>
+    <string name="done_rule_after">等待时间</string>
+    <string name="done_rule_delete_notice">此便笺的已完成任务将在所有拥有该便笺的设备上于%1$s后删除。可从便笺的版本历史中恢复。</string>
 </resources>

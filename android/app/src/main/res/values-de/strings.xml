@@ -695,4 +695,12 @@
     <string name="whatsnew_346_fold">Tags: Beim Einklappen eines Tags bleiben seine Notizen nicht mehr als Geist über dem Titel des nächsten Tags stehen, während die Liste nach oben rutscht.</string>
     <string name="whatsnew_350_polish">Aufgaben und Sync: Kästchen, Ziehgriff und Pfeil einer Aufgabe richten sich an der ersten Textzeile aus, und die Zeilen des Sync-Panels werden beim Drücken über die volle Breite hervorgehoben.</string>
     <string name="whatsnew_351_tasks">Erledigte Aufgaben: Es gibt eine neue Option, erledigte Aufgaben zu löschen (standardmäßig aus), und die Fristen zum Ausblenden oder Löschen sind eine Zahl plus Einheit, von Minuten bis Wochen, wie unter Windows.</string>
+    <string name="done_tasks_delete_after">Erledigte Aufgaben: Löschen nach %1$s</string>
+    <string name="done_rule_title">Erledigte Aufgaben</string>
+    <string name="done_rule_default">Wie in meinen Einstellungen</string>
+    <string name="done_rule_keep">Bleiben an ihrem Platz</string>
+    <string name="done_rule_end">Rutschen ans Ende</string>
+    <string name="done_rule_delete">Löschen nach …</string>
+    <string name="done_rule_after">Nach</string>
+    <string name="done_rule_delete_notice">Die erledigten Aufgaben dieser Notiz werden auf allen Geräten, die sie haben, nach %1$s gelöscht. Du kannst sie über den Versionsverlauf der Notiz wiederherstellen.</string>
 </resources>

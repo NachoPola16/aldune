@@ -695,4 +695,12 @@
     <string name="whatsnew_346_fold">Etichette: richiudendo un’etichetta, le sue note non restano più come un fantasma sul titolo di quella successiva mentre l’elenco scorre verso l’alto.</string>
     <string name="whatsnew_350_polish">Attività e sync: la casella, la maniglia di trascinamento e la freccia di un\'attività si allineano alla prima riga di testo, e le righe del pannello Sync si evidenziano a tutta larghezza al tocco.</string>
     <string name="whatsnew_351_tasks">Attività completate: c\'è una nuova opzione per eliminare le attività completate (disattivata per impostazione predefinita), e i tempi per nasconderle o eliminarle sono un numero più un\'unità, da minuti a settimane, come su Windows.</string>
+    <string name="done_tasks_delete_after">Attività completate: elimina dopo %1$s</string>
+    <string name="done_rule_title">Attività completate</string>
+    <string name="done_rule_default">Come nelle mie impostazioni</string>
+    <string name="done_rule_keep">Restano al loro posto</string>
+    <string name="done_rule_end">Scendono in fondo</string>
+    <string name="done_rule_delete">Elimina dopo…</string>
+    <string name="done_rule_after">Dopo</string>
+    <string name="done_rule_delete_notice">Le attività completate di questa nota verranno eliminate, su tutti i dispositivi che la hanno, dopo %1$s. Puoi recuperarle dalla cronologia delle versioni della nota.</string>
 </resources>

@@ -197,11 +197,19 @@ fun NoteOptionsDialog(
                     Text(stringResource(if (pinned) R.string.note_unpin else R.string.note_pin))
                 }
                 var doneTasks by remember { mutableIntStateOf(initial.completedTasks) }
-                TextButton(
-                    onClick = { doneTasks = CompletedTasksPolicy.next(doneTasks); viewModel.setCompletedTasks(initial.noteId, doneTasks) },
-                    Modifier.alignWithHeadings(),
-                ) {
-                    Text(doneTasksPolicyText(doneTasks, settings))
+                var doneDelay by remember { mutableIntStateOf(initial.completedTasksDelay) }
+                var doneRuleOpen by remember { mutableStateOf(false) }
+                TextButton(onClick = { doneRuleOpen = true }, Modifier.alignWithHeadings()) {
+                    Text(doneTasksPolicyText(doneTasks, doneDelay, settings))
+                }
+                if (doneRuleOpen) {
+                    DoneTasksRuleDialog(
+                        doneTasks, doneDelay, settings, onDismiss = { doneRuleOpen = false },
+                        onSave = { policy, delay ->
+                            doneRuleOpen = false; doneTasks = policy; doneDelay = delay
+                            viewModel.setCompletedTasks(initial.noteId, policy, delay)
+                        },
+                    )
                 }
                 if (!initial.isProtected) {
                     TextButton(onClick = { historyOpen = true }, Modifier.alignWithHeadings()) { Text(stringResource(R.string.history_menu)) }
