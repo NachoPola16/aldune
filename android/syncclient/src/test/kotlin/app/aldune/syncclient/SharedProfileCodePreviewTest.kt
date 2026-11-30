@@ -30,6 +30,28 @@ class SharedProfileCodePreviewTest {
     }
 
     @Test
+    fun `a join link shows the host of its invitation, where the connection really goes, and the name of the space`() {
+        // The profile code may name another server; what the person must see is the one the invitation will be redeemed at.
+        val profile = ProfileCodes.encode(key, ProfileCodes.SCOPE_TAG, emptyList(), "Familia", ProfileCodes.TRANSPORT_SERVER, "https://elsewhere.example.net/", "Familia")
+        val invitation = app.aldune.sync.Invitations.format("https://Sync.Example.com:8443/", "one-use")
+        val p = SharedProfileCodePreview.of(app.aldune.core.JoinLink.build(profile, invitation))
+        assertEquals(SharedProfileCodePreview("sync.example.com", "Familia"), p)
+    }
+
+    @Test
+    fun `a join link with only a profile code is previewed like the code`() {
+        val profile = code(ProfileCodes.TRANSPORT_SERVER, "https://notas.example.com/", "Casa")
+        assertEquals(SharedProfileCodePreview("notas.example.com", "Casa"), SharedProfileCodePreview.of(app.aldune.core.JoinLink.build(profile, null)))
+    }
+
+    @Test
+    fun `an invitation alone, bare or in a link, is confirmed with the host it names`() {
+        val invitation = app.aldune.sync.Invitations.format("https://Sync.Example.com/", "one-use")
+        assertEquals(SharedProfileCodePreview("sync.example.com", null), SharedProfileCodePreview.of(invitation))
+        assertEquals(SharedProfileCodePreview("sync.example.com", null), SharedProfileCodePreview.of(app.aldune.core.JoinLink.build(null, invitation)))
+    }
+
+    @Test
     fun `invalid or hostless codes give no preview so the current flow applies`() {
         assertNull(SharedProfileCodePreview.of("aldune-profile-v2:not-a-code"))
         assertNull(SharedProfileCodePreview.of("hello"))
