@@ -58,6 +58,9 @@ import app.aldune.syncclient.ProtectionError
 import app.aldune.text.ProtectedTitleRules
 import app.aldune.syncclient.ProtectionResult
 import app.aldune.syncclient.ProtectionService
+import app.aldune.syncclient.SharedSpace
+import app.aldune.syncclient.SharedSpaces
+import app.aldune.syncclient.SpaceSource
 import app.aldune.syncclient.SyncEvent
 import app.aldune.syncing.SyncController
 import app.aldune.text.ConflictDiff
@@ -74,7 +77,12 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -135,6 +143,16 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     /** La sync, cuando la base ya está abierta (hasta entonces `null`). La pantalla de Ajustes y la lista leen su estado de aquí. */
     val sync: StateFlow<SyncController?> = _sync.asStateFlow()
+
+    /**
+     * The shared spaces (the tag profiles, as «Familia»), for the screens that offer sharing a note and the list that tells «My notes» from
+     * what is shared. Empty until the sync is up or while no profile syncs a tag. See [SharedSpaces].
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val spaces: StateFlow<List<SharedSpace>> = _sync
+        .flatMapLatest { controller -> controller?.profiles ?: flowOf(emptyList()) }
+        .map { profiles -> SharedSpaces.of(profiles.map { SpaceSource(it.id, it.profileName, it.scope) }) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _externalEdits = MutableSharedFlow<String>(extraBufferCapacity = 16)
 

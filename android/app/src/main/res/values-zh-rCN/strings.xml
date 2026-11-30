@@ -520,6 +520,9 @@
     <string name="history_menu">版本历史…</string>
     <string name="history_title">版本历史</string>
     <string name="history_count">已保存的版本：%1$d</string>
+    <string name="share_with">共享给</string>
+    <string name="share_hint_private">仅在您的设备上。开启某个空间，即可与其中所有人共享此笔记。</string>
+    <string name="share_hint_shared">空间中的所有人都能看到并编辑此笔记。</string>
     <string name="history_hint">最多保留 20 个早期版本，仅保存在此设备上。恢复时会先保存当前文本，因此可以撤销。</string>
     <string name="history_empty">还没有早期版本。编辑笔记后会逐渐出现。</string>
     <string name="history_restore">恢复</string>

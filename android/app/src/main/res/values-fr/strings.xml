@@ -520,6 +520,9 @@
     <string name="history_menu">Historique des versions…</string>
     <string name="history_title">Historique des versions</string>
     <string name="history_count">Versions conservées : %1$d</string>
+    <string name="share_with">Partager avec</string>
+    <string name="share_hint_private">Seulement sur tes appareils. Active un espace pour partager cette note avec tous ses membres.</string>
+    <string name="share_hint_shared">Tous les membres de l’espace voient cette note et peuvent la modifier.</string>
     <string name="history_hint">Jusqu\'à 20 versions précédentes, conservées sur cet appareil uniquement. Restaurer enregistre d\'abord le texte actuel, ce qui permet d\'annuler.</string>
     <string name="history_empty">Pas encore de versions précédentes. Elles apparaissent quand vous modifiez la note.</string>
     <string name="history_restore">Restaurer</string>
