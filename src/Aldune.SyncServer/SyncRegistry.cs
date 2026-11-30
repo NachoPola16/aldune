@@ -12,6 +12,9 @@ public sealed record CreatedInvite(string Code, DateTimeOffset ExpiresAt);
 
 public sealed record SpaceInfo(string Name, string? Label, DateTimeOffset CreatedAt);
 
+/// <summary>A person who joined an existing space with their own token (the space's first token belongs to whoever created it).</summary>
+public sealed record MemberInfo(string Id, string? Label, DateTimeOffset CreatedAt);
+
 /// <summary>
 /// The spaces that exist because someone redeemed an invitation, and the invitations still waiting (the environment can only hold what is
 /// there at start-up). One JSON file in the data folder. Neither a code nor a token is stored: only their SHA-256, so a copy of the file
@@ -26,11 +29,15 @@ public sealed class SyncRegistry
     {
         public List<SpaceRow> Spaces { get; set; } = [];
         public List<InviteRow> Invites { get; set; } = [];
+        public List<MemberRow> Members { get; set; } = [];
     }
 
     private sealed record SpaceRow(string Name, string TokenHash, string? Label, DateTimeOffset CreatedAt);
 
-    private sealed record InviteRow(string CodeHash, string? Label, DateTimeOffset ExpiresAt);
+    // Space null: the code creates a new space of its own. Set: it adds a person (with a token of their own) to that space.
+    private sealed record InviteRow(string CodeHash, string? Label, DateTimeOffset ExpiresAt, string? Space = null);
+
+    private sealed record MemberRow(string Space, string Id, string TokenHash, string? Label, DateTimeOffset CreatedAt);
 
     private readonly string _path;
     private readonly TimeProvider _clock;
@@ -69,6 +76,47 @@ public sealed class SyncRegistry
         return new CreatedInvite(code, expires);
     }
 
+    /// <summary>
+    /// An invitation to an existing space: whoever redeems it gets a token of their own for that space, revocable on its own. Null when the
+    /// space does not exist. It does not use up one of the server's spaces.
+    /// </summary>
+    public CreatedInvite? CreateJoinInvite(string space, string? label, TimeSpan lifetime)
+    {
+        if (lifetime > MaxInviteLifetime) lifetime = MaxInviteLifetime;
+        var code = Random(16);
+        var expires = _clock.GetUtcNow() + lifetime;
+        lock (_gate)
+        {
+            if (!_data.Spaces.Any(s => s.Name == space)) return null;
+            _data.Invites.RemoveAll(i => i.ExpiresAt <= _clock.GetUtcNow());
+            _data.Invites.Add(new InviteRow(Hash(code), Clean(label), expires, space));
+            Save();
+        }
+
+        return new CreatedInvite(code, expires);
+    }
+
+    /// <summary>The people who joined a space, or null if the space does not exist.</summary>
+    public IReadOnlyList<MemberInfo>? Members(string space)
+    {
+        lock (_gate)
+        {
+            if (!_data.Spaces.Any(s => s.Name == space)) return null;
+            return _data.Members.Where(m => m.Space == space).Select(m => new MemberInfo(m.Id, m.Label, m.CreatedAt)).ToArray();
+        }
+    }
+
+    /// <summary>Cuts one person's token. The space and everybody else keep working.</summary>
+    public bool RevokeMember(string space, string id)
+    {
+        lock (_gate)
+        {
+            if (_data.Members.RemoveAll(m => m.Space == space && m.Id == id) == 0) return false;
+            Save();
+            return true;
+        }
+    }
+
     public RedeemResult Redeem(string? code)
     {
         if (string.IsNullOrWhiteSpace(code)) return new RedeemResult(RedeemStatus.Invalid);
@@ -81,6 +129,24 @@ public sealed class SyncRegistry
             foreach (var invite in _data.Invites)
                 if (Same(invite.CodeHash, hash)) found = invite;
             if (found is null || found.ExpiresAt <= now) return new RedeemResult(RedeemStatus.Invalid);
+
+            if (found.Space is { } joined)
+            {
+                // The space can have been revoked since the code was made.
+                if (!_data.Spaces.Any(s => s.Name == joined))
+                {
+                    _data.Invites.Remove(found);
+                    Save();
+                    return new RedeemResult(RedeemStatus.Invalid);
+                }
+
+                var memberToken = Random(32);
+                _data.Invites.Remove(found);
+                _data.Members.Add(new MemberRow(joined, Convert.ToHexString(RandomNumberGenerator.GetBytes(4)).ToLowerInvariant(), Hash(memberToken), found.Label, now));
+                Save();
+                return new RedeemResult(RedeemStatus.Ok, joined, memberToken);
+            }
+
             if (_data.Spaces.Count >= _maxSpaces) return new RedeemResult(RedeemStatus.Full);
 
             var name = "u-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(4)).ToLowerInvariant();
@@ -103,6 +169,8 @@ public sealed class SyncRegistry
             string? found = null;
             foreach (var space in _data.Spaces)
                 if (Same(space.TokenHash, hash)) found = space.Name;
+            foreach (var member in _data.Members)
+                if (Same(member.TokenHash, hash)) found = member.Space;
             return found;
         }
     }
@@ -113,6 +181,8 @@ public sealed class SyncRegistry
         lock (_gate)
         {
             if (_data.Spaces.RemoveAll(s => s.Name == name) == 0) return false;
+            _data.Members.RemoveAll(m => m.Space == name);
+            _data.Invites.RemoveAll(i => i.Space == name);
             Save();
             return true;
         }
