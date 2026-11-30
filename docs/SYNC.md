@@ -444,6 +444,15 @@ Each store is also capped in bytes by `ALDUNE_SYNC_MAX_STORE_BYTES` (default 209
 - **From the apps** (Windows and Android, Settings → Sync): *Invite someone…* creates the code (text, and a QR on Android that the guest reads with *Scan QR*) and *People on this server…* lists the spaces with a *Revoke* button. Both ask for the admin token **every time** and never store it (not in the profile, not in the settings file). A server with no admin token answers 404 and the apps say so. Only spaces made from invitations are listed; spaces from `ALDUNE_SYNC_SPACES` are yours to manage in the environment. An invitation that nobody has redeemed yet has no entry to revoke: it simply expires.
 - Without `ALDUNE_SYNC_ADMIN_TOKEN` these routes do not exist (404). They live outside `/api`, so a proxy that forwards everything already serves them.
 
+#### Adding people to a space, and the join link (3.6)
+
+A space made by an invitation can also be **shared**: the owner adds people to it, each with a token of their own, so nobody has to hand over the first token.
+
+- `POST /admin/v1/spaces/<name>/invites` (admin token, same optional JSON as above) makes a one-use code **for that space**. Redeemed at `/invites/v1/redeem`, it answers a **new token for the same space** (not a new space), so everyone reads and writes the same store. It does not count against `ALDUNE_SYNC_MAX_SPACES`. `404` if the space does not exist.
+- `GET /admin/v1/spaces/<name>/members` lists the people who joined (`id`, `label`, `createdAt`) and `DELETE /admin/v1/spaces/<name>/members/<id>` cuts **one** person's token without touching the space or the others. Deleting the space cuts them all.
+- `registry.json` gains `Members` and a space on pending invites; an older file still loads. Nothing changes in the object format or in the routes that existed.
+- **The join link** puts a profile code and an invitation in one string: `aldune://join#v=1&p=<profile payload>&i=<invitation payload>` (or the same fragment behind `https://<server>/join`). Everything is in the fragment, which a browser never sends. The apps read it from the paste box, the QR scanner or a tapped link (Android: `aldune://join`), ask which server it names, redeem the invitation for a personal token of the space and connect with the profile code's key and tag. The contract is `tests/vectors/join-link.json`.
+- In the apps a shared space is a profile that syncs **one tag**: sharing a note is putting that tag on it (Android: *Share with* in the note options), and «My notes» are the notes in no space. The sync format does not change; an older version just sees a tag.
 ### The look follows you (optional)
 
 Each sync profile has a switch, off by default («Sync the look with this profile»). With it on, appearance, look colours, corners, the sync signal, the note theme, the tone and colour rule of new notes and the «same colour on all notes» setting travel between the devices that use the profile. Language, text size, shortcuts, the dock and **custom themes** (Windows only) never travel.
