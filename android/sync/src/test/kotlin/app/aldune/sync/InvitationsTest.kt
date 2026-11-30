@@ -23,6 +23,21 @@ class InvitationsTest {
     }
 
     @Test
+    fun `find saca la invitacion de un mensaje con mas texto, como un QR o un chat`() {
+        assertEquals(fromCSharp, Invitations.find(fromCSharp))
+        assertEquals(fromCSharp, Invitations.find("Hola, únete con esto: $fromCSharp gracias"))
+        assertEquals(fromCSharp.replaceFirst("aldune-invite:", "ALDUNE-INVITE:"), Invitations.find(fromCSharp.replaceFirst("aldune-invite:", "ALDUNE-INVITE:")))
+    }
+
+    @Test
+    fun `find no acepta lo que parse rechazaria`() {
+        val file = "aldune-invite:" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("""{"U":"file:///c:/secret","C":"x"}""".toByteArray())
+        for (text in listOf(null, "", "comprar leche", "aldune-invite:", "aldune-invite:!!!", "aldune-invite:e30", file, "aldune-profile-v2:abc")) {
+            assertNull(Invitations.find(text), "debía rechazar: $text")
+        }
+    }
+
+    @Test
     fun `rechaza lo que no es una invitacion`() {
         for (text in listOf(null, "", "hola", "aldune-invite:", "aldune-invite:!!!", "aldune-invite:e30", "aldune-invite:" + "A".repeat(10_000))) {
             assertNull(Invitations.parse(text), "debía rechazar: $text")

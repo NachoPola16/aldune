@@ -35,6 +35,11 @@ object Invitations {
     const val PREFIX = "aldune-invite:"
     private const val MAX_LENGTH = 4_096
 
+    private val IN_TEXT = Regex(Regex.escape(PREFIX) + "[A-Za-z0-9_-]+", RegexOption.IGNORE_CASE)
+
+    /** La primera invitación válida dentro de [text] (un QR, un mensaje de chat), o nulo. Lo que devuelve, [parse] lo acepta. */
+    fun find(text: String?): String? = text?.let { IN_TEXT.find(it)?.value?.takeIf { found -> parse(found) != null } }
+
     /** Nulo si no es una invitación bien formada (un chat puede haber añadido espacios o saltos de línea: se ignoran). */
     fun parse(text: String?): Invitation? {
         val clean = (text ?: return null).filterNot { it.isWhitespace() }

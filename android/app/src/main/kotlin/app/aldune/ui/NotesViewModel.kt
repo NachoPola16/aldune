@@ -555,7 +555,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             if (text == draft.lastSaved) return@withLock
             val id = draft.noteId
             if (id == null) {
-                if (text.isNotEmpty()) (service?.create(text, color = previewColor, settings = newNoteColors()) as? NoteResult.Ok)?.let { draft.noteId = it.value.id; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
+                // A note typed while a tag is open belongs to that tag (Windows does the same); in the archive or trash it does not.
+                val viewTag = (_state.value as? UiState.Ready)?.takeIf { it.filter == NoteState.ACTIVE }?.tag
+                if (text.isNotEmpty()) (service?.create(text, color = previewColor, settings = newNoteColors(), viewTag = viewTag, tags = listOfNotNull(viewTag)) as? NoteResult.Ok)?.let { draft.noteId = it.value.id; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
             } else if (service?.edit(id, text) is NoteResult.Ok) {
                 draft.lastSaved = text
             }
