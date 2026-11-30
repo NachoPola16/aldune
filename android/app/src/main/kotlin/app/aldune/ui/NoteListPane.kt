@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Warning
@@ -83,6 +84,8 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.aldune.syncclient.SharedSpace
+import app.aldune.syncclient.SharedSpaces
 import app.aldune.syncclient.StatusIcon
 import app.aldune.syncclient.SyncEvent
 import app.aldune.syncclient.formatStatus
@@ -317,15 +320,17 @@ fun NoteListPane(
                     IconButton(onClick = { showSyncDetail = true }, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { SyncIcon(line.icon, stringResource(R.string.sync_status_cd)) }
                 }
             }
-            if (!tight && state.allTags.isNotEmpty()) TagRow(
+            val spaces by viewModel.spaces.collectAsStateWithLifecycle()
+            if (!tight && (state.allTags.isNotEmpty() || spaces.isNotEmpty())) TagRow(
                 state, settingsNow.showTagHash, { tag -> calmUntil = System.currentTimeMillis() + MENU_CALM_MS; viewModel.setTag(tag) }, onMoveTag = viewModel::moveTag,
+                spaces = spaces,
                 tagColors = remember(settingsNow.tagColors) { TagColors.decode(settingsNow.tagColors) },
                 paletteColors = NoteThemes.resolve(settingsNow.noteThemeId, null).let { it.lightColors + it.darkColors },
                 onSetTagColor = viewModel::setTagColor,
                 uniformColorOn = settingsNow.uniformNoteColor != null,
-                groupOrder = remember(state.allTags, settingsNow.tagOrder) {
+                groupOrder = remember(state.allTags, settingsNow.tagOrder, spaces) {
                     val custom = TagOrder.decode(settingsNow.tagOrder)
-                    TagOrder.groupOrder(TagOrder.apply(state.allTags, custom), custom)
+                    SharedSpaces.visibleTags(TagOrder.groupOrder(TagOrder.apply(state.allTags, custom), custom), spaces)
                 },
             )
             if (state.orphans.isNotEmpty()) OrphanConflictsBanner(state.orphans.size) { showOrphans = true }
@@ -1001,7 +1006,7 @@ private fun StateTabs(state: UiState.Ready, onSelect: (NoteState) -> Unit) {
 private fun TagRow(
     state: UiState.Ready, showHash: Boolean, onSelect: (String?) -> Unit, onMoveTag: (String, Int) -> Unit,
     tagColors: Map<String, String>, paletteColors: List<String>, onSetTagColor: (String, String?) -> Unit,
-    groupOrder: List<String>, uniformColorOn: Boolean,
+    groupOrder: List<String>, uniformColorOn: Boolean, spaces: List<SharedSpace> = emptyList(),
 ) {
     val listState = rememberLazyListState()
     var sheetOpen by remember { mutableStateOf(false) }
@@ -1023,7 +1028,18 @@ private fun TagRow(
                     border = FilterChipDefaults.filterChipBorder(enabled = true, selected = state.tag == null, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
                 )
             }
-            items(state.allTags) { tag ->
+            // The shared spaces come first, by the name people gave them and with a share mark: a space is where a note is shared, not a tag
+            // to learn about. Underneath, choosing one is choosing its tag, so a note typed there joins it.
+            items(spaces, key = { it.profileId }) { space ->
+                val selected = state.tag.equals(space.tag, ignoreCase = true)
+                FilterChip(
+                    selected = selected, onClick = { onSelect(if (selected) null else space.tag) },
+                    label = { Text(space.name) },
+                    leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null, Modifier.size(16.dp)) },
+                    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
+                )
+            }
+            items(SharedSpaces.visibleTags(state.allTags, spaces)) { tag ->
                 val selected = state.tag.equals(tag, ignoreCase = true)
                 FilterChip(
                     selected = selected, onClick = { onSelect(if (selected) null else tag) },
