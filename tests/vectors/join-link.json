@@ -1,0 +1,106 @@
+{
+  "description": "The join link: one link (also drawn as a QR) that carries a profile code and/or an invitation, so joining a shared space is one tap. Form: aldune://join#v=1&p=<payload>&i=<payload> or <http(s)://host[:port]>/join#v=1&p=<payload>&i=<payload>. 'p' is the payload of an aldune-profile-v2: code and 'i' the payload of an aldune-invite: text (the part after the prefix, base64url: A-Z a-z 0-9 _ -). Everything is in the fragment, which a browser never sends to a server. At least one of p and i; v must be 1; unknown keys are ignored; the scheme and the host are case-insensitive, the keys are not. 'find' reads the first link inside a longer text (a chat message). Hand-written, not generated: nothing here is random. The payloads are placeholders: the link does not read them, the profile-code and invitation parsers do.",
+  "profilePrefix": "aldune-profile-v2:",
+  "invitePrefix": "aldune-invite:",
+  "find": [
+    {
+      "name": "custom scheme with both parts",
+      "text": "aldune://join#v=1&p=eyJWZXJzaW9uIjoyfQ&i=eyJVIjoiaHR0cHM6Ly9hbGR1bmUuZXhhbXBsZS5jb20vIiwiQyI6InRoZS1jb2RlIn0",
+      "profileCode": "aldune-profile-v2:eyJWZXJzaW9uIjoyfQ",
+      "invitation": "aldune-invite:eyJVIjoiaHR0cHM6Ly9hbGR1bmUuZXhhbXBsZS5jb20vIiwiQyI6InRoZS1jb2RlIn0"
+    },
+    {
+      "name": "only a profile code",
+      "text": "aldune://join#v=1&p=eyJWZXJzaW9uIjoyfQ",
+      "profileCode": "aldune-profile-v2:eyJWZXJzaW9uIjoyfQ",
+      "invitation": null
+    },
+    {
+      "name": "only an invitation",
+      "text": "aldune://join#v=1&i=eyJVIjoiaHR0cHM6Ly9hbGR1bmUuZXhhbXBsZS5jb20vIiwiQyI6InRoZS1jb2RlIn0",
+      "profileCode": null,
+      "invitation": "aldune-invite:eyJVIjoiaHR0cHM6Ly9hbGR1bmUuZXhhbXBsZS5jb20vIiwiQyI6InRoZS1jb2RlIn0"
+    },
+    {
+      "name": "https link of the server with a port",
+      "text": "https://sync.example.com:8443/join#v=1&p=eyJWZXJzaW9uIjoyfQ&i=abc_DEF-123",
+      "profileCode": "aldune-profile-v2:eyJWZXJzaW9uIjoyfQ",
+      "invitation": "aldune-invite:abc_DEF-123"
+    },
+    {
+      "name": "http link on the local network",
+      "text": "http://192.168.1.73:8100/join#v=1&i=abc123",
+      "profileCode": null,
+      "invitation": "aldune-invite:abc123"
+    },
+    {
+      "name": "scheme and host in any case",
+      "text": "Aldune://JOIN#v=1&p=abc123",
+      "profileCode": "aldune-profile-v2:abc123",
+      "invitation": null
+    },
+    {
+      "name": "unknown keys are ignored",
+      "text": "aldune://join#v=1&x=1&p=abc123&later=zzz",
+      "profileCode": "aldune-profile-v2:abc123",
+      "invitation": null
+    },
+    {
+      "name": "inside a chat message, with text around and a full stop after",
+      "text": "Hola, entra en Familia con esto: aldune://join#v=1&p=abc123&i=def456. Gracias!",
+      "profileCode": "aldune-profile-v2:abc123",
+      "invitation": "aldune-invite:def456"
+    },
+    {
+      "name": "spaces and line breaks around it",
+      "text": "  \r\n aldune://join#v=1&i=abc123 \r\n",
+      "profileCode": null,
+      "invitation": "aldune-invite:abc123"
+    },
+    {
+      "name": "the first link wins",
+      "text": "aldune://join#v=1&p=first aldune://join#v=1&p=second",
+      "profileCode": "aldune-profile-v2:first",
+      "invitation": null
+    }
+  ],
+  "notLinks": [
+    { "name": "empty", "text": "" },
+    { "name": "plain text", "text": "comprar leche" },
+    { "name": "no fragment", "text": "aldune://join" },
+    { "name": "empty fragment", "text": "aldune://join#" },
+    { "name": "no version", "text": "aldune://join#p=abc123" },
+    { "name": "a version from the future", "text": "aldune://join#v=2&p=abc123" },
+    { "name": "neither a profile nor an invitation", "text": "aldune://join#v=1" },
+    { "name": "empty parts", "text": "aldune://join#v=1&p=&i=" },
+    { "name": "a character outside base64url", "text": "aldune://join#v=1&p=ab+cd" },
+    { "name": "keys are case-sensitive", "text": "aldune://join#V=1&P=abc123" },
+    { "name": "another path", "text": "https://sync.example.com/other#v=1&p=abc123" },
+    { "name": "another scheme", "text": "ftp://sync.example.com/join#v=1&p=abc123" },
+    { "name": "a file link", "text": "file:///c:/join#v=1&p=abc123" },
+    { "name": "no host", "text": "https:///join#v=1&p=abc123" }
+  ],
+  "build": [
+    {
+      "name": "custom scheme",
+      "profileCode": "aldune-profile-v2:abc123",
+      "invitation": "aldune-invite:def456",
+      "webBase": null,
+      "link": "aldune://join#v=1&p=abc123&i=def456"
+    },
+    {
+      "name": "web form",
+      "profileCode": "aldune-profile-v2:abc123",
+      "invitation": "aldune-invite:def456",
+      "webBase": "https://sync.example.com:8443/",
+      "link": "https://sync.example.com:8443/join#v=1&p=abc123&i=def456"
+    },
+    {
+      "name": "only an invitation",
+      "profileCode": null,
+      "invitation": "aldune-invite:def456",
+      "webBase": null,
+      "link": "aldune://join#v=1&i=def456"
+    }
+  ]
+}
