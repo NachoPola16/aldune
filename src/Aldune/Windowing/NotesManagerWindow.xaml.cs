@@ -53,9 +53,6 @@ public partial class NotesManagerWindow : Window
         MaximizeHook.Install(this);
         // Con «Tamaño del texto» al 130 o 150 % la ventana crece con él (ver ThemeManager.ScaleWindowToText).
         ThemeManager.ScaleWindowToText(this);
-        // Same family as Settings (900 x 700 by default): the width is the one the footer needs in every language (one row of equal buttons),
-        // never a size per language. On a small screen the default height gives way, like Settings does, to 90 % of the work area.
-        Height = Math.Min(Height, SystemParameters.WorkArea.Height * 0.9);
         NativeMethods.CloakUntilFirstFrame(this);
         WindowCloseAnimation.Attach(this);
         KeyDown += OnWindowKeyDown;
@@ -819,29 +816,15 @@ public partial class NotesManagerWindow : Window
 
     private static readonly TimeSpan OpenDuration = TimeSpan.FromMilliseconds(150);
 
-    /// <summary>
-    /// Mismo fundido + crecimiento desde el 95% que <c>NoteWindow.PlayOpenAnimation</c> y
-    /// <c>SettingsWindow.PlayOpenAnimation</c> — las tres ventanas de la app se abren igual, en vez
-    /// de que solo la nota y Ajustes se sientan "vivas" y esta aparezca de golpe. Llamada desde
-    /// <see cref="AppCoordinator"/> justo después de <c>Show()</c>.
-    /// </summary>
     internal void PlayOpenAnimation()
     {
         if (!SystemParameters.ClientAreaAnimation) return;
 
-        var content = (UIElement)Content;
-        content.RenderTransformOrigin = new Point(0.5, 0.5);
-        var scale = new ScaleTransform(0.95, 0.95);
-        content.RenderTransform = scale;
-
-        var duration = new Duration(OpenDuration);
-        IEasingFunction Ease() => new QuinticEase { EasingMode = EasingMode.EaseOut };
-
-        content.Opacity = 0;
-        // Opacity uses a gentler curve than the scale: with quintic-out it was complete after ~60 ms and read as a pop.
-        content.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.95, 1, duration) { EasingFunction = Ease() });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.95, 1, duration) { EasingFunction = Ease() });
+        ((UIElement)Content).BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, OpenDuration)
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.Stop
+        });
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();

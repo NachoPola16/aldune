@@ -44,6 +44,7 @@ public partial class EdgeDockWindow : Window
     /// <summary>El área de trabajo de la pantalla tal cual: <see cref="_workingArea"/> puede dejar libre
     /// el canto a una barra de tareas que se oculta sola, y esa diferencia no es un cambio de pantalla.</summary>
     private readonly WorkingArea _monitorWorkArea;
+    private readonly double _monitorDpiScale;
     private readonly string _monitorKey;
     private readonly NotesRepository _repository;
     private readonly AppCoordinator _coordinator;
@@ -138,6 +139,7 @@ public partial class EdgeDockWindow : Window
         // última fila, y la botonera del dock desplegado la tapaba (medido: la barra no llegaba a
         // salir). El dock le deja esas filas libres, y empujar contra el canto pasa a ser su gesto.
         _monitorWorkArea = monitor.WorkArea;
+        _monitorDpiScale = monitor.DpiScale;
         bool sharesTaskbar = NativeMethods.HasAutoHideTaskbar(edge, monitor.WorkArea, monitor.DpiScale);
         _workingArea = sharesTaskbar
             ? DockHoverZone.Inset(monitor.WorkArea, edge, DockHoverZone.AutoHideTaskbarClearance)
@@ -3409,6 +3411,28 @@ public partial class EdgeDockWindow : Window
             Math.Max(_workingArea.Y, _workingArea.Y + _workingArea.Height - height));
     }
 
+    internal void PlaceFixedWindowOnThisMonitor(Window window)
+    {
+        (window.MaxWidth, window.MaxHeight) = MaximizeHook.SnapCap();
+        window.MinWidth = Math.Min(window.MinWidth, _workingArea.Width);
+        window.MinHeight = Math.Min(window.MinHeight, _workingArea.Height);
+        window.Width = Math.Clamp(window.Width, window.MinWidth, _workingArea.Width);
+        window.Height = Math.Clamp(Math.Min(window.Height, _workingArea.Height * 0.9), window.MinHeight, _workingArea.Height);
+        window.Left = _workingArea.X + (_workingArea.Width - window.Width) / 2;
+        window.Top = _workingArea.Y + (_workingArea.Height - window.Height) / 2;
+
+        // WPF can interpret the startup coordinates using another monitor's DPI while creating the HWND.
+        // Set the complete bounds in the destination monitor's physical pixels before it becomes visible.
+        var x = ToPixels(window.Left);
+        var y = ToPixels(window.Top);
+        var width = ToPixels(window.Width);
+        var height = ToPixels(window.Height);
+        window.SourceInitialized += (_, _) =>
+            NativeMethods.SetBounds(new WindowInteropHelper(window).Handle, x, y, width, height);
+
+        int ToPixels(double value) => (int)Math.Round(value * _monitorDpiScale);
+    }
+
     private void OnTabClick(object sender, RoutedEventArgs e)
     {
         // Vengo de un arrastre: el clic es el final de ese gesto, no una petición de abrir la nota.
@@ -4066,14 +4090,7 @@ public partial class EdgeDockWindow : Window
     private void CreateNote(string content)
     {
         HoldHoverDuringLayout();
-        var note = _repository.Create(content, _coordinator.NextNoteColor(), screenOrigin: "primary");
-        _coordinator.PlaySound(SoundEvent.NoteCreated);
-
-        // En la vista de una etiqueta la nota nace ya con ella: si no, el filtro la escondería nada
-        // más crearla y habría que ir a buscarla a "todas" para etiquetarla a mano.
-        if (CurrentTagFilter is { } tag) _repository.SetTags(note.Id, new[] { tag });
-
-        _coordinator.RefreshAll();
+        _coordinator.CreateAndOpenNote(CurrentTagFilter, this, content);
         HoldOpenForNextInteraction();
     }
 

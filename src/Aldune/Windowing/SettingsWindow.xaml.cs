@@ -60,10 +60,6 @@ public partial class SettingsWindow : Window
         ThemeManager.ScaleWindowToText(this);
         NativeMethods.CloakUntilFirstFrame(this);
         WindowCloseAnimation.Attach(this);
-        // El alto final (con el tope contra la pantalla) no se conoce hasta que la ventana entra en
-        // el árbol visual. Mantener la ventana invisible durante ese primer layout evita que en
-        // una pantalla vertical se vea un fotograma en (0,0) antes de recentrarla.
-        Opacity = 0;
         _settingsService = settingsService;
         _settings = settings;
         _hotkey = hotkey;
@@ -94,18 +90,6 @@ public partial class SettingsWindow : Window
         LoadSyncProfileFields();
         _syncUiReady = true;
 
-        // Tope de alto contra la pantalla real, no solo el alto fijo del XAML: en un portátil con
-        // escalado 700 px pueden no caber. El ScrollViewer de cada página se encarga del resto.
-        //
-        // SystemParameters.WorkArea es SIEMPRE el área de trabajo del monitor PRIMARIO del sistema,
-        // nunca la del monitor donde esta ventana vaya a mostrarse de verdad — con portátil +
-        // monitor externo, si el externo es el primario (caso típico), esto calculaba el tope
-        // contra la pantalla grande y Ajustes se salía por abajo en la pequeña del portátil
-        // (reportado por el usuario, 2026-09-11). Valor de reserva aquí, por si algún día se
-        // muestra sin pasar por AppCoordinator.OpenSettings (que sí conoce el monitor correcto):
-        // CenterOnThisMonitor lo corrige contra el monitor real justo después, en el camino normal.
-        LimitToWorkArea(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height);
-
         PreviewKeyDown += OnPreviewKeyDown;
         // Esc cierra Ajustes. En KeyDown, no en Preview: mientras se graba un atajo, o con un
         // desplegable abierto, el Esc ya lo ha consumido quien toca y no llega aquí.
@@ -123,33 +107,15 @@ public partial class SettingsWindow : Window
 
     private static readonly TimeSpan OpenDuration = TimeSpan.FromMilliseconds(180);
 
-    /// <summary>
-    /// Mismo fundido + crecimiento desde el 95% que usa <c>NoteWindow.PlayOpenAnimation</c> — el
-    /// usuario pidió que abrir Ajustes se sintiera igual que abrir una nota, en vez de aparecer de
-    /// golpe. Se llama después del layout inicial, cuando la ventana ya está centrada en su monitor.
-    /// </summary>
     internal void PlayOpenAnimation()
     {
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!SystemParameters.ClientAreaAnimation) return;
+
+        ((UIElement)Content).BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, OpenDuration)
         {
-            Opacity = 1;
-            return;
-        }
-
-        var content = (UIElement)Content;
-        content.RenderTransformOrigin = new Point(0.5, 0.5);
-        var scale = new ScaleTransform(0.95, 0.95);
-        content.RenderTransform = scale;
-
-        var duration = new Duration(OpenDuration);
-        IEasingFunction Ease() => new QuinticEase { EasingMode = EasingMode.EaseOut };
-
-        content.Opacity = 0;
-        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = Ease() });
-        // Opacity uses a gentler curve than the scale: with quintic-out it was complete after ~60 ms and read as a pop.
-        content.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-        scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.95, 1, duration) { EasingFunction = Ease() });
-        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.95, 1, duration) { EasingFunction = Ease() });
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.Stop
+        });
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
@@ -382,23 +348,7 @@ public partial class SettingsWindow : Window
         WindowState = WindowState.Maximized;
     }
 
-    private void RestoreNormalHeightLimit()
-    {
-        var (capWidth, capHeight) = MaximizeHook.SnapCap();
-        LimitToWorkArea(capWidth - MaximizeHook.SnapBorderSlack, capHeight - MaximizeHook.SnapBorderSlack);
-    }
-
-    /// <summary>
-    /// El tamaño inicial cabe con holgura (90 % del alto útil) pero el TOPE es el área de trabajo entera: con el 90 % también de tope, Win+flecha
-    /// (que no pasa por «maximizar») dejaba una franja sin cubrir al ajustar la ventana a la mitad de la pantalla. Igual que en NoteWindow, el
-    /// tope describe el límite real de redimensionado y de ajuste.
-    /// </summary>
-    private void LimitToWorkArea(double workWidth, double workHeight)
-    {
-        MaxHeight = workHeight + MaximizeHook.SnapBorderSlack;
-        MaxWidth = workWidth + MaximizeHook.SnapBorderSlack;
-        if (!double.IsNaN(Height)) Height = Math.Min(Height, workHeight * 0.9);
-    }
+    private void RestoreNormalHeightLimit() => (MaxWidth, MaxHeight) = MaximizeHook.SnapCap();
 
     private void OnWindowStateChanged(object? sender, EventArgs e)
     {

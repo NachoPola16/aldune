@@ -1,4 +1,5 @@
 ﻿using System.Security.Cryptography;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace Aldune.Core;
@@ -30,15 +31,20 @@ public sealed class ProtectedNoteContent
 
     public bool TryUnprotect(string password, out string plaintext)
     {
+        if (!TryOpen(password, out var cipher, out plaintext)) return false;
+        cipher.Dispose();
+        return true;
+    }
+
+    internal bool TryOpen(string password, [NotNullWhen(true)] out ContentCipher? cipher, out string plaintext)
+    {
+        cipher = null;
         plaintext = string.Empty;
         if (Version != CurrentVersion || string.IsNullOrWhiteSpace(password)) return false;
         try
         {
             var salt = Convert.FromBase64String(Salt);
-            var cipherText = Convert.FromBase64String(CipherText);
-            var nonce = Convert.FromBase64String(Nonce);
-            var tag = Convert.FromBase64String(Tag);
-            if (salt.Length != SaltSize || nonce.Length != 12 || tag.Length != 16) return false;
+            if (salt.Length != SaltSize) return false;
             var passwordBytes = Encoding.UTF8.GetBytes(password);
             try
             {
@@ -46,9 +52,11 @@ public sealed class ProtectedNoteContent
                     HashAlgorithmName.SHA256, KeySize);
                 try
                 {
-                    using var cipher = new ContentCipher(key);
-                    plaintext = cipher.Decrypt(new EncryptedContent(cipherText, nonce, tag));
-                    return true;
+                    cipher = new ContentCipher(key);
+                    if (TryRead(cipher, out plaintext)) return true;
+                    cipher.Dispose();
+                    cipher = null;
+                    return false;
                 }
                 finally { CryptographicOperations.ZeroMemory(key); }
             }
@@ -56,6 +64,33 @@ public sealed class ProtectedNoteContent
         }
         catch (FormatException) { return false; }
         catch (CryptographicException) { return false; }
+    }
+
+    internal bool TryRead(ContentCipher cipher, out string plaintext)
+    {
+        plaintext = string.Empty;
+        try
+        {
+            var nonce = Convert.FromBase64String(Nonce);
+            var tag = Convert.FromBase64String(Tag);
+            if (Version != CurrentVersion || nonce.Length != 12 || tag.Length != 16) return false;
+            plaintext = cipher.Decrypt(new EncryptedContent(Convert.FromBase64String(CipherText), nonce, tag));
+            return true;
+        }
+        catch (FormatException) { return false; }
+        catch (CryptographicException) { return false; }
+    }
+
+    internal ProtectedNoteContent WithText(string plaintext, ContentCipher cipher)
+    {
+        var encrypted = cipher.Encrypt(plaintext);
+        return new ProtectedNoteContent
+        {
+            Salt = Salt,
+            CipherText = Convert.ToBase64String(encrypted.CipherText),
+            Nonce = Convert.ToBase64String(encrypted.Nonce),
+            Tag = Convert.ToBase64String(encrypted.Tag)
+        };
     }
 
     public ProtectedNoteContent Reprotect(string plaintext, string password)

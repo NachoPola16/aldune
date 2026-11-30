@@ -1308,7 +1308,7 @@
                 </StackPanel>
                 <StackPanel x:Name="AboutPage" Visibility="Collapsed">
                     <TextBlock Text="{x:Static res:Strings.SettingsPageAbout}" Foreground="{DynamicResource AlduneTextStrongBrush}" FontSize="{DynamicResource AlduneTextPageTitle}" FontWeight="SemiBold" Margin="0,0,0,16" />
-                    <Grid>
+                    <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <!-- The app's own mark and name, here and nowhere else inside the windows (the logo is never redrawn by hand: see BRANDING.md). -->
                             <Image x:Name="AboutLogo" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center"
@@ -1320,25 +1320,25 @@
                                            Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" Margin="0,2,0,0" />
                             </StackPanel>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <WrapPanel Margin="0,12,0,-8">
                             <Button Content="{x:Static res:Strings.TrayCheckForUpdates}"
-                                Padding="12,7" Click="OnCheckForUpdatesClick"
+                                Margin="0,0,8,8" Padding="12,7" Click="OnCheckForUpdatesClick"
                                 Style="{StaticResource RecordButtonStyle}" />
                             <Button Content="{x:Static res:Strings.WhatsNewButton}"
-                                Margin="8,0,0,0" Padding="12,7" Click="OnWhatsNewClick"
+                                Margin="0,0,8,8" Padding="12,7" Click="OnWhatsNewClick"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button Content="{x:Static res:Strings.RestartApplicationButton}"
-                                Margin="8,0,0,0" Padding="12,7" Click="OnRestartClick"
+                                Margin="0,0,8,8" Padding="12,7" Click="OnRestartClick"
                                     ToolTip="{x:Static res:Strings.RestartAppTooltip}"
                                     AutomationProperties.Name="{x:Static res:Strings.RestartAppTooltip}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button Content="{x:Static res:Strings.ExitApplicationButton}"
-                                    Margin="8,0,0,0" Padding="12,7" Click="OnExitClick"
+                                    Margin="0,0,0,8" Padding="12,7" Click="OnExitClick"
                                     ToolTip="{x:Static res:Strings.ExitAppTooltip}"
                                     AutomationProperties.Name="{x:Static res:Strings.ExitAppTooltip}"
                                     Style="{StaticResource RecordButtonStyle}" />
-                        </StackPanel>
-                    </Grid>
+                        </WrapPanel>
+                    </StackPanel>
                     <Border Background="{DynamicResource AlduneRaisedBrush}" Height="1" Margin="0,20,0,0" />
                     <StackPanel Margin="0,20,0,0">
                         <TextBlock Text="{x:Static res:Strings.ConfigSectionTitle}"

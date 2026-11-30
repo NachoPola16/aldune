@@ -24,11 +24,13 @@ Buttons on the dock's bar:
 | Manage notes (the cogwheel) | Opens [Manage notes](#manage-notes). | The view menu: **Show in dock** (Active notes, All notes, Archived notes, Trash, By tag) and the options for when the view name is shown. |
 | Views (a tag icon; off by default, see “Show a button for the views in the dock”) | The list of views. | – (the wheel over it changes view) |
 | Sync now | Syncs now. | Opens Settings on the Sync page. |
-| New note (+) | Creates a note. | **New note**, **New note from clipboard**, **Open file…** (a linked file, see below) and **Import Markdown as a note…**. |
+| New note (+) | In the upcoming Windows 4.0 release, creates a note and opens it beside this dock, ready to type. In a tag view, the note inherits that tag. | **New note**, **New note from clipboard** (opens the editor with the pasted text), **Open file…** (a linked file, see below) and **Import Markdown as a note…**. |
 
 If the tabs do not fit, small arrows scroll them; with the dock open, Up/Down, PageUp/PageDown, Home and End scroll too. Notes **pinned to the top of the list** carry a marker and come first.
 
 The tray icon offers **New note**, **Manage notes…**, **Settings…**, **Hide the dock** / **Show the dock**, **Check for updates…** and **Exit**.
+
+If you use PersistentWindows and a new note jumps to the position or width of **Manage notes** or **Settings**, add `-no_inherit_process aldune.exe` to the PersistentWindows startup arguments and restart PersistentWindows. This lets Aldune choose the initial position and size of each new window. See the [PersistentWindows command-line options](https://github.com/kangyu-california/PersistentWindows/blob/master/Help.md#command-line-options).
 
 The name of the current view can float above the notes (see “View name above the notes” in Settings); when it is fixed on screen, clicking it opens the view menu.
 
@@ -64,7 +66,7 @@ A note is a window of its own. The first line is the title; the rest is the body
 | Colour swatches, **Choose another color…** | The colours of your note theme (and a custom colour). |
 | Always on top | Keeps this note in front of other windows (local to this device, never synced). |
 | Pin to the top of the list | Pinned notes come first in the dock and in Manage notes. It syncs. |
-| Version history… | Up to 20 earlier versions kept on this device (at least 5 minutes apart, plus one on close); restoring first saves the current text. Not kept for protected notes. |
+| Version history… | Up to 20 earlier versions kept on this device (at least 5 minutes apart, plus one on close). Restoring first saves the current text. On Windows, a protected note starts a new local history encrypted with its password. |
 | Done tasks | Per note: follow this device's settings / keep in place / move to the bottom. The last two never delete or hide anything. It syncs. |
 | Protect with password… / Remove protection | See [Protected notes](#protected-notes). |
 | Visible name… | The name a locked note shows. |
@@ -204,6 +206,8 @@ Open Settings from the tray icon or the dock. The left list has nine pages; the 
 See [Sync](#sync).
 
 ### Help and About
+
+On Windows 4.0, **Settings** and **Manage notes** open centred on the requesting dock’s monitor. In **About**, the action buttons sit below the app name and version and wrap onto another row when the window is narrow.
 
 **Help** is a short guide to the dock, notes, lists, sync and keyboard use. **About** has the version, **Check for updates…**, **What's new**, **Restart Aldune**, **Exit Aldune**, and **Configuration**: **Export settings…** / **Import settings…** save or load your look and settings to a file (sync settings, keys, passwords, the chosen screen and note positions are never included).
 

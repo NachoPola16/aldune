@@ -80,6 +80,18 @@ public sealed class NotesDatabase
             );
             CREATE INDEX IF NOT EXISTS IX_NoteVersion_Note ON NoteVersion (NoteId, Id);
 
+            -- Kept apart from ordinary history so older clients cannot read these as database-key ciphertext.
+            CREATE TABLE IF NOT EXISTS ProtectedNoteVersion (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                NoteId TEXT NOT NULL,
+                SavedAt TEXT NOT NULL,
+                ProtectionSalt TEXT NOT NULL,
+                ProtectionCipherText TEXT NOT NULL,
+                ProtectionNonce TEXT NOT NULL,
+                ProtectionTag TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS IX_ProtectedNoteVersion_Note ON ProtectedNoteVersion (NoteId, Id);
+
             CREATE TABLE IF NOT EXISTS TaskCompletion (
                 NoteId TEXT NOT NULL,
                 LineHash TEXT NOT NULL,
@@ -179,6 +191,23 @@ public sealed class NotesDatabase
             """;
         command.ExecuteNonQuery();
         EnsureNoteProtectionColumns(connection);
+        command.CommandText = """
+            -- Older versions cleared ordinary history separately, so an interrupted protection could leave a copy behind.
+            DELETE FROM NoteVersion WHERE NoteId IN (SELECT Id FROM Note WHERE IsProtected = 1);
+            CREATE TRIGGER IF NOT EXISTS ClearProtectedNoteVersionAfterDelete
+            AFTER DELETE ON Note
+            BEGIN
+                DELETE FROM ProtectedNoteVersion WHERE NoteId = OLD.Id;
+            END;
+            CREATE TRIGGER IF NOT EXISTS ClearProtectedNoteVersionAfterProtectionChange
+            AFTER UPDATE OF IsProtected, ProtectionSalt ON Note
+            WHEN OLD.IsProtected IS NOT NEW.IsProtected OR OLD.ProtectionSalt IS NOT NEW.ProtectionSalt
+            BEGIN
+                DELETE FROM ProtectedNoteVersion WHERE NoteId = OLD.Id;
+                DELETE FROM NoteVersion WHERE NoteId = OLD.Id AND NEW.IsProtected = 1;
+            END;
+            """;
+        command.ExecuteNonQuery();
         EnsureSyncConflictProfileKey(connection);
     }
 

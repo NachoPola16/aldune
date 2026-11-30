@@ -868,7 +868,7 @@ public sealed class AppCoordinator
 
         var manager = new NotesManagerWindow(_repository, this, tagFilter);
         _notesManagerWindow = manager;
-        requestingDock.CenterOnThisMonitor(manager);
+        requestingDock.PlaceFixedWindowOnThisMonitor(manager);
         manager.Closed += (_, _) =>
         {
             if (ReferenceEquals(_notesManagerWindow, manager)) _notesManagerWindow = null;
@@ -940,17 +940,14 @@ public sealed class AppCoordinator
     }
 
     /// <summary>
-    /// Crea una nota y la abre. Es el camino del atajo global, del menu de la bandeja y del "+" de
-    /// "Gestionar notas": los sitios donde se pide una nota sin haber pulsado el "+" de ningun dock.
+    /// Opens the new note beside the dock that requested it, or the one near the cursor for global actions.
     /// </summary>
-    /// <param name="tag">Etiqueta con la que nace (la del filtro del gestor). Sin ella, la de la vista
-    /// del dock, si está en una etiqueta.</param>
-    public void CreateAndOpenNote(string? tag = null)
+    public void CreateAndOpenNote(string? tag = null, EdgeDockWindow? requestingDock = null, string content = "")
     {
-        var dock = DockNearCursor();
+        var dock = requestingDock ?? DockNearCursor();
         if (dock is null) return;
 
-        var note = _repository.Create(string.Empty, NextNoteColor(), screenOrigin: "primary");
+        var note = _repository.Create(content, NextNoteColor(), screenOrigin: "primary");
         PlaySound(SoundEvent.NoteCreated);
 
         // En la vista de una etiqueta la nota nace ya con ella, igual que con el "+" del dock: si no,
@@ -1669,24 +1666,15 @@ public sealed class AppCoordinator
             var created = SettingsWindowFactory();
             if (page is not null) created.ShowOption(page, option);
             _settingsWindow = created;
-            settingsDock?.CenterOnThisMonitor(created);
+            if (settingsDock is not null) settingsDock.PlaceFixedWindowOnThisMonitor(created);
+            else created.Height = Math.Min(created.Height, SystemParameters.WorkArea.Height * 0.9);
             created.Closed += (_, _) =>
             {
                 if (ReferenceEquals(_settingsWindow, created)) _settingsWindow = null;
             };
-            _settingsWindow.Show();
-            var shownSettingsWindow = _settingsWindow;
-            shownSettingsWindow.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
-            {
-                if (ReferenceEquals(_settingsWindow, shownSettingsWindow) && shownSettingsWindow.IsVisible)
-                {
-                    // El alto real (con el tope de la pantalla ya aplicado) no se conoce hasta mostrarla:
-                    // recentrar en Loaded evita calcular Top con otro alto y cortar la cabecera por arriba.
-                    settingsDock?.CenterOnThisMonitor(shownSettingsWindow);
-                    shownSettingsWindow.PlayOpenAnimation();
-                }
-            }));
-            RaiseAppWindow(_settingsWindow);
+            created.Show();
+            created.PlayOpenAnimation();
+            RaiseAppWindow(created);
             // Solo protege la construcción: antes se quedaba en true mientras Ajustes estuviera
             // abierta, y pulsar "Ajustes" otra vez no la traía al frente.
             _openingSettings = false;

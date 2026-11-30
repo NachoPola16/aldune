@@ -4,16 +4,19 @@ namespace Aldune.Core.Tests;
 
 /// <summary>
 /// Historial de versiones local de una nota: 20 como mucho, una cada 5 minutos de edición más una al cerrar, cifrado en la misma base,
-/// sin sincronizar, restaurar guarda antes la versión actual y las notas protegidas no guardan nada.
+/// sin sincronizar, restaurar guarda antes la versión actual.
+/// Protected versions require the note's password.
 /// </summary>
 public sealed class NoteVersionHistoryTests : IDisposable
 {
     private readonly string _path = Path.Combine(Path.GetTempPath(), $"aldune-hist-{Guid.NewGuid():N}.db");
+    private readonly NotesDatabase _database;
     private readonly NotesRepository _repo;
 
     public NoteVersionHistoryTests()
     {
-        _repo = new NotesRepository(new NotesDatabase(_path), new ContentCipher(new byte[32]));
+        _database = new NotesDatabase(_path);
+        _repo = new NotesRepository(_database, new ContentCipher(new byte[32]));
     }
 
     [Fact]
@@ -104,17 +107,215 @@ public sealed class NoteVersionHistoryTests : IDisposable
     }
 
     [Fact]
-    public void ProtectedNotesKeepNoHistory()
+    public void ProtectedNotesDoNotExposeHistoryThroughTheUnprotectedApi()
     {
         var note = _repo.Create("secret", "#EBD38B", "primary");
         _repo.UpdateText(note.Id, "secret 2");
         Assert.NotEmpty(_repo.GetVersions(note.Id));
 
         _repo.Protect(note.Id, "password");
+        _repo.UpdateProtectedText(note.Id, "secret 3", "password");
 
         Assert.Empty(_repo.GetVersions(note.Id));
         _repo.RecordVersion(note.Id, force: true);
         Assert.Empty(_repo.GetVersions(note.Id));
+        Assert.NotEmpty(_repo.GetProtectedVersions(note.Id, "password"));
+
+        // Simulate a plain history row left by an interrupted protection operation in an older release.
+        using var cipher = new ContentCipher(new byte[32]);
+        var oldVersion = cipher.Encrypt("legacy copy");
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO NoteVersion (NoteId, SavedAt, EncryptedText, Nonce, Tag)
+            VALUES ($id, $at, $text, $nonce, $tag);
+            """;
+        command.Parameters.AddWithValue("$id", note.Id.ToString());
+        command.Parameters.AddWithValue("$at", DateTimeOffset.UtcNow.ToString("O"));
+        command.Parameters.AddWithValue("$text", oldVersion.CipherText);
+        command.Parameters.AddWithValue("$nonce", oldVersion.Nonce);
+        command.Parameters.AddWithValue("$tag", oldVersion.Tag);
+        command.ExecuteNonQuery();
+        Assert.Empty(_repo.GetVersions(note.Id));
+        Assert.Equal("secret 2", Assert.Single(_repo.GetProtectedVersions(note.Id, "password")).Text);
+        _ = new NotesDatabase(_path);
+        command.CommandText = "SELECT COUNT(*) FROM NoteVersion WHERE NoteId = $id;";
+        Assert.Equal(0L, (long)command.ExecuteScalar()!);
+    }
+
+    [Fact]
+    public void ProtectedEditsKeepThePreviousTextWithTheSameIntervalAsNormalEdits()
+    {
+        var note = _repo.Create("first", "#EBD38B", "primary");
+        var original = _repo.Protect(note.Id, "password");
+        Assert.Empty(_repo.GetProtectedVersions(note.Id, "password"));
+
+        var first = _repo.TryUpdateProtectedText(note.Id, "second", "password", original);
+        Assert.True(first.Saved);
+        _repo.UpdateProtectedText(note.Id, "third", "password");
+
+        Assert.Equal("first", Assert.Single(_repo.GetProtectedVersions(note.Id, "password")).Text);
+        Assert.Empty(_repo.GetProtectedVersions(note.Id, "wrong password"));
+        _repo.RecordProtectedVersion(note.Id, "wrong password", force: true);
+        Assert.Equal("first", Assert.Single(_repo.GetProtectedVersions(note.Id, "password")).Text);
+    }
+
+    [Fact]
+    public void ProtectedVersionsRespectTheCapAndDoNotDuplicateTheLatestText()
+    {
+        var note = _repo.Create("v0", "#EBD38B", "primary");
+        _repo.Protect(note.Id, "password");
+        for (int i = 1; i <= NoteVersionRules.MaxVersions; i++)
+        {
+            _repo.UpdateProtectedText(note.Id, $"v{i}", "password");
+            _repo.RecordProtectedVersion(note.Id, "password", force: true);
+        }
+        _repo.RecordProtectedVersion(note.Id, "password", force: true);
+
+        var versions = _repo.GetProtectedVersions(note.Id, "password");
+        Assert.Equal(NoteVersionRules.MaxVersions, versions.Count);
+        Assert.Equal(Enumerable.Range(1, NoteVersionRules.MaxVersions).Reverse().Select(i => $"v{i}"),
+            versions.Select(v => v.Text));
+    }
+
+    [Fact]
+    public void RestoringProtectedHistoryRequiresThePasswordAndKeepsTheReplacedText()
+    {
+        var note = _repo.Create("first", "#EBD38B", "primary");
+        var original = _repo.Protect(note.Id, "password");
+        var saved = _repo.TryUpdateProtectedText(note.Id, "current", "password", original);
+        var old = Assert.Single(_repo.GetProtectedVersions(note.Id, "password"));
+        var another = _repo.Create("other", "#EBD38B", "primary");
+        var anotherContent = _repo.Protect(another.Id, "password");
+
+        Assert.False(_repo.RestoreVersion(note.Id, old.Id));
+        Assert.False(_repo.RestoreProtectedVersion(note.Id, old.Id, "wrong password", saved.Content!).Saved);
+        Assert.False(_repo.RestoreProtectedVersion(note.Id, old.Id, "password", original).Saved);
+        Assert.False(_repo.RestoreProtectedVersion(another.Id, old.Id, "password", anotherContent).Saved);
+        Assert.Empty(_repo.GetProtectedVersions(note.Id, "password", expected: original));
+        _repo.RecordProtectedVersion(note.Id, "password", force: true, expected: original);
+        Assert.True(_repo.TryUnlock(note.Id, "password", out var current));
+        Assert.Equal("current", current!.Text);
+        Assert.Single(_repo.GetProtectedVersions(note.Id, "password"));
+
+        Assert.True(_repo.RestoreProtectedVersion(note.Id, old.Id, "password", saved.Content!).Saved);
+        Assert.True(_repo.TryUnlock(note.Id, "password", out var restored));
+        Assert.Equal("first", restored!.Text);
+        Assert.Equal(new[] { "current", "first" }, _repo.GetProtectedVersions(note.Id, "password").Select(v => v.Text));
+    }
+
+    [Fact]
+    public void ProtectedHistoryStaysWithTheLocalPasswordWhenSyncUsesTheSameSalt()
+    {
+        var note = _repo.Create("first", "#EBD38B", "primary");
+        var original = _repo.Protect(note.Id, "password");
+        _repo.UpdateProtectedText(note.Id, "local", "password");
+        var remote = _repo.GetById(note.Id)!;
+        remote.UpdatedAt = remote.UpdatedAt.AddMinutes(1);
+        remote.ProtectedContent = original.Reprotect("remote", "password");
+
+        _repo.ApplySyncNote(remote, "phone");
+        Assert.Equal("first", Assert.Single(_repo.GetProtectedVersions(note.Id, "password")).Text);
+        Assert.True(_repo.TryUnlock(note.Id, "password", out var current));
+        Assert.Equal("remote", current!.Text);
+
+        remote.UpdatedAt = remote.UpdatedAt.AddMinutes(1);
+        remote.ProtectedContent = ProtectedNoteContent.Protect("remote changed password", "new password");
+        _repo.ApplySyncNote(remote, "phone");
+        Assert.Empty(_repo.GetProtectedVersions(note.Id, "password"));
+        Assert.Empty(_repo.GetProtectedVersions(note.Id, "new password"));
+
+        remote.UpdatedAt = remote.UpdatedAt.AddMinutes(1);
+        remote.ProtectedContent = original.Reprotect("older password enabled again", "password");
+        _repo.ApplySyncNote(remote, "phone");
+        Assert.Empty(_repo.GetProtectedVersions(note.Id, "password"));
+    }
+
+    [Fact]
+    public void ProtectedVersionsOnDiskRequireTheNotePasswordAndAreRemovedWhenProtectionEnds()
+    {
+        var note = _repo.Create("protected snapshot", "#EBD38B", "primary");
+        _repo.Protect(note.Id, "password");
+        _repo.UpdateProtectedText(note.Id, "changed", "password");
+
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT ProtectionSalt, ProtectionCipherText, ProtectionNonce, ProtectionTag
+            FROM ProtectedNoteVersion WHERE NoteId = $id;
+            """;
+        command.Parameters.AddWithValue("$id", note.Id.ToString());
+        using (var reader = command.ExecuteReader())
+        {
+            Assert.True(reader.Read());
+            var stored = new ProtectedNoteContent
+            {
+                Salt = reader.GetString(0), CipherText = reader.GetString(1),
+                Nonce = reader.GetString(2), Tag = reader.GetString(3)
+            };
+            Assert.True(stored.TryUnprotect("password", out var text));
+            Assert.Equal("protected snapshot", text);
+            using var databaseCipher = new ContentCipher(new byte[32]);
+            Assert.Throws<System.Security.Cryptography.AuthenticationTagMismatchException>(() =>
+                databaseCipher.Decrypt(new EncryptedContent(Convert.FromBase64String(stored.CipherText),
+                    Convert.FromBase64String(stored.Nonce), Convert.FromBase64String(stored.Tag))));
+        }
+
+        Assert.True(_repo.RemoveProtection(note.Id, "password"));
+        Assert.Equal("changed", _repo.GetById(note.Id)!.Text);
+        Assert.Empty(_repo.GetVersions(note.Id));
+        using (var reader = command.ExecuteReader())
+            Assert.False(reader.Read());
+
+        _repo.Protect(note.Id, "password");
+        _repo.UpdateProtectedText(note.Id, "changed again", "password");
+        _repo.Delete(note.Id);
+        using (var reader = command.ExecuteReader())
+            Assert.False(reader.Read());
+    }
+
+    [Fact]
+    public void ProtectedEditDoesNotCommitIfTheHistoryWriteFails()
+    {
+        var note = _repo.Create("previous", "#EBD38B", "primary");
+        var protectedContent = _repo.Protect(note.Id, "password");
+        using var connection = _database.OpenConnection();
+        using (var trigger = connection.CreateCommand())
+        {
+            trigger.CommandText = """
+                CREATE TRIGGER fail_protected_version BEFORE INSERT ON ProtectedNoteVersion
+                BEGIN SELECT RAISE(ABORT, 'version write failed'); END;
+                """;
+            trigger.ExecuteNonQuery();
+        }
+
+        Assert.Throws<SqliteException>(() => _repo.TryUpdateProtectedText(note.Id, "changed", "password", protectedContent));
+        Assert.True(_repo.TryUnlock(note.Id, "password", out var stored));
+        Assert.Equal("previous", stored!.Text);
+        Assert.Empty(_repo.GetProtectedVersions(note.Id, "password"));
+    }
+
+    [Fact]
+    public void AnOlderDatabaseOpensItsExistingProtectedNotesAndStartsTheirHistoryOnTheFirstEdit()
+    {
+        var note = _repo.Create("existing protected note", "#EBD38B", "primary");
+        _repo.Protect(note.Id, "password");
+        using (var connection = _database.OpenConnection())
+        using (var command = connection.CreateCommand())
+        {
+            command.CommandText = """
+                DROP TRIGGER ClearProtectedNoteVersionAfterDelete;
+                DROP TRIGGER ClearProtectedNoteVersionAfterProtectionChange;
+                DROP TABLE ProtectedNoteVersion;
+                """;
+            command.ExecuteNonQuery();
+        }
+
+        using var cipher = new ContentCipher(new byte[32]);
+        var reopened = new NotesRepository(new NotesDatabase(_path), cipher);
+        Assert.Empty(reopened.GetProtectedVersions(note.Id, "password"));
+        reopened.UpdateProtectedText(note.Id, "new text after upgrading", "password");
+        Assert.Equal("existing protected note", Assert.Single(reopened.GetProtectedVersions(note.Id, "password")).Text);
     }
 
     [Fact]

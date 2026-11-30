@@ -599,6 +599,15 @@ public static class Strings
     public static string HistoryEmpty => T("No earlier versions yet. They appear as you edit the note.", "Aún no hay versiones anteriores. Aparecen al editar la nota.",
         "Noch keine früheren Versionen. Sie erscheinen beim Bearbeiten der Notiz.", "Pas encore de versions précédentes. Elles apparaissent quand vous modifiez la note.",
         "Ainda não há versões anteriores. Elas aparecem ao editar a nota.", "Ancora nessuna versione precedente. Compaiono mentre modifichi la nota.", "過去のバージョンはまだありません。ノートを編集すると表示されます。", "还没有早期版本。编辑笔记后会逐渐出现。");
+    public static string ProtectedHistoryChanged => T(
+        "The note has changed. Reopen it to view its version history.",
+        "La nota ha cambiado. Vuelve a abrirla para ver su historial de versiones.",
+        "Die Notiz wurde geändert. Öffne sie erneut, um ihren Versionsverlauf zu sehen.",
+        "La note a été modifiée. Rouvrez-la pour consulter son historique.",
+        "A nota foi alterada. Abra-a novamente para ver o histórico de versões.",
+        "La nota è stata modificata. Riaprila per vedere la cronologia delle versioni.",
+        "ノートが変更されました。バージョン履歴を表示するには、ノートを開き直してください。",
+        "笔记已更改。请重新打开笔记以查看版本历史记录。");
     public static string HistoryRestore => T("Restore", "Restaurar", "Wiederherstellen", "Restaurer", "Restaurar", "Ripristina", "復元", "恢复");
     public static string HistoryClose => T("Close", "Cerrar", "Schließen", "Fermer", "Fechar", "Chiudi", "閉じる", "关闭");
     // Ajuste de «tareas hechas» por nota (un elemento de menú que cicla; las dos últimas nunca borran). Ver CompletedTasksPolicy.

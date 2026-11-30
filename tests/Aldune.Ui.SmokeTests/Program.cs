@@ -56,12 +56,13 @@ internal static class Program
             RunViewLabelLeavesWithFan(dock, settings, coordinator);
             RunDockStyle(repository, monitor, settings);
             RunTagSelection(dock, settings);
-            // The two scenarios below take the real mouse, grab the real screen and activate note windows (they steal keyboard focus):
+            // The scenarios below can take focus, move the real mouse, or grab the real screen:
             // ALDUNE_SMOKE_QUIET=1 skips them so the suite can run while someone is working at the PC.
             if (Environment.GetEnvironmentVariable("ALDUNE_SMOKE_QUIET") == "1")
-                Console.WriteLine("SKIP: note grow flash and note menu toggle (physical mouse, screen and focus) in quiet mode");
+                Console.WriteLine("SKIP: dock note creation, note grow flash and note menu toggle (physical mouse, screen and focus) in quiet mode");
             else
             {
+                RunCreateNoteFromDock(dock, coordinator, repository);
                 RunNoteGrowFlash(repository, coordinator, settings);
                 RunNoteMenuToggle(repository, coordinator, settings);
             }
@@ -98,6 +99,46 @@ internal static class Program
         return result;
     }
 
+    private static void RunCreateNoteFromDock(EdgeDockWindow dock, AppCoordinator coordinator, NotesRepository repository)
+    {
+        coordinator.SetDockView(DockViewKind.Tag, "smoke-tag", save: false);
+
+        void CheckCreation(Action create, string expectedText, string editorName, string action)
+        {
+            var existingIds = repository.GetByState(NoteState.Active).Select(note => note.Id).ToHashSet();
+            create();
+            Pump(TimeSpan.FromMilliseconds(150));
+
+            var created = repository.GetByState(NoteState.Active).Where(note => !existingIds.Contains(note.Id)).ToList();
+            Check(created.Count == 1 && created[0].Text == expectedText, $"{action} creates exactly one note with the requested text");
+            var id = created[0].Id;
+            Check(created[0].Tags.SequenceEqual(["smoke-tag"]),
+                $"{action} tags the note with the dock filter");
+            Check(coordinator.OpenNoteWindowCount == 1 && coordinator.IsNoteOpen(id),
+                $"{action} immediately opens a single window for the new note");
+
+            var window = Application.Current.Windows.OfType<NoteWindow>().Single();
+            try
+            {
+                Check(window.FindName(editorName) is TextBox { IsKeyboardFocused: true },
+                    $"{action} focuses the editor");
+            }
+            finally
+            {
+                window.Close();
+                Pump(TimeSpan.FromMilliseconds(400));
+            }
+        }
+
+        var button = (Button)dock.FindName("NewNoteButton");
+        CheckCreation(() => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button)), "", "TitleBox", "Dock +");
+
+        // Supply the payload at the menu boundary so the user's clipboard is never changed.
+        const string clipboardText = "Smoke clipboard title\nSmoke clipboard body";
+        var createFromMenu = typeof(EdgeDockWindow).GetMethod("CreateNoteFromMenu", PrivateInstance)!;
+        CheckCreation(() => createFromMenu.Invoke(dock, [clipboardText]), clipboardText, "TextBody", "Dock clipboard menu");
+    }
+
     private static void RunTagSelection(EdgeDockWindow dock, AppSettings settings)
     {
         var popup = (Popup)dock.FindName("DockViewPopup");
@@ -119,11 +160,11 @@ internal static class Program
         var deadline = Field<DateTime>(dock, "_interactionGraceUntil");
         Check(settings.DockView == DockViewKind.Tag && settings.DockTagFilter == "smoke-tag",
             "Generated tag button invokes real handler and changes coordinator view");
-        Check(Field<int>(dock, "_noteCount") == 1, "Filtering refresh changes geometry from two notes to one");
         Check(deadline >= beforeClick.AddSeconds(4) && deadline <= afterClick.AddSeconds(4),
             "Selection arms exactly four seconds of grace");
         Check(deadline > openingDeadline, "Selection renews the opening grace deadline");
         Pump(TimeSpan.FromMilliseconds(200));
+        Check(Field<int>(dock, "_noteCount") == 1, "The dock shows one note after the animated filter swap");
         Check(!popup.IsOpen && closed == 1, "Popup closes normally and raises real Closed event");
         Check(Field<DateTime>(dock, "_interactionGraceUntil") == deadline,
             "Closed preserves selection grace deadline (regression cause)");
