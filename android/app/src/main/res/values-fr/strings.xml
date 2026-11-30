@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">Cette note a changé à deux endroits à la fois</string>
     <string name="first_connect_discard_title">Supprimer les notes de cet appareil ?</string>
     <string name="first_connect_discard_body">Notes qui seront supprimées de cet appareil : %1$d. Elles seront irrécupérables. Tu recevras les notes du profil.</string>
+    <string name="first_connect_body_tag">Notes de cet appareil avec l’étiquette « %2$s » : %1$d. Les envoyer vers le profil, ou les supprimer de cet appareil et ne garder que celles du profil ? Les notes supprimées sont irrécupérables. Tes autres notes ne sont pas touchées.</string>
+    <string name="first_connect_discard_body_tag">Notes avec l’étiquette « %2$s » qui seront supprimées de cet appareil : %1$d. Elles seront irrécupérables. Tu recevras les notes du profil. Tes autres notes restent.</string>
     <string name="capture_section">Capture rapide</string>
     <string name="capture_notification">Notification pour créer des notes</string>
     <string name="capture_notification_hint">Une notification silencieuse avec un bouton pour commencer une note</string>

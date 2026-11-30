@@ -139,6 +139,14 @@ class RoomLocalSyncStore(
         Unit
     }
 
+    override fun discardLocalNotes(noteIds: Set<String>) = database.runInTransaction {
+        for (id in noteIds) noteDao.delete(id)
+        noteDao.clearTombstones()
+        syncDao.clearAllBases()
+        syncDao.clearAllConflicts()
+        Unit
+    }
+
     override fun discardTombstones() = database.runInTransaction {
         noteDao.clearTombstones()
         syncDao.clearAllBases()

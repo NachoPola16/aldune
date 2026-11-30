@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">Esta nota mudou em dois lugares ao mesmo tempo</string>
     <string name="first_connect_discard_title">Descartar as notas deste dispositivo?</string>
     <string name="first_connect_discard_body">Notas que serão apagadas deste dispositivo: %1$d. Não poderão ser recuperadas. Você receberá as notas do perfil.</string>
+    <string name="first_connect_body_tag">Notas neste dispositivo com a etiqueta “%2$s”: %1$d. Enviá-las ao perfil, ou descartá-las deste dispositivo e ficar só com o que o perfil tem? As notas descartadas não podem ser recuperadas. Suas outras notas não são afetadas.</string>
+    <string name="first_connect_discard_body_tag">Notas com a etiqueta “%2$s” que serão apagadas deste dispositivo: %1$d. Não poderão ser recuperadas. Você receberá as notas do perfil. Suas outras notas ficam.</string>
     <string name="capture_section">Captura rápida</string>
     <string name="capture_notification">Notificação para criar notas</string>
     <string name="capture_notification_hint">Uma notificação silenciosa com um botão para começar uma nota</string>

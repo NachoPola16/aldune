@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">This note changed in two places at once</string>
     <string name="first_connect_discard_title">Discard the notes on this device?</string>
     <string name="first_connect_discard_body">Notes to delete from this device: %1$d. They can\'t be recovered. You\'ll get the notes the profile has.</string>
+    <string name="first_connect_body_tag">Notes on this device with the tag “%2$s”: %1$d. Upload them to the profile, or discard them from this device and keep only what the profile has? Discarded notes can\'t be recovered. Your other notes are not touched.</string>
+    <string name="first_connect_discard_body_tag">Notes with the tag “%2$s” to delete from this device: %1$d. They can\'t be recovered. You\'ll get the notes the profile has. Your other notes stay.</string>
     <string name="capture_section">Quick capture</string>
     <string name="capture_notification">Notification to create notes</string>
     <string name="capture_notification_hint">A silent notification with a button to start a note</string>

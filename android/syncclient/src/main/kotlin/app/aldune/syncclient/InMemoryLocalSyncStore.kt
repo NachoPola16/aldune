@@ -83,6 +83,14 @@ class InMemoryLocalSyncStore(val notes: InMemoryNoteStore = InMemoryNoteStore())
         conflictMap.clear()
     }
 
+    override fun discardLocalNotes(noteIds: Set<String>) = synchronized(notes) {
+        for (id in noteIds) notes.removeWithoutTombstone(id)
+        notes.clearTombstones()
+        baseMap.clear()
+        baseNoteMap.clear()
+        conflictMap.clear()
+    }
+
     override fun discardTombstones() = synchronized(notes) {
         notes.clearTombstones()
         baseMap.clear()

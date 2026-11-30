@@ -256,4 +256,61 @@ class ProfileInputTest {
         store.forgetSyncState()
         assertEquals(FirstConnectDecision.AskUser(1), firstConnectDecision(store.snapshot()))
     }
+
+    // --- primera conexión con alcance: solo cuentan (y solo se descartan) las notas que el perfil incluye ---
+
+    private val family = app.aldune.sync.SyncScope.Tag("Familia")
+
+    @Test fun `un perfil de etiqueta sin notas con esa etiqueta conecta sin preguntar y deja las notas`() {
+        store.notes.put(note(ID1))
+        store.notes.put(note(ID2, tags = listOf("trabajo")))
+        val decision = firstConnectDecision(store.snapshot(), scope = family)
+        assertEquals(FirstConnectDecision.Proceed(dropLocalTombstones = false), decision)
+        completeFirstConnect(store, decision)
+        assertEquals(setOf(ID1, ID2), store.snapshot().notes.map { it.id }.toSet())
+    }
+
+    @Test fun `un perfil de etiqueta pregunta solo por las notas con la etiqueta, sin distinguir mayusculas`() {
+        store.notes.put(note(ID1, tags = listOf("familia")))
+        store.notes.put(note(ID2, tags = listOf("FAMILIA", "otra")))
+        store.notes.put(note(ID3))
+        assertEquals(FirstConnectDecision.AskUser(2, family), firstConnectDecision(store.snapshot(), scope = family))
+    }
+
+    @Test fun `descartar con alcance borra solo las notas del alcance y las lapidas, sin crear lapidas`() {
+        store.notes.put(note(ID1, tags = listOf("Familia")))
+        store.notes.put(note(ID2))
+        store.notes.put(note(ID3))
+        store.notes.delete(ID3, T0)
+        completeFirstConnect(store, firstConnectDecision(store.snapshot(), scope = family), FirstConnectChoice.DISCARD)
+        val snapshot = store.snapshot()
+        assertEquals(listOf(ID2), snapshot.notes.map { it.id })
+        assertTrue(snapshot.tombstones.isEmpty() && snapshot.bases.isEmpty())
+    }
+
+    @Test fun `subir con alcance conserva todas las notas`() {
+        store.notes.put(note(ID1, tags = listOf("Familia")))
+        store.notes.put(note(ID2))
+        completeFirstConnect(store, firstConnectDecision(store.snapshot(), scope = family), FirstConnectChoice.UPLOAD)
+        assertEquals(setOf(ID1, ID2), store.snapshot().notes.map { it.id }.toSet())
+    }
+
+    @Test fun `un perfil de notas elegidas cuenta solo esas notas`() {
+        store.notes.put(note(ID1))
+        store.notes.put(note(ID2))
+        val chosen = app.aldune.sync.SyncScope.SelectedNotes(setOf(java.util.UUID.fromString(ID2)))
+        assertEquals(FirstConnectDecision.AskUser(1, chosen), firstConnectDecision(store.snapshot(), scope = chosen))
+        val none = app.aldune.sync.SyncScope.SelectedNotes(setOf(java.util.UUID.fromString(ID3)))
+        assertEquals(FirstConnectDecision.Proceed(dropLocalTombstones = false), firstConnectDecision(store.snapshot(), scope = none))
+    }
+
+    @Test fun `una etiqueta en blanco cuenta como todas las notas`() {
+        store.notes.put(note(ID1))
+        assertEquals(FirstConnectDecision.AskUser(1, app.aldune.sync.SyncScope.Tag(" ")), firstConnectDecision(store.snapshot(), scope = app.aldune.sync.SyncScope.Tag(" ")))
+    }
+
+    @Test fun `un perfil adicional sigue sin preguntar aunque haya notas en el alcance`() {
+        store.notes.put(note(ID1, tags = listOf("Familia")))
+        assertEquals(FirstConnectDecision.Proceed(dropLocalTombstones = false), firstConnectDecision(store.snapshot(), isFirstProfile = false, scope = family))
+    }
 }

@@ -7,6 +7,7 @@ import app.aldune.data.SyncTransportKind
 import app.aldune.domain.Clock
 import app.aldune.sync.HttpSyncTransport
 import app.aldune.sync.LookStore
+import app.aldune.sync.SyncScope
 import app.aldune.sync.SyncTransport
 import app.aldune.sync.WebDavSyncTransport
 import app.aldune.syncclient.FirstConnectChoice
@@ -67,7 +68,8 @@ sealed interface ConnectResult {
     data object Connected : ConnectResult
 
     /** Hay notas en este dispositivo: el usuario decide si se suben o se descartan (spec F5 §4.8). Nada se ha guardado todavía. Solo para el primer perfil. */
-    data class NeedsChoice(val noteCount: Int) : ConnectResult
+    /** [tag]: el perfil es de una etiqueta; el aviso cuenta solo las notas con ella. */
+    data class NeedsChoice(val noteCount: Int, val tag: String? = null) : ConnectResult
 
     /** Ya hay un perfil con esa clave y ese almacén: no se duplica. [name] es el del existente, para decírselo al usuario. */
     data class AlreadyConnected(val name: String) : ConnectResult
@@ -344,14 +346,11 @@ class SyncController(
 
             val id = UUID.randomUUID().toString()
             val store = storeFor(id)
-            val decision = firstConnectDecision(store.snapshot(), isFirstProfile = existing.isEmpty())
-            if (decision is FirstConnectDecision.AskUser && choice == null) return@withLock ConnectResult.NeedsChoice(decision.noteCount)
+            val scope = SyncClientSettings.scopeOf(req.share.scope, req.share.noteIds, req.share.tag)
+            val decision = firstConnectDecision(store.snapshot(), isFirstProfile = existing.isEmpty(), scope = scope)
+            if (decision is FirstConnectDecision.AskUser && choice == null) return@withLock ConnectResult.NeedsChoice(decision.noteCount, (scope as? SyncScope.Tag)?.tag?.takeIf { it.isNotBlank() })
 
-            val profile = SyncProfile(
-                id, req.transport, req.url,
-                SyncClientSettings.scopeOf(req.share.scope, req.share.noteIds, req.share.tag),
-                req.share.profileName, profileStore.deviceId(),
-            )
+            val profile = SyncProfile(id, req.transport, req.url, scope, req.share.profileName, profileStore.deviceId())
             try {
                 vaultFor(id).save(SyncSecrets(req.share.key, req.credentials))
                 profileStore.save(profile)

@@ -248,6 +248,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
     var busy by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<ConnectRequest?>(null) }
     var pendingNotes by remember { mutableStateOf(0) }
+    var pendingTag by remember { mutableStateOf<String?>(null) }
     var discardRequest by remember { mutableStateOf<ConnectRequest?>(null) }
     var alreadyName by remember { mutableStateOf<String?>(null) }
     var publicHttpAccepted by remember { mutableStateOf(false) }
@@ -278,7 +279,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
         scope.launch {
             when (val result = controller.connect(request, choice)) {
                 ConnectResult.Connected -> { reset(); onDone() }
-                is ConnectResult.NeedsChoice -> { pending = request; pendingNotes = result.noteCount }
+                is ConnectResult.NeedsChoice -> { pending = request; pendingNotes = result.noteCount; pendingTag = result.tag }
                 is ConnectResult.AlreadyConnected -> alreadyName = result.name
                 is ConnectResult.Failed -> failureKind = result.failure.kind
             }
@@ -445,7 +446,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
             title = { Text(stringResource(R.string.first_connect_title), Modifier.semantics { heading() }) },
             text = {
                 Column {
-                    Text(stringResource(R.string.first_connect_body, pendingNotes))
+                    Text(pendingTag?.let { stringResource(R.string.first_connect_body_tag, pendingNotes, it) } ?: stringResource(R.string.first_connect_body, pendingNotes))
                     TextButton(onClick = { discardRequest = request; pending = null }, modifier = Modifier.padding(top = 8.dp)) {
                         Text(stringResource(R.string.first_connect_discard), color = MaterialTheme.colorScheme.error)
                     }
@@ -460,7 +461,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
         AlertDialog(
             onDismissRequest = { discardRequest = null },
             title = { Text(stringResource(R.string.first_connect_discard_title), Modifier.semantics { heading() }) },
-            text = { Text(stringResource(R.string.first_connect_discard_body, pendingNotes)) },
+            text = { Text(pendingTag?.let { stringResource(R.string.first_connect_discard_body_tag, pendingNotes, it) } ?: stringResource(R.string.first_connect_discard_body, pendingNotes)) },
             confirmButton = {
                 TextButton(onClick = { discardRequest = null; connect(request, FirstConnectChoice.DISCARD) }) {
                     Text(stringResource(R.string.first_connect_discard), color = MaterialTheme.colorScheme.error)

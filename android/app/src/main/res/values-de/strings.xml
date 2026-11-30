@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">Diese Notiz wurde an zwei Orten gleichzeitig geändert</string>
     <string name="first_connect_discard_title">Die Notizen auf diesem Gerät verwerfen?</string>
     <string name="first_connect_discard_body">Notizen, die von diesem Gerät gelöscht werden: %1$d. Sie lassen sich nicht wiederherstellen. Du erhältst die Notizen des Profils.</string>
+    <string name="first_connect_body_tag">Notizen auf diesem Gerät mit dem Tag „%2$s“: %1$d. Zum Profil hochladen oder von diesem Gerät verwerfen und nur behalten, was das Profil hat? Verworfene Notizen lassen sich nicht wiederherstellen. Deine anderen Notizen bleiben unberührt.</string>
+    <string name="first_connect_discard_body_tag">Notizen mit dem Tag „%2$s“, die von diesem Gerät gelöscht werden: %1$d. Sie lassen sich nicht wiederherstellen. Du erhältst die Notizen des Profils. Deine anderen Notizen bleiben erhalten.</string>
     <string name="capture_section">Schnellerfassung</string>
     <string name="capture_notification">Benachrichtigung zum Erstellen von Notizen</string>
     <string name="capture_notification_hint">Eine stille Benachrichtigung mit Schaltfläche für eine neue Notiz</string>

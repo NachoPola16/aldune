@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">Questa nota è cambiata in due posti contemporaneamente</string>
     <string name="first_connect_discard_title">Scartare le note su questo dispositivo?</string>
     <string name="first_connect_discard_body">Note da eliminare da questo dispositivo: %1$d. Non si possono recuperare. Riceverai le note del profilo.</string>
+    <string name="first_connect_body_tag">Note su questo dispositivo con l\'etichetta «%2$s»: %1$d. Caricarle nel profilo, oppure scartarle da questo dispositivo e tenere solo ciò che ha il profilo? Le note scartate non si possono recuperare. Le altre tue note non vengono toccate.</string>
+    <string name="first_connect_discard_body_tag">Note con l\'etichetta «%2$s» da eliminare da questo dispositivo: %1$d. Non si possono recuperare. Riceverai le note del profilo. Le altre tue note restano.</string>
     <string name="capture_section">Cattura rapida</string>
     <string name="capture_notification">Notifica per creare note</string>
     <string name="capture_notification_hint">Una notifica silenziosa con un pulsante per iniziare una nota</string>

@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">这条笔记在两处同时被修改</string>
     <string name="first_connect_discard_title">要丢弃此设备上的笔记吗？</string>
     <string name="first_connect_discard_body">将从此设备删除的笔记：%1$d 条。它们无法恢复。您将收到配置中已有的笔记。</string>
+    <string name="first_connect_body_tag">此设备上带有标签“%2$s”的笔记：%1$d 条。要把它们上传到配置，还是从此设备丢弃它们、只保留配置中已有的内容？丢弃的笔记无法恢复。其他笔记不受影响。</string>
+    <string name="first_connect_discard_body_tag">将从此设备删除的带有标签“%2$s”的笔记：%1$d 条。它们无法恢复。您将收到配置中已有的笔记。其他笔记会保留。</string>
     <string name="capture_section">快速记录</string>
     <string name="capture_notification">用于创建笔记的通知</string>
     <string name="capture_notification_hint">一条带按钮的静音通知，用来开始一条笔记</string>

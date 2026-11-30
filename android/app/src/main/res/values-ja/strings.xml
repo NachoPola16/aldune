@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">このノートは 2 か所で同時に変更されました</string>
     <string name="first_connect_discard_title">このデバイスのノートを破棄しますか？</string>
     <string name="first_connect_discard_body">このデバイスから削除されるノート: %1$d 件。復元できません。プロファイルにあるノートが届きます。</string>
+    <string name="first_connect_body_tag">このデバイスのタグ「%2$s」付きノート: %1$d 件。プロファイルにアップロードしますか？ それとも、このデバイスから破棄してプロファイルにあるものだけを残しますか？ 破棄したノートは復元できません。ほかのノートには影響しません。</string>
+    <string name="first_connect_discard_body_tag">このデバイスから削除されるタグ「%2$s」付きノート: %1$d 件。復元できません。プロファイルにあるノートが届きます。ほかのノートはそのまま残ります。</string>
     <string name="capture_section">クイックキャプチャ</string>
     <string name="capture_notification">ノート作成用の通知</string>
     <string name="capture_notification_hint">ノートを始めるボタン付きの、音のない通知</string>
