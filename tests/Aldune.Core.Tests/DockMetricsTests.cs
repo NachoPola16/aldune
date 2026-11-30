@@ -71,7 +71,7 @@ public class DockMetricsTests
     [InlineData(DockDesign.Classic, 208, 52, 8, true)]
     [InlineData(DockDesign.Compact, 176, 40, 6, true)]
     [InlineData(DockDesign.Round, 200, 48, 8, true)]
-    [InlineData(DockDesign.Minimal, 150, 34, 6, false)]
+    [InlineData(DockDesign.Minimal, 164, 34, 6, false)]
     public void EachDesign_HasTheMeasuresOfTheSpec(DockDesign design, double width, double height, double gap, bool preview)
     {
         var m = DockDesigns.MetricsFor(design);
@@ -98,6 +98,50 @@ public class DockMetricsTests
     // Approximate line heights of the tab's text at Classic size (12 pt title, 11 pt preview), scaled with the design's font.
     private static double TitleLine(DockMetrics m) => 16 * m.FontScale;
     private static double PreviewLine(DockMetrics m) => 15 * m.FontScale;
+
+    [Fact]
+    public void EveryDesign_IsWideEnoughForItsRowOfButtons()
+    {
+        // The four round buttons at the foot (32 px, 5 px apart, with the round bar's padding) cut off the last one in a tab narrower than this.
+        Assert.Equal(4 * 32 + 3 * 5 + 2 * 9.5, DockMetrics.FooterWidth(4));
+        foreach (var design in Enum.GetValues<DockDesign>())
+        {
+            var m = DockDesigns.MetricsFor(design);
+            Assert.True(m.TabWidth >= m.FooterWidthFor(4), $"{design}: the row of four buttons does not fit");
+        }
+    }
+
+    [Fact]
+    public void Round_GivesItsContentRoomAgainstItsPillEnds()
+    {
+        // The pill's curve eats the first pixels of the tab and of the button bar: the text and the buttons need more air than Classic gives them.
+        var round = DockDesigns.MetricsFor(DockDesign.Round);
+        Assert.True(round.LabelInset > DockMetrics.Classic.LabelInset, "the title sits too close to the curved end");
+        Assert.True(round.FooterBreath > 0, "the buttons sit too close to the ends of the bar");
+        Assert.Equal(16, DockMetrics.Classic.LabelInset);
+        Assert.Equal(0, DockMetrics.Classic.FooterBreath);
+        // The bar is taller by what its padding grew, or the window would clip it.
+        Assert.Equal(DockMetrics.Classic.FooterLength + 2 * round.FooterBreath, round.FooterLength);
+        // And the title keeps a usable width between the two insets.
+        foreach (var design in Enum.GetValues<DockDesign>())
+        {
+            var m = DockDesigns.MetricsFor(design);
+            Assert.True(m.TabWidth - 2 * m.LabelInset - 4 >= 100, $"{design}: not enough width left for the title");
+        }
+    }
+
+    [Fact]
+    public void TheOptionalViewButton_NeedsAWideTab_SoNarrowDesignsLeaveItOut()
+    {
+        Assert.True(DockMetrics.Classic.FitsViewButton);
+        Assert.False(DockDesigns.MetricsFor(DockDesign.Compact).FitsViewButton);
+        Assert.False(DockDesigns.MetricsFor(DockDesign.Minimal).FitsViewButton);
+        foreach (var design in Enum.GetValues<DockDesign>())
+        {
+            var m = DockDesigns.MetricsFor(design);
+            Assert.Equal(m.TabWidth >= m.FooterWidthFor(5), m.FitsViewButton);
+        }
+    }
 
     [Fact]
     public void ClassicLayout_IsTheOneOfAlways()

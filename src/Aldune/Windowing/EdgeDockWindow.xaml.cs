@@ -149,7 +149,7 @@ public partial class EdgeDockWindow : Window
         _monitorKey = monitor.DeviceName;
         _repository = repository;
         _coordinator = coordinator;
-        ViewButton.Visibility = settings?.DockViewButton == true ? Visibility.Visible : Visibility.Collapsed;
+        ViewButton.Visibility = settings?.DockViewButton == true && Metrics.FitsViewButton ? Visibility.Visible : Visibility.Collapsed;
         _keyboardHookProc = OnGlobalKeyboardHook;
         _mouseHookProc = OnGlobalMouseHook;
 
@@ -271,12 +271,13 @@ public partial class EdgeDockWindow : Window
     /// sides; the round look gets 4 px more there, the square one keeps its even 5.</summary>
     private void ApplyFooterPadding()
     {
-        double side = ThemeManager.DockIsSquare ? FooterPadding : FooterPadding + 4.5;
-        FooterBorder.Padding = new Thickness(side, FooterPadding, side, FooterPadding);
+        double breath = Metrics.FooterBreath; // a design with pill ends (Round) gives the buttons more air from the bar's edge
+        double side = (ThemeManager.DockIsSquare ? FooterPadding : FooterPadding + 4.5) + breath;
+        FooterBorder.Padding = new Thickness(side, FooterPadding + breath, side, FooterPadding + breath);
     }
 
     /// <summary>Separación entre los botones del pie: igual que el relleno, para que el ritmo sea el mismo en todos los sentidos (y el pie cabe en los docks laterales).</summary>
-    private const double FooterButtonGap = 5;
+    private const double FooterButtonGap = 5; // DockMetrics.FooterWidth assumes this, the 32 px buttons and FooterPadding
 
     /// <summary>
     /// La separación va entre botones, no a la izquierda de cada uno: con <c>Margin="10,0,0,0"</c> en todos, el primero (el del extremo) tenía 10 px
@@ -307,7 +308,12 @@ public partial class EdgeDockWindow : Window
         Resources["DockPinFontSize"] = 11 * m.FontScale;       // pin and reminder
         Resources["DockLinkFontSize"] = 10 * m.FontScale;
         Resources["DockBadgeLargeFontSize"] = 14 * m.FontScale; // the badges grow a step when the title is alone in the tab
-        Resources["DockLabelMargin"] = new Thickness(16, m.LabelTop, 20, 0);
+        // The text keeps LabelInset from the curved end of the tab and 4 px more from the other one; the same insets for a title alone in its tab
+        // and for the tinted skin, whose waveform takes 66 px on the side it sits.
+        Resources["DockLabelMargin"] = new Thickness(m.LabelInset, m.LabelTop, m.LabelInset + 4, 0);
+        Resources["DockLabelMarginAlone"] = new Thickness(m.LabelInset, 0, m.LabelInset + 4, 0);
+        Resources["DockLabelMarginAloneTinted"] = new Thickness(m.LabelInset, 0, 66, 0);
+        Resources["DockLabelMarginAloneTintedLeft"] = new Thickness(66, 0, m.LabelInset + 4, 0);
         Resources["DockWaveMargin"] = new Thickness(0, m.WaveTop, 16, 0);
         DockSnippetConverter.ShowsPreview = m.ShowsPreview;
         TabsList.Margin = new Thickness(0, Metrics.TabShadowHeadroom, 0, 0);
@@ -1174,7 +1180,7 @@ public partial class EdgeDockWindow : Window
             ViewButton.BeginAnimation(OpacityProperty, null);
             ViewButton.Opacity = 1;
             // The setting may have been switched again while this ran: the last word is the setting's.
-            ViewButton.Visibility = _settings?.DockViewButton == true ? Visibility.Visible : Visibility.Collapsed;
+            ViewButton.Visibility = _settings?.DockViewButton == true && Metrics.FitsViewButton ? Visibility.Visible : Visibility.Collapsed;
         };
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, grow.Clone());
@@ -1183,7 +1189,7 @@ public partial class EdgeDockWindow : Window
 
     public void ReloadLookSoftly()
     {
-        SetViewButtonVisible(_settings?.DockViewButton == true);
+        SetViewButtonVisible(_settings?.DockViewButton == true && Metrics.FitsViewButton);
         _lookReload = true;
         Refresh();
     }

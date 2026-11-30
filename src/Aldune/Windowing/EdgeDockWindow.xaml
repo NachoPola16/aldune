@@ -219,7 +219,7 @@
                             <DataTrigger Binding="{Binding Converter={StaticResource NoteSnippetConverter}}" Value="">
                                 <Setter TargetName="SnippetText" Property="Visibility" Value="Collapsed" />
                                 <Setter TargetName="LabelStack" Property="VerticalAlignment" Value="Center" />
-                                <Setter TargetName="LabelStack" Property="Margin" Value="16,0,20,0" />
+                                <Setter TargetName="LabelStack" Property="Margin" Value="{DynamicResource DockLabelMarginAlone}" />
                                 <!-- Sin vista previa el título se centra y es lo único de la pestaña: los distintivos crecen un paso para ir a su altura. -->
                                 <Setter TargetName="PinBadge" Property="FontSize" Value="{DynamicResource DockBadgeLargeFontSize}" />
                                 <Setter TargetName="LinkBadge" Property="FontSize" Value="{DynamicResource DockBadgeLargeFontSize}" />
@@ -256,7 +256,7 @@
                                     <Condition Binding="{Binding Card, Source={x:Static local:SkinState.Current}}" Value="{x:Static core:SkinCard.Tinted}" />
                                     <Condition Binding="{Binding Converter={StaticResource NoteSnippetConverter}}" Value="" />
                                 </MultiDataTrigger.Conditions>
-                                <Setter TargetName="LabelStack" Property="Margin" Value="16,0,66,0" />
+                                <Setter TargetName="LabelStack" Property="Margin" Value="{DynamicResource DockLabelMarginAloneTinted}" />
                             </MultiDataTrigger>
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
@@ -271,7 +271,7 @@
                                     <Condition Binding="{Binding Tag, ElementName=CardBorder}" Value="LeftEdge" />
                                     <Condition Binding="{Binding Converter={StaticResource NoteSnippetConverter}}" Value="" />
                                 </MultiDataTrigger.Conditions>
-                                <Setter TargetName="LabelStack" Property="Margin" Value="66,0,20,0" />
+                                <Setter TargetName="LabelStack" Property="Margin" Value="{DynamicResource DockLabelMarginAloneTintedLeft}" />
                             </MultiDataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.07" />

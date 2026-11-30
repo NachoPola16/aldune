@@ -1435,6 +1435,20 @@ public static class Strings
         "La velocità delle dissolvenze e degli scorrimenti del dock. L'impostazione «effetti di animazione» di Windows ha comunque la precedenza: se è disattivata, il dock non si anima, qualunque cosa scelga qui.",
         "ドックのフェードやスライドの速さです。Windowsの「アニメーション効果」の設定が優先され、オフの場合はここでの選択に関係なくドックは動きません。",
         "停靠栏淡入淡出和滑动的速度。Windows 的“动画效果”设置仍然优先：关闭时，无论此处如何选择，停靠栏都不会播放动画。");
+    public static string DockDesignTitle => T("Dock design", "Diseño del dock", "Dock-Design", "Design du dock", "Design do dock", "Design del dock", "ドックのデザイン", "停靠栏样式");
+    public static string DockDesignHint => T(
+        "The size and shape of the dock's tabs. Compact and Minimal take less room; Minimal shows only titles. Round also rounds the corners unless you choose them below.",
+        "El tamaño y la forma de las pestañas del dock. Compacto y Mínimo ocupan menos; Mínimo solo muestra títulos. Redondo también redondea las esquinas salvo que las elijas más abajo.",
+        "Größe und Form der Dock-Tabs. Kompakt und Minimal brauchen weniger Platz; Minimal zeigt nur Titel. Rund rundet auch die Ecken ab, sofern du sie nicht unten selbst wählst.",
+        "La taille et la forme des onglets du dock. Compact et Minimal prennent moins de place ; Minimal n'affiche que les titres. Arrondi arrondit aussi les coins, sauf si vous les choisissez plus bas.",
+        "O tamanho e o formato das abas do dock. Compacto e Mínimo ocupam menos espaço; Mínimo mostra só os títulos. Arredondado também arredonda os cantos, a menos que você os escolha abaixo.",
+        "La dimensione e la forma delle schede del dock. Compatto e Minimale occupano meno spazio; Minimale mostra solo i titoli. Arrotondato arrotonda anche gli angoli, a meno che tu non li scelga qui sotto.",
+        "ドックのタブの大きさと形です。コンパクトとミニマルは場所を取らず、ミニマルはタイトルだけを表示します。ラウンドは、下で角を選ばない限り角も丸くします。",
+        "停靠栏标签的大小和形状。紧凑和极简占用空间更小，极简只显示标题。除非你在下方另选圆角，否则圆形样式也会让圆角变圆。");
+    public static string DockDesignClassic => T("Classic", "Clásico", "Klassisch", "Classique", "Clássico", "Classico", "クラシック", "经典");
+    public static string DockDesignCompact => T("Compact", "Compacto", "Kompakt", "Compact", "Compacto", "Compatto", "コンパクト", "紧凑");
+    public static string DockDesignRound => T("Round", "Redondo", "Rund", "Arrondi", "Arredondado", "Arrotondato", "ラウンド", "圆形");
+    public static string DockDesignMinimal => T("Minimal", "Mínimo", "Minimal", "Minimal", "Mínimo", "Minimale", "ミニマル", "极简");
     public static string DockCornersTitle => T("Dock corners", "Esquinas del dock", "Dock-Ecken", "Coins du dock", "Cantos do dock", "Angoli del dock", "ドックの角", "停靠栏圆角");
     public static string DockCornersHint => T(
         "The shape of the dock's cards and button bar, apart from the «square corners» of the whole app.",

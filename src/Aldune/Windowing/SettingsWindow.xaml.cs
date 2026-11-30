@@ -266,7 +266,7 @@ public partial class SettingsWindow : Window
     {
         _settings.SquareCorners = SquareCornersCheck.IsChecked == true;
         _settingsService.Save(_settings);
-        ThemeManager.ApplyShape(Application.Current, _settings.CornersSquare, _settings.DockCorners);
+        ThemeManager.ApplyShape(Application.Current, _settings);
         // Las pestañas del dock fijan su forma por código al crearse: hay que rehacerlas (con el fundido suave, sin recrear la ventana).
         _coordinator?.ReloadDocksLook();
     }
@@ -1203,6 +1203,7 @@ public partial class SettingsWindow : Window
         AddEdgeRadio(EdgePosition.Bottom, Strings.EdgeBottom);
         PopulateAlignment();
         PopulateViewLabelModes();
+        PopulateDockDesigns();
         PopulateDockAnimationModes();
         PopulateDockCornerStyles();
     }
@@ -1246,8 +1247,46 @@ public partial class SettingsWindow : Window
     {
         KeepDockOpenCheck.IsChecked = _settings.KeepDockOpen;
         PopulateViewLabelModes();
+        PopulateDockDesigns();
         PopulateDockAnimationModes();
         PopulateDockCornerStyles();
+    }
+
+    /// <summary>The look of the dock's tabs: size, text and shape (Core: <see cref="DockDesign"/>).</summary>
+    private void PopulateDockDesigns()
+    {
+        DockDesignListContainer.Children.Clear();
+        AddDockDesignRadio(DockDesign.Classic, Strings.DockDesignClassic);
+        AddDockDesignRadio(DockDesign.Compact, Strings.DockDesignCompact);
+        AddDockDesignRadio(DockDesign.Round, Strings.DockDesignRound);
+        AddDockDesignRadio(DockDesign.Minimal, Strings.DockDesignMinimal);
+    }
+
+    private void AddDockDesignRadio(DockDesign design, string label)
+    {
+        var radio = new RadioButton
+        {
+            GroupName = "DockDesignGroup",
+            Style = (Style)FindResource("MonitorRadioStyle"),
+            Tag = design,
+            Content = label,
+            IsChecked = _settings.DockDesign == design
+        };
+        radio.Checked += OnDockDesignChanged;
+        DockDesignListContainer.Children.Add(radio);
+    }
+
+    private void OnDockDesignChanged(object sender, RoutedEventArgs e)
+    {
+        if (sender is RadioButton { IsChecked: true, Tag: DockDesign design } && _settings.DockDesign != design)
+        {
+            _settings.DockDesign = design;
+            _settingsService.Save(_settings);
+            // The Round design brings its corners with it, and the tabs change size: the window itself changes, so the docks are made again
+            // (not just repainted like a change of corners).
+            ThemeManager.ApplyShape(Application.Current, _settings);
+            _coordinator?.RebuildDocks();
+        }
     }
 
     /// <summary>The shape of the dock's corners, apart from the app's «square corners» (Core: <see cref="DockCornerStyle"/>).</summary>
@@ -1280,7 +1319,7 @@ public partial class SettingsWindow : Window
         {
             _settings.DockCorners = style;
             _settingsService.Save(_settings);
-            ThemeManager.ApplyShape(Application.Current, _settings.CornersSquare, _settings.DockCorners);
+            ThemeManager.ApplyShape(Application.Current, _settings);
             // The tabs fix their shape in code when they are made (the cards of the top and bottom docks, the bar's padding): they are rebuilt
             // behind the soft swap, without recreating the window.
             _coordinator?.ReloadDocksLook();
@@ -2308,7 +2347,7 @@ public partial class SettingsWindow : Window
         var mode = _settings.Appearance;
         ThemeManager.Apply(Application.Current, mode, _settings.ColorsFor(mode));
         ThemeManager.ApplySkin(Application.Current, AppSkin.For(ThemeManager.SkinMode(mode), _settings.NoteColorAsStripe));
-        ThemeManager.ApplyShape(Application.Current, _settings.CornersSquare, _settings.DockCorners);
+        ThemeManager.ApplyShape(Application.Current, _settings);
         // Las casillas usan Click, no Checked: fijarlas desde código no dispara sus manejadores.
         SquareCornersCheck.IsChecked = _settings.CornersSquare;
         UpdateNoteColorStripeUi();

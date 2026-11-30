@@ -16,6 +16,8 @@
 /// <param name="FontScale">Scale of the text of the tabs against the Classic one (1 = as always). Not used by the geometry.</param>
 /// <param name="ShowsPreview">Whether a tab shows the first words of the note under its title (Minimal does not).</param>
 /// <param name="LabelTop">Distance from the top of a tab to its title when there is a preview under it.</param>
+/// <param name="LabelInset">Distance from the curved end of a tab to its text (the other side gets 4 px more).</param>
+/// <param name="FooterBreath">Extra padding on every side of the button bar, on top of the 5 px (9.5 on the sides with round corners) it always had.</param>
 public sealed record DockMetrics(
     double TabWidth = EdgeGeometry.TabWidth,
     double TabHeight = EdgeGeometry.TabHeight,
@@ -25,7 +27,9 @@ public sealed record DockMetrics(
     double TabShadowHeadroom = EdgeGeometry.TabShadowHeadroom,
     double FontScale = 1.0,
     bool ShowsPreview = true,
-    double LabelTop = 9)
+    double LabelTop = 9,
+    double LabelInset = 16,
+    double FooterBreath = 0)
 {
     /// <summary>The measures the dock had before designs existed.</summary>
     public static DockMetrics Classic { get; } = new();
@@ -33,8 +37,9 @@ public sealed record DockMetrics(
     // The sizes follow the spec (docs/specs/2026-11-28-customizable-dock-design.md) and are provisional until the final visual polish.
     // MinPitch is what stays visible of a tab once they overlap: enough for its title line, so it scales with the tab and not with the gap.
     internal static DockMetrics Compact { get; } = new(TabWidth: 176, TabHeight: 40, TabGap: 6, MinPitch: 26, FontScale: 0.9, LabelTop: 7);
-    internal static DockMetrics Round { get; } = new(TabWidth: 200, TabHeight: 48, TabGap: 8, MinPitch: 30, LabelTop: 8);
-    internal static DockMetrics Minimal { get; } = new(TabWidth: 150, TabHeight: 34, TabGap: 6, MinPitch: 26, FontScale: 0.9, ShowsPreview: false);
+    internal static DockMetrics Round { get; } = new(TabWidth: 200, TabHeight: 48, TabGap: 8, MinPitch: 30, LabelTop: 8, LabelInset: 24, FooterBreath: 3,
+        FooterLength: EdgeGeometry.FooterLength + 6);
+    internal static DockMetrics Minimal { get; } = new(TabWidth: 164, TabHeight: 34, TabGap: 6, MinPitch: 26, FontScale: 0.9, ShowsPreview: false);
 
     /// <summary>Step between tabs when they all fit.</summary>
     public double NaturalPitch => TabHeight + TabGap;
@@ -53,6 +58,18 @@ public sealed record DockMetrics(
     /// the gap and half the preview line (Classic: 9 + 16 + 2 + 2 = 29, kept as 9 + 20).
     /// </summary>
     public double WaveTop => LabelTop + 20 * FontScale;
+
+    /// <summary>Whether the row of five buttons (with the optional view button) fits in a tab of this design.</summary>
+    public bool FitsViewButton => TabWidth >= FooterWidthFor(5);
+
+    /// <summary>The width of the row of buttons with this design's extra padding.</summary>
+    public double FooterWidthFor(int buttons) => FooterWidth(buttons) + 2 * FooterBreath;
+
+    /// <summary>
+    /// Width of the row of <paramref name="buttons"/> round buttons at the foot of the dock: 32 px each, 5 px apart, and the padding of the round bar at
+    /// both ends (9.5 px: the square one only needs 5). Mirrors <c>EdgeDockWindow.FooterButtonGap</c> and <c>FooterPadding</c>.
+    /// </summary>
+    public static double FooterWidth(int buttons) => buttons * 32 + (buttons - 1) * 5 + 2 * 9.5;
 
     /// <summary>Thickness of the window: the tab plus the air of its shadow.</summary>
     public double WindowThickness => TabWidth + EdgeGeometry.ShadowMargin;

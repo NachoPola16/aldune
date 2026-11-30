@@ -254,6 +254,10 @@ public static class ThemeManager
     /// <summary>True when the dock's corners are square (not the same as <see cref="IsSquare"/>, the app's).</summary>
     public static bool DockIsSquare => _dockScale == 0;
 
+    /// <summary>The shape from the settings: the corners the dock really uses (the Round design brings round ones unless the user chose others).</summary>
+    public static void ApplyShape(Application app, AppSettings settings) =>
+        ApplyShape(app, settings.CornersSquare, DockDesigns.EffectiveCorners(settings.DockDesign, settings.DockCorners));
+
     public static void ApplyShape(Application app, bool square, DockCornerStyle dock)
     {
         var dictionary = new ResourceDictionary();
