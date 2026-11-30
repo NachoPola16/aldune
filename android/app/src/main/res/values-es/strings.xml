@@ -523,6 +523,7 @@
     <string name="share_with">Compartir con</string>
     <string name="share_hint_private">Solo en tus dispositivos. Activa un espacio para compartir esta nota con todos los que estén en él.</string>
     <string name="share_hint_shared">Todos los que están en el espacio ven esta nota y pueden editarla.</string>
+    <string name="sync_join_broken">Ese enlace está dañado o es de una versión más nueva. Pide uno nuevo.</string>
     <string name="history_hint">Hasta 20 versiones anteriores, guardadas solo en este dispositivo. Restaurar guarda antes el texto actual, así se puede deshacer.</string>
     <string name="history_empty">Aún no hay versiones anteriores. Aparecen al editar la nota.</string>
     <string name="history_restore">Restaurar</string>

@@ -523,6 +523,7 @@
     <string name="share_with">共有先</string>
     <string name="share_hint_private">あなたの端末だけにあります。スペースをオンにすると、参加している全員とこのノートを共有します。</string>
     <string name="share_hint_shared">スペースの全員がこのノートを見て、編集できます。</string>
+    <string name="sync_join_broken">このリンクは壊れているか、より新しいバージョンのものです。新しいリンクをもらってください。</string>
     <string name="history_hint">過去のバージョンを最大 20 件、このデバイスにのみ保存します。復元すると、先に現在のテキストが保存されるので、元に戻せます。</string>
     <string name="history_empty">過去のバージョンはまだありません。ノートを編集すると表示されます。</string>
     <string name="history_restore">復元</string>

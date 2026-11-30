@@ -523,6 +523,7 @@
     <string name="share_with">Share with</string>
     <string name="share_hint_private">Only on your devices. Turn on a space to share this note with everyone in it.</string>
     <string name="share_hint_shared">Everyone in the space sees this note and can edit it.</string>
+    <string name="sync_join_broken">That link is damaged or comes from a newer version. Ask for a new one.</string>
     <string name="history_hint">Up to 20 earlier versions, kept on this device only. Restoring first saves the current text, so you can undo it.</string>
     <string name="history_empty">No earlier versions yet. They appear as you edit the note.</string>
     <string name="history_restore">Restore</string>

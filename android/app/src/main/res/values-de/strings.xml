@@ -523,6 +523,7 @@
     <string name="share_with">Teilen mit</string>
     <string name="share_hint_private">Nur auf deinen Geräten. Aktiviere einen Bereich, um diese Notiz mit allen darin zu teilen.</string>
     <string name="share_hint_shared">Alle im Bereich sehen diese Notiz und können sie bearbeiten.</string>
+    <string name="sync_join_broken">Dieser Link ist beschädigt oder stammt aus einer neueren Version. Bitte um einen neuen.</string>
     <string name="history_hint">Bis zu 20 frühere Versionen, nur auf diesem Gerät gespeichert. Beim Wiederherstellen wird zuerst der aktuelle Text gesichert, sodass man es rückgängig machen kann.</string>
     <string name="history_empty">Noch keine früheren Versionen. Sie erscheinen beim Bearbeiten der Notiz.</string>
     <string name="history_restore">Wiederherstellen</string>
