@@ -73,12 +73,17 @@ public sealed class SyncService
         }
     }
 
-    public void ImportSyncCode(string code)
+    /// <summary>
+    /// Imports a key or a profile code into the active profile and returns that profile's name afterwards. A profile code carries the name
+    /// of the shared profile: it replaces the active profile's name only while that is still <paramref name="automaticName"/> (the placeholder
+    /// the interface gave a profile created just to import), never a name somebody typed.
+    /// </summary>
+    public string ImportSyncCode(string code, string? automaticName = null)
     {
         if (SyncShareCodeCodec.IsShareCode(code))
         {
-            ImportShareCode(code);
-            return;
+            ImportShareCode(code, automaticName);
+            return SyncProfileStore.GetActive(_settings).Name;
         }
 
         var key = SyncKeyFormat.Decode(code);
@@ -94,9 +99,10 @@ public sealed class SyncService
         {
             CryptographicOperations.ZeroMemory(key);
         }
+        return SyncProfileStore.GetActive(_settings).Name;
     }
 
-    private void ImportShareCode(string code)
+    private void ImportShareCode(string code, string? automaticName)
     {
         var share = SyncShareCodeCodec.Decode(code);
         try
@@ -112,6 +118,11 @@ public sealed class SyncService
                 _settings.SyncTransport = transport;
                 if (transport != SyncTransportKind.Folder && share.ServerUrl is not null)
                     _settings.SyncServerUrl = share.ServerUrl;
+            }
+            if (share.ProfileName is { Length: > 0 } sharedName && automaticName is not null)
+            {
+                var active = SyncProfileStore.GetActive(_settings);
+                if (string.Equals(active.Name, automaticName, StringComparison.Ordinal)) active.Name = sharedName;
             }
             EnsureDeviceId();
             _persist(_settings);

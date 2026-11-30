@@ -1924,7 +1924,11 @@ public static class Strings
         "Code in die Zwischenablage kopiert.",
         "Code copié dans le presse-papiers.",
         "Código copiado para a área de transferência.", "Codice copiato negli appunti.", "コードをクリップボードにコピーしました。", "同步码已复制到剪贴板。");
-    public static string SyncCodeImportedStatus => T(
+    /// <summary>The status after importing a code: which profile you joined, then what is left to do.</summary>
+    public static string SyncCodeImportedStatus(string profileName) => T(
+        $"Joined “{profileName}”.", $"Te has unido a «{profileName}».", $"Beigetreten: „{profileName}“.", $"Vous avez rejoint « {profileName} ».",
+        $"Você entrou em “{profileName}”.", $"Ti sei unito a «{profileName}».", $"「{profileName}」に参加しました。", $"已加入“{profileName}”。") + " " + SyncCodeImportedNextStep;
+    private static string SyncCodeImportedNextStep => T(
         "Code imported. Check the connection and add the access token if this is a self-hosted server.",
         "Código importado. Comprueba la conexión y añade el token de acceso si es un servidor propio.",
         "Code importiert. Prüfe die Verbindung und füge das Zugriffstoken hinzu, falls es ein eigener Server ist.",

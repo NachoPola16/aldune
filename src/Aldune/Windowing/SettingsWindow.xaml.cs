@@ -1913,9 +1913,10 @@ public partial class SettingsWindow : Window
         if (_syncService is null) return;
         try
         {
-            _syncService.ImportSyncCode(SyncCodeBox.Text);
+            // «New» creates the profile with an automatic name; the code's own name ("Familia") replaces it, so you can tell what you joined.
+            var joined = _syncService.ImportSyncCode(SyncCodeBox.Text, Strings.SyncProfileNewName(_settings.SyncProfiles.Count));
             ReloadSyncProfileUi();
-            SyncStatusText.Text = Strings.SyncCodeImportedStatus;
+            SyncStatusText.Text = Strings.SyncCodeImportedStatus(joined);
         }
         catch (FormatException)
         {
