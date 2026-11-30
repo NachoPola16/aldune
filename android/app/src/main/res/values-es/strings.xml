@@ -519,6 +519,7 @@
     <string name="done_delay_weeks">%1$d sem</string>
     <string name="history_menu">Historial de versiones…</string>
     <string name="history_title">Historial de versiones</string>
+    <string name="history_count">Versiones guardadas: %1$d</string>
     <string name="history_hint">Hasta 20 versiones anteriores, guardadas solo en este dispositivo. Restaurar guarda antes el texto actual, así se puede deshacer.</string>
     <string name="history_empty">Aún no hay versiones anteriores. Aparecen al editar la nota.</string>
     <string name="history_restore">Restaurar</string>

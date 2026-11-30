@@ -519,6 +519,7 @@
     <string name="done_delay_weeks">%1$d sett</string>
     <string name="history_menu">Cronologia delle versioni…</string>
     <string name="history_title">Cronologia delle versioni</string>
+    <string name="history_count">Versioni conservate: %1$d</string>
     <string name="history_hint">Fino a 20 versioni precedenti, conservate solo su questo dispositivo. Il ripristino salva prima il testo attuale, così puoi annullarlo.</string>
     <string name="history_empty">Ancora nessuna versione precedente. Compaiono mentre modifichi la nota.</string>
     <string name="history_restore">Ripristina</string>

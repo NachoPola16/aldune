@@ -519,6 +519,7 @@
     <string name="done_delay_weeks">%1$d 週間</string>
     <string name="history_menu">バージョン履歴…</string>
     <string name="history_title">バージョン履歴</string>
+    <string name="history_count">保存されているバージョン: %1$d</string>
     <string name="history_hint">過去のバージョンを最大 20 件、このデバイスにのみ保存します。復元すると、先に現在のテキストが保存されるので、元に戻せます。</string>
     <string name="history_empty">過去のバージョンはまだありません。ノートを編集すると表示されます。</string>
     <string name="history_restore">復元</string>

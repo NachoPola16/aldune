@@ -519,6 +519,7 @@
     <string name="done_delay_weeks">%1$d w</string>
     <string name="history_menu">Version history…</string>
     <string name="history_title">Version history</string>
+    <string name="history_count">Versions kept: %1$d</string>
     <string name="history_hint">Up to 20 earlier versions, kept on this device only. Restoring first saves the current text, so you can undo it.</string>
     <string name="history_empty">No earlier versions yet. They appear as you edit the note.</string>
     <string name="history_restore">Restore</string>

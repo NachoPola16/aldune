@@ -519,6 +519,7 @@
     <string name="done_delay_weeks">%1$d Wochen</string>
     <string name="history_menu">Versionsverlauf…</string>
     <string name="history_title">Versionsverlauf</string>
+    <string name="history_count">Gespeicherte Versionen: %1$d</string>
     <string name="history_hint">Bis zu 20 frühere Versionen, nur auf diesem Gerät gespeichert. Beim Wiederherstellen wird zuerst der aktuelle Text gesichert, sodass man es rückgängig machen kann.</string>
     <string name="history_empty">Noch keine früheren Versionen. Sie erscheinen beim Bearbeiten der Notiz.</string>
     <string name="history_restore">Wiederherstellen</string>
