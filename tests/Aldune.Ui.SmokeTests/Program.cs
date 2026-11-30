@@ -54,6 +54,7 @@ internal static class Program
             RunDockAnimation(dock, settings);
             RunViewLabelFoldDuringSwap(dock, settings, coordinator);
             RunViewLabelLeavesWithFan(dock, settings, coordinator);
+            RunDockStyle(repository, monitor, settings);
             RunTagSelection(dock, settings);
             // The two scenarios below take the real mouse, grab the real screen and activate note windows (they steal keyboard focus):
             // ALDUNE_SMOKE_QUIET=1 skips them so the suite can run while someone is working at the PC.
@@ -281,6 +282,48 @@ internal static class Program
         coordinator.SetDockView(DockViewKind.Active, null);
         Pump(TimeSpan.FromMilliseconds(700));
         Console.WriteLine("PASS: view label leaves together with the fan");
+    }
+
+    /// <summary>
+    /// Every design of the dock builds, opens and folds, and its tabs have the measures of its metrics. The docks are made by a coordinator of their own so that
+    /// closing them does not touch the one of the rest of the run; with the animations off nothing waits for a fade.
+    /// </summary>
+    private static void RunDockStyle(NotesRepository repository, MonitorInfo monitor, AppSettings runSettings)
+    {
+        foreach (var design in Enum.GetValues<DockDesign>())
+        {
+            var s = new AppSettings { KeepDockOpen = true, DockAnimation = DockAnimationMode.Off, DockDesign = design };
+            ThemeManager.ApplyShape(Application.Current, s);
+            var own = new AppCoordinator(repository, s);
+            var metrics = DockDesigns.MetricsFor(design);
+            var d = new EdgeDockWindow(EdgePosition.Right, monitor, repository, own, s) { ShowActivated = false, ShowInTaskbar = false };
+            own.RegisterDock(d);
+            own.RefreshAll();
+            d.Show();
+            Field<DispatcherTimer>(d, "_fullscreenPollTimer").Stop();
+            Pump(TimeSpan.FromMilliseconds(150));
+            var fan = Field<FanStateMachine>(d, "_fanState");
+            fan.PointerEntered();
+            Pump(TimeSpan.FromMilliseconds(120));
+            var column = (FrameworkElement)d.FindName("NotesColumn");
+            Check(column.Width == metrics.TabWidth, $"{design}: the column of tabs is {column.Width} wide, the design says {metrics.TabWidth}");
+            var tabs = Field<Dictionary<int, Button>>(d, "_tabButtons");
+            Check(tabs.Count > 0, $"{design}: the dock has its tabs (found {tabs.Count})");
+            var first = tabs.Values.First();
+            Check(first.Width == metrics.TabWidth && first.Height == metrics.TabHeight, $"{design}: its tabs are {first.Width}x{first.Height}, the design says {metrics.TabWidth}x{metrics.TabHeight}");
+            Check(((UIElement)d.FindName("FanPanel")).Opacity == 1, $"{design}: the fan opens at once with the animations off");
+            var rect = EdgeGeometry.WindowRect(monitor.WorkArea, EdgePosition.Right, Field<int>(d, "_noteCount"), DockAlignment.Center, metrics);
+            Check(Math.Abs(d.Width - rect.Width) < 0.5 && Math.Abs(d.Height - rect.Height) < 0.5, $"{design}: the window is the rectangle the geometry gives it");
+            s.KeepDockOpen = false;
+            fan.PointerLeft();
+            fan.CollapseTimerElapsed();
+            Pump(TimeSpan.FromMilliseconds(120));
+            Check(((UIElement)d.FindName("FanPanel")).Opacity == 0, $"{design}: the fan folds at once with the animations off");
+            own.CloseAllDocks();
+            own.Dispose();
+        }
+        ThemeManager.ApplyShape(Application.Current, runSettings);
+        Console.WriteLine("PASS: every dock design builds, opens and folds with its own measures");
     }
 
     private static void RunDockRound24(EdgeDockWindow dock, AppSettings settings, AppCoordinator coordinator, NotesRepository repository)
