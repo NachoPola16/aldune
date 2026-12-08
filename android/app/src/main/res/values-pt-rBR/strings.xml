@@ -521,7 +521,12 @@
     <string name="history_title">Histórico de versões</string>
     <string name="history_count">Versões guardadas: %1$d</string>
     <string name="share_with">Compartilhar com</string>
-    <string name="share_hint_private">Só nos seus dispositivos. Ative um espaço para compartilhar esta nota com todos nele.</string>
+    <string name="share_hint_private">Ative um espaço para compartilhar esta nota com seus membros.</string>
+    <string name="my_notes_chip">Minhas notas</string>
+    <string name="empty_my_notes">Nenhuma nota pessoal nesta visualização.</string>
+    <string name="shared_note_cd">Nota compartilhada</string>
+    <string name="unshare_note">Parar de compartilhar</string>
+    <string name="unshare_note_detail">As alterações que você fizer aqui deixarão de ser sincronizadas com %1$s. Os membros ainda poderão ver a última versão compartilhada. Se alguém editar essa cópia, a nota poderá voltar a aparecer no espaço neste dispositivo.</string>
     <string name="share_hint_shared">Todos no espaço veem esta nota e podem editá-la.</string>
     <string name="sync_join_broken">Esse link está danificado ou é de uma versão mais nova. Peça um novo.</string>
     <string name="history_hint">Até 20 versões anteriores, guardadas apenas neste dispositivo. Restaurar guarda antes o texto atual, então dá para desfazer.</string>
@@ -711,4 +716,10 @@
     <string name="done_rule_after">Após</string>
     <string name="done_rule_delete_notice">As tarefas concluídas desta nota serão apagadas, em todos os dispositivos que a têm, após %1$s. Você pode recuperá-las pelo histórico de versões da nota.</string>
     <string name="whatsnew_351_rule">Tarefas concluídas: uma nota agora pode apagar sozinha as suas tarefas concluídas após um prazo próprio (de 1 hora a 1 ano), em todos os dispositivos que a têm: ideal para uma lista compartilhada. Escolha no menu da nota, em «Tarefas concluídas». Todos que compartilham a nota precisam atualizar.</string>
+    <string name="sync_join_confirm">Entre em “%1$s” em %3$s. As notas com a etiqueta “%2$s” serão sincronizadas com esse espaço.</string>
+    <string name="first_connect_preserve_tag">Enviar %1$d notas com a etiqueta “%2$s”? O espaço não tem notas para verificar a chave de sincronização, então as notas locais só podem ser mantidas.</string>
+    <string name="space_create">Criar espaço compartilhado</string>
+    <string name="space_name">Nome do espaço</string>
+    <string name="space_invite_ready">Envie este link em privado. Ele contém a chave do espaço e um convite de uso único válido por 7 dias.</string>
+    <string name="whatsnew_360_spaces">Espaços compartilhados: encontre suas notas privadas em Minhas notas e convide outras pessoas por link ou código QR.</string>
 </resources>

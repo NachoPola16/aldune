@@ -69,6 +69,7 @@ import app.aldune.R
 import app.aldune.domain.CompletedTasksPolicy
 import app.aldune.domain.NoteService
 import app.aldune.syncclient.SharedSpaces
+import app.aldune.syncclient.SharedSpace
 import app.aldune.text.MarkdownExport
 import app.aldune.text.NoteColorChoices
 import app.aldune.text.NoteThemes
@@ -88,6 +89,7 @@ fun NoteOptionsDialog(
     if (historyOpen) VersionHistoryDialog(initial.noteId, viewModel, onDismiss = { historyOpen = false }, onRestored = onRestored)
     var color by remember { mutableStateOf(initial.color) }
     var tags by remember { mutableStateOf(initial.tags) }
+    var pendingUnshare by remember { mutableStateOf<SharedSpace?>(null) }
     var draft by remember { mutableStateOf("") }
 
     val settings by viewModel.settings.collectAsState()
@@ -159,8 +161,11 @@ fun NoteOptionsDialog(
                             androidx.compose.material3.FilterChip(
                                 selected = shared,
                                 onClick = {
-                                    tags = SharedSpaces.withSharing(tags, space, shared = !shared)
-                                    viewModel.setNoteTags(initial.noteId, tags)
+                                    if (shared) pendingUnshare = space
+                                    else {
+                                        tags = SharedSpaces.withSharing(tags, space, shared = true)
+                                        viewModel.setNoteTags(initial.noteId, tags)
+                                    }
                                 },
                                 label = { Text(space.name) },
                             )
@@ -255,6 +260,24 @@ fun NoteOptionsDialog(
                     }
                 }
             }
+    }
+
+    pendingUnshare?.let { space ->
+        AlertDialog(
+            onDismissRequest = { pendingUnshare = null },
+            title = { Text(stringResource(R.string.unshare_note)) },
+            text = { Text(stringResource(R.string.unshare_note_detail, space.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    tags = SharedSpaces.withSharing(tags, space, shared = false)
+                    viewModel.setNoteTags(initial.noteId, tags)
+                    pendingUnshare = null
+                }) { Text(stringResource(R.string.unshare_note)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingUnshare = null }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 
     if (nameOpen) {

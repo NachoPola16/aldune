@@ -521,7 +521,12 @@
     <string name="history_title">版本历史</string>
     <string name="history_count">已保存的版本：%1$d</string>
     <string name="share_with">共享给</string>
-    <string name="share_hint_private">仅在您的设备上。开启某个空间，即可与其中所有人共享此笔记。</string>
+    <string name="share_hint_private">开启某个空间，即可与其成员共享此笔记。</string>
+    <string name="my_notes_chip">我的笔记</string>
+    <string name="empty_my_notes">此视图中没有个人笔记。</string>
+    <string name="shared_note_cd">共享笔记</string>
+    <string name="unshare_note">停止共享</string>
+    <string name="unshare_note_detail">你在这里所做的更改将不再与 %1$s 同步。成员仍能看到最后一次共享的版本。如果有成员编辑该副本，笔记可能会再次出现在此设备上的这个空间中。</string>
     <string name="share_hint_shared">空间中的所有人都能看到并编辑此笔记。</string>
     <string name="sync_join_broken">该链接已损坏，或来自更新的版本。请向对方要一个新的。</string>
     <string name="history_hint">最多保留 20 个早期版本，仅保存在此设备上。恢复时会先保存当前文本，因此可以撤销。</string>
@@ -711,4 +716,10 @@
     <string name="done_rule_after">等待时间</string>
     <string name="done_rule_delete_notice">此便笺的已完成任务将在所有拥有该便笺的设备上于%1$s后删除。可从便笺的版本历史中恢复。</string>
     <string name="whatsnew_351_rule">已完成的任务：便笺现在可以在各自设定的时间（1 小时到 1 年）后自动删除已完成的任务，并对所有拥有该便笺的设备生效，非常适合共享清单。在便笺菜单的“已完成的任务”中选择。共享该便笺的所有人都需要更新。</string>
+    <string name="sync_join_confirm">加入 %3$s 上的“%1$s”。带有标签“%2$s”的笔记将与该空间同步。</string>
+    <string name="first_connect_preserve_tag">要上传 %1$d 条带有标签“%2$s”的笔记吗？该空间没有可用于验证同步密钥的笔记，因此只能保留本地笔记。</string>
+    <string name="space_create">创建共享空间</string>
+    <string name="space_name">空间名称</string>
+    <string name="space_invite_ready">请私下发送此链接。其中包含空间密钥和有效期为 7 天的一次性邀请。</string>
+    <string name="whatsnew_360_spaces">共享空间：在“我的便笺”中查看私人便笺，并通过链接或二维码邀请他人。</string>
 </resources>

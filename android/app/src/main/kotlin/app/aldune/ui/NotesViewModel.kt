@@ -79,6 +79,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -103,6 +104,7 @@ sealed interface UiState {
         val filter: NoteState = NoteState.ACTIVE,
         val query: String = "",
         val tag: String? = null,
+        val myNotesOnly: Boolean = false,
         val items: List<NoteListItem> = emptyList(),
         /**
          * The tag and the search that [items] were listed for. They lag behind [tag] and [query] for a moment after a change (the list is read
@@ -237,7 +239,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private val _state = MutableStateFlow<UiState>(UiState.Loading)
-    val state: StateFlow<UiState> = _state.asStateFlow()
+    val state: StateFlow<UiState> = combine(_state, spaces) { current, sharedSpaces ->
+        if (current is UiState.Ready && current.myNotesOnly) {
+            current.copy(items = current.items.filter { SharedSpaces.isPrivate(it.tags, sharedSpaces) })
+        } else current
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState.Loading)
 
     private val _settings = MutableStateFlow(settingsStore.load())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
@@ -393,7 +399,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setQuery(query: String) = update { it.copy(query = query) }
 
-    fun setTag(tag: String?) = update { it.copy(tag = tag) }.also { (_state.value as? UiState.Ready)?.let { rememberView(it.filter, tag) } }
+    fun setTag(tag: String?) = update { it.copy(tag = tag, myNotesOnly = false) }.also { (_state.value as? UiState.Ready)?.let { rememberView(it.filter, tag) } }
+
+    fun showMyNotes() = update { it.copy(tag = null, myNotesOnly = true) }.also {
+        (_state.value as? UiState.Ready)?.let { rememberView(it.filter, null) }
+    }
 
     private fun rememberView(filter: NoteState, tag: String?) = settingsStore.saveView(filter.ordinal, tag)
 

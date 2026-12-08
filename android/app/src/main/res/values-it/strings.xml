@@ -521,7 +521,12 @@
     <string name="history_title">Cronologia delle versioni</string>
     <string name="history_count">Versioni conservate: %1$d</string>
     <string name="share_with">Condividi con</string>
-    <string name="share_hint_private">Solo sui tuoi dispositivi. Attiva uno spazio per condividere questa nota con tutti i suoi membri.</string>
+    <string name="share_hint_private">Attiva uno spazio per condividere questa nota con i suoi membri.</string>
+    <string name="my_notes_chip">Le mie note</string>
+    <string name="empty_my_notes">Nessuna nota personale in questa vista.</string>
+    <string name="shared_note_cd">Nota condivisa</string>
+    <string name="unshare_note">Interrompi condivisione</string>
+    <string name="unshare_note_detail">Le modifiche che fai qui non verranno più sincronizzate con %1$s. I membri potranno ancora vedere l’ultima versione condivisa. Se un membro modifica quella copia, la nota potrebbe riapparire nello spazio su questo dispositivo.</string>
     <string name="share_hint_shared">Tutti nello spazio vedono questa nota e possono modificarla.</string>
     <string name="sync_join_broken">Quel link è danneggiato o proviene da una versione più recente. Chiedine uno nuovo.</string>
     <string name="history_hint">Fino a 20 versioni precedenti, conservate solo su questo dispositivo. Il ripristino salva prima il testo attuale, così puoi annullarlo.</string>
@@ -711,4 +716,10 @@
     <string name="done_rule_after">Dopo</string>
     <string name="done_rule_delete_notice">Le attività completate di questa nota verranno eliminate, su tutti i dispositivi che la hanno, dopo %1$s. Puoi recuperarle dalla cronologia delle versioni della nota.</string>
     <string name="whatsnew_351_rule">Attività completate: una nota può ora eliminare da sola le proprie attività completate dopo un tempo suo (da 1 ora a 1 anno), su tutti i dispositivi che la hanno: ideale per una lista condivisa. Si sceglie nel menu della nota, sotto «Attività completate». Chi condivide la nota deve aggiornare.</string>
+    <string name="sync_join_confirm">Unisciti a «%1$s» su %3$s. Le note con l’etichetta «%2$s» verranno sincronizzate con questo spazio.</string>
+    <string name="first_connect_preserve_tag">Caricare %1$d note con l’etichetta «%2$s»? Lo spazio non contiene note con cui verificare la chiave di sincronizzazione. Le note locali si possono solo conservare.</string>
+    <string name="space_create">Crea spazio condiviso</string>
+    <string name="space_name">Nome dello spazio</string>
+    <string name="space_invite_ready">Invia questo link in privato. Contiene la chiave dello spazio e un invito monouso valido per 7 giorni.</string>
+    <string name="whatsnew_360_spaces">Spazi condivisi: trova le note private in Le mie note e invita altre persone tramite link o codice QR.</string>
 </resources>

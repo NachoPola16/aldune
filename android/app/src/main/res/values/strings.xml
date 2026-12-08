@@ -521,7 +521,12 @@
     <string name="history_title">Version history</string>
     <string name="history_count">Versions kept: %1$d</string>
     <string name="share_with">Share with</string>
-    <string name="share_hint_private">Only on your devices. Turn on a space to share this note with everyone in it.</string>
+    <string name="share_hint_private">Turn on a space to share this note with its members.</string>
+    <string name="my_notes_chip">My notes</string>
+    <string name="empty_my_notes">No personal notes in this view.</string>
+    <string name="shared_note_cd">Shared note</string>
+    <string name="unshare_note">Stop sharing</string>
+    <string name="unshare_note_detail">Changes you make here will stop syncing with %1$s. Members can still see the last version shared there. If a member edits that copy, the note may appear in the space on this device again.</string>
     <string name="share_hint_shared">Everyone in the space sees this note and can edit it.</string>
     <string name="sync_join_broken">That link is damaged or comes from a newer version. Ask for a new one.</string>
     <string name="history_hint">Up to 20 earlier versions, kept on this device only. Restoring first saves the current text, so you can undo it.</string>
@@ -711,4 +716,10 @@
     <string name="done_rule_after">After</string>
     <string name="done_rule_delete_notice">Done tasks of this note will be deleted, on every device that has it, after %1$s. You can recover them from the note\'s version history.</string>
     <string name="whatsnew_351_rule">Done tasks: a note can now delete its own done tasks after a delay of its own (1 hour to 1 year), on every device that has it: ideal for a shared list. Choose it in the note\'s menu, under «Done tasks». Everyone who shares the note has to update.</string>
+    <string name="sync_join_confirm">Join “%1$s” on %3$s. This syncs notes tagged “%2$s” with that space.</string>
+    <string name="first_connect_preserve_tag">Upload %1$d notes tagged “%2$s”? There are no notes in the space to verify the sync key, so your local notes can only be kept.</string>
+    <string name="space_create">Create shared space</string>
+    <string name="space_name">Space name</string>
+    <string name="space_invite_ready">Send this link privately. It contains the space key and a one-use invitation valid for 7 days.</string>
+    <string name="whatsnew_360_spaces">Shared spaces: keep your own notes in My notes and invite others to a space with a link or QR code.</string>
 </resources>
