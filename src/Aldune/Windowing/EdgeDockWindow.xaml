@@ -879,7 +879,13 @@
                                 Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="TabMenuDoneTasksButton" Click="OnTabMenuDoneTasksClick"
                                 ToolTip="{x:Static res:Strings.DoneRuleTooltip}"
-                                Style="{StaticResource NoteMenuItemStyle}" />
+                                Style="{StaticResource NoteMenuItemStyle}">
+                            <Button.ContentTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="320" />
+                                </DataTemplate>
+                            </Button.ContentTemplate>
+                        </Button>
                         <Button x:Name="TabMenuArchiveButton" Content="{x:Static res:Strings.Archive}"
                                 Click="OnTabMenuArchiveClick"
                                 Style="{StaticResource NoteMenuItemStyle}" />

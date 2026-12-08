@@ -1549,27 +1549,57 @@ public partial class SettingsWindow : Window
         _coordinator?.ConfigureAutomaticSync();
     }
 
-    /// <summary>«Tengo una invitación»: el código se canjea por el token de un espacio nuevo y se crea un perfil con una clave generada aquí.</summary>
-    private void OnSyncJoinInviteClick(object sender, RoutedEventArgs e)
+    private void OnSyncJoinInviteClick(object sender, RoutedEventArgs e) => OpenJoinLink(null);
+
+    internal void OpenJoinLink(string? link)
     {
         if (!_syncUiReady || _syncService is null) return;
         _settingsService.Save(_settings);
-        bool joined = InviteWindow.ShowJoin(this, (url, token) =>
+        bool joined = InviteWindow.ShowJoin(this, (url, token, share) =>
         {
-            _syncService.JoinWithInvitation(Strings.InviteProfileName, url, token);
-            _settingsService.Save(_settings);
-            return Strings.InviteProfileName;
-        });
-        if (!joined) return;
-        ReloadSyncProfileUi();
-        _coordinator?.ConfigureAutomaticSync();
+            _syncService.JoinWithInvitation(share?.ProfileName ?? share?.Tag ?? Strings.InviteProfileName,
+                url, token, share?.Tag, share?.Key);
+        }, link);
+        if (joined) RefreshAfterSpaceChange();
     }
 
-    /// <summary>«Invitar a alguien»: crea un código de un solo uso en el servidor de este perfil (hace falta su token de administrador).</summary>
     private void OnSyncCreateInviteClick(object sender, RoutedEventArgs e)
     {
         if (!_syncUiReady) return;
         InviteWindow.ShowCreate(this, SyncServerUrlBox.Text.Trim());
+    }
+
+    private void OnSyncCreateSpaceClick(object sender, RoutedEventArgs e)
+    {
+        if (!_syncUiReady || _syncService is null) return;
+        if (InviteWindow.ShowCreateSpace(this, SyncServerUrlBox.Text.Trim(), _syncService)) RefreshAfterSpaceChange();
+    }
+
+    private void OnSyncInviteToSpaceClick(object sender, RoutedEventArgs e)
+    {
+        if (!_syncUiReady || _syncService is null || !TryGetSpaceServer(out var url)) return;
+        var token = _syncService.GetServerToken();
+        if (!IsLockedSpaceProfile || string.IsNullOrWhiteSpace(token))
+        {
+            AppDialog.Show(this, Strings.SharedSpaceSelect, Strings.SharedSpaces, MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        InviteWindow.ShowShareSpace(this, url, token, _syncService.GetOrCreateShareCode());
+    }
+
+    private bool TryGetSpaceServer(out string url)
+    {
+        url = SyncServerUrlBox.Text.Trim();
+        if (InviteWindow.IsSharedSpaceServer(url)) return true;
+        AppDialog.Show(this, Strings.SharedSpaceServer, Strings.SharedSpaces, MessageBoxButton.OK, MessageBoxImage.Information);
+        return false;
+    }
+
+    private void RefreshAfterSpaceChange()
+    {
+        ReloadSyncProfileUi();
+        _coordinator?.ConfigureAutomaticSync();
+        _coordinator?.RefreshAll();
     }
 
     /// <summary>«Personas de este servidor»: los espacios creados con invitaciones y su «Revocar» (también con el token de administrador).</summary>
@@ -1700,15 +1730,18 @@ public partial class SettingsWindow : Window
     {
         SyncTagBox.Items.Clear();
         foreach (var tag in _coordinator?.GetSyncTags() ?? Array.Empty<string>())
-            SyncTagBox.Items.Add(new ComboBoxItem { Content = tag, Tag = tag });
+            SyncTagBox.Items.Add(new ComboBoxItem { Content = _coordinator?.TagDisplayName(tag) ?? tag, Tag = tag });
         SyncTagBox.SelectedIndex = SyncTagBox.Items.OfType<ComboBoxItem>()
             .ToList().FindIndex(item => string.Equals(item.Tag as string, _settings.SyncTag,
                 StringComparison.OrdinalIgnoreCase));
     }
 
+    private bool IsLockedSpaceProfile => _settings.SyncTransport == SyncTransportKind.Server &&
+        _settings.SyncScope == SyncScopeKind.Tag && SyncInvite.IsSharedSpaceTag(_settings.SyncTag);
+
     private void OnSyncScopeChanged(object sender, RoutedEventArgs e)
     {
-        if (!_syncUiReady || sender is not RadioButton { IsChecked: true } radio) return;
+        if (!_syncUiReady || IsLockedSpaceProfile || sender is not RadioButton { IsChecked: true } radio) return;
 
         _settings.SyncScope = radio == SyncSelectedNotesRadio ? SyncScopeKind.SelectedNotes
             : radio == SyncTagRadio ? SyncScopeKind.Tag : SyncScopeKind.AllNotes;
@@ -1724,7 +1757,7 @@ public partial class SettingsWindow : Window
 
     private void OnSyncTagChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_syncUiReady || SyncTagBox.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
+        if (!_syncUiReady || IsLockedSpaceProfile || SyncTagBox.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
         _settings.SyncTag = tag;
         _settingsService.Save(_settings);
         UpdateSyncUi();
@@ -1732,7 +1765,7 @@ public partial class SettingsWindow : Window
 
     private void OnSyncProviderChanged(object sender, RoutedEventArgs e)
     {
-        if (!_syncUiReady || sender is not RadioButton { IsChecked: true } radio) return;
+        if (!_syncUiReady || IsLockedSpaceProfile || sender is not RadioButton { IsChecked: true } radio) return;
         _settings.SyncTransport = radio == SyncServerRadio
             ? SyncTransportKind.Server
             : radio == SyncWebDavRadio
@@ -1899,12 +1932,13 @@ public partial class SettingsWindow : Window
 
     private void OnSyncImportCodeClick(object sender, RoutedEventArgs e)
     {
-        if (_syncService is null) return;
+        if (_syncService is null || IsLockedSpaceProfile) return;
         try
         {
-            _syncService.ImportSyncCode(SyncCodeBox.Text);
+            // «New» creates the profile with an automatic name; the code's own name ("Familia") replaces it, so you can tell what you joined.
+            var joined = _syncService.ImportSyncCode(SyncCodeBox.Text, Strings.SyncProfileNewName(_settings.SyncProfiles.Count));
             ReloadSyncProfileUi();
-            SyncStatusText.Text = Strings.SyncCodeImportedStatus;
+            SyncStatusText.Text = Strings.SyncCodeImportedStatus(joined);
         }
         catch (FormatException)
         {
@@ -1957,10 +1991,11 @@ public partial class SettingsWindow : Window
         bool folder = SyncFolderRadio.IsChecked == true;
         bool server = SyncServerRadio.IsChecked == true;
         bool webDav = SyncWebDavRadio.IsChecked == true;
+        bool editableScope = enabled && !IsLockedSpaceProfile;
         SyncDetails.Visibility = enabled || _peekSyncDetails ? Visibility.Visible : Visibility.Collapsed;
-        SyncFolderRadio.IsEnabled = enabled;
-        SyncServerRadio.IsEnabled = enabled;
-        SyncWebDavRadio.IsEnabled = enabled;
+        SyncFolderRadio.IsEnabled = editableScope;
+        SyncServerRadio.IsEnabled = editableScope;
+        SyncWebDavRadio.IsEnabled = editableScope;
         SyncFolderPathBox.IsEnabled = enabled && folder;
         SyncBrowseButton.IsEnabled = enabled && folder;
         SyncServerUrlBox.IsEnabled = enabled && !folder;
@@ -1976,14 +2011,14 @@ public partial class SettingsWindow : Window
         SyncGenerateCodeButton.IsEnabled = enabled;
         SyncShareProfileButton.IsEnabled = enabled;
         SyncRevokeAccessButton.IsEnabled = enabled && _settings.WrappedSyncKey is not null;
-        SyncImportCodeButton.IsEnabled = enabled;
+        SyncImportCodeButton.IsEnabled = editableScope;
         SyncNowButton.IsEnabled = enabled;
-        SyncAllNotesRadio.IsEnabled = enabled;
-        SyncSelectedNotesRadio.IsEnabled = enabled;
-        SyncTagRadio.IsEnabled = enabled;
-        SyncChooseNotesButton.IsEnabled = enabled;
+        SyncAllNotesRadio.IsEnabled = editableScope;
+        SyncSelectedNotesRadio.IsEnabled = editableScope;
+        SyncTagRadio.IsEnabled = editableScope;
+        SyncChooseNotesButton.IsEnabled = editableScope;
         SyncTagBox.Visibility = _settings.SyncScope == SyncScopeKind.Tag ? Visibility.Visible : Visibility.Collapsed;
-        SyncTagBox.IsEnabled = enabled;
+        SyncTagBox.IsEnabled = editableScope;
         SyncAutomaticCheck.IsEnabled = enabled;
         SyncIntervalValueBox.IsEnabled = enabled && _settings.SyncAutomatically;
         SyncNewProfileButton.IsEnabled = true;
@@ -1993,7 +2028,8 @@ public partial class SettingsWindow : Window
         else if (string.IsNullOrWhiteSpace(SyncStatusText.Text)) SyncStatusText.Text = Strings.SyncReadyStatus;
         SyncSelectionSummary.Text = _settings.SyncScope == SyncScopeKind.SelectedNotes
             ? Strings.SyncSelectedCount(_settings.SyncNoteIds.Count)
-            : _settings.SyncScope == SyncScopeKind.Tag ? (_settings.SyncTag ?? Strings.SyncChooseTag)
+            : _settings.SyncScope == SyncScopeKind.Tag && _settings.SyncTag is { } tag ? (_coordinator?.TagDisplayName(tag) ?? tag)
+            : _settings.SyncScope == SyncScopeKind.Tag ? Strings.SyncChooseTag
             : Strings.SyncScopeAll;
     }
 

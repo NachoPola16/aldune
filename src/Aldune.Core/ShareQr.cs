@@ -29,6 +29,17 @@ public static class ShareQr
         if (!code.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Not an Aldune profile code.", nameof(code));
 
+        return BuildPayload(code);
+    }
+
+    public static ShareQrResult BuildJoinLink(string link)
+    {
+        if (JoinLink.Find(link) is null) throw new ArgumentException("Not an Aldune join link.", nameof(link));
+        return BuildPayload(link);
+    }
+
+    private static ShareQrResult BuildPayload(string code)
+    {
         try
         {
             using var generator = new QRCodeGenerator();

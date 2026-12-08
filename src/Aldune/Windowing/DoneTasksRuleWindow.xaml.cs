@@ -17,9 +17,10 @@ internal partial class DoneTasksRuleWindow : Window
     private TaskDelayUnit _unit;
     private int _minutes;
 
-    private DoneTasksRuleWindow(CompletedTasksPolicy policy, int delayMinutes)
+    private DoneTasksRuleWindow(CompletedTasksPolicy policy, int delayMinutes, AppSettings? settings)
     {
         InitializeComponent();
+        DefaultSummary.Text = Strings.DoneTasksDeviceSummary(settings);
         // With «Text size» at 130 or 150 % the window grows with it (see ThemeManager.ScaleWindowToText).
         ThemeManager.ScaleWindowToText(this);
         NativeMethods.CloakUntilFirstFrame(this);
@@ -55,9 +56,9 @@ internal partial class DoneTasksRuleWindow : Window
     internal (CompletedTasksPolicy Policy, int Minutes)? Result { get; private set; }
 
     /// <summary>Opens the dialog over <paramref name="owner"/>; returns the new rule, or null if it was cancelled.</summary>
-    public static (CompletedTasksPolicy Policy, int Minutes)? Show(Window owner, CompletedTasksPolicy policy, int delayMinutes)
+    public static (CompletedTasksPolicy Policy, int Minutes)? Show(Window owner, CompletedTasksPolicy policy, int delayMinutes, AppSettings? settings)
     {
-        var dialog = new DoneTasksRuleWindow(policy, delayMinutes) { Owner = owner };
+        var dialog = new DoneTasksRuleWindow(policy, delayMinutes, settings) { Owner = owner };
         dialog.ShowDialog();
         return dialog.Result;
     }

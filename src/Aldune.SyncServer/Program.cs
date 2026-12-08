@@ -4,6 +4,7 @@ using Aldune.SyncServer;
 
 const long MaxObjectBytes = 5_000_000;
 const string SpaceItemKey = "aldune.objects-path";
+const string SpaceNameItemKey = "aldune.space-name";
 
 var builder = WebApplication.CreateBuilder(args);
 // El tope lo aplica Kestrel mientras recibe, no solo el código de abajo: una subida sin
@@ -121,6 +122,7 @@ app.Use(async (context, next) =>
 
         // The token decides the store: every handler below reads its folder from here, never from a shared variable.
         context.Items[SpaceItemKey] = SyncSpaces.ObjectsPath(dataPath, resolved.Value.Name);
+        context.Items[SpaceNameItemKey] = resolved.Value.Name;
     }
 
     await next();
@@ -132,6 +134,14 @@ app.MapGet("/health", () => Results.Ok(new
     format = SyncCompatibility.CurrentFormat,
     minimumFormat = SyncCompatibility.MinimumSupportedFormat
 }));
+
+app.MapGet("/join", JoinPage.Show);
+
+app.MapGet("/api/v1/space", (HttpContext http) =>
+{
+    http.Response.Headers.CacheControl = "no-store";
+    return Results.Json(new { space = http.Items[SpaceNameItemKey] as string });
+});
 
 app.MapGet("/api/v1/objects", (HttpContext http) =>
 {
@@ -361,6 +371,32 @@ if (registry is not null)
         if (Throttled(http, out var refusal)) return refusal!;
         if (!IsAdmin(http)) { Failed(http); return Results.Unauthorized(); }
         return Results.Json(registry.Spaces.Select(s => new { name = s.Name, label = s.Label, createdAt = s.CreatedAt }));
+    });
+
+    // Adds a person to an existing space: the code, once redeemed, gives them a token of their own for it.
+    app.MapPost("/admin/v1/spaces/{name}/invites", (string name, HttpContext http, InviteRequest? request) =>
+    {
+        if (Throttled(http, out var refusal)) return refusal!;
+        if (!IsAdmin(http)) { Failed(http); return Results.Unauthorized(); }
+        var hours = request?.ExpiresInHours is > 0 ? request.ExpiresInHours.Value : 24 * 7;
+        var invite = registry.CreateJoinInvite(name, request?.Label, TimeSpan.FromHours(Math.Min(hours, 24 * 30)));
+        return invite is null ? Results.NotFound() : Results.Json(new { code = invite.Code, expiresAt = invite.ExpiresAt });
+    });
+
+    app.MapGet("/admin/v1/spaces/{name}/members", (string name, HttpContext http) =>
+    {
+        if (Throttled(http, out var refusal)) return refusal!;
+        if (!IsAdmin(http)) { Failed(http); return Results.Unauthorized(); }
+        return registry.Members(name) is { } members
+            ? Results.Json(members.Select(m => new { id = m.Id, label = m.Label, createdAt = m.CreatedAt }))
+            : Results.NotFound();
+    });
+
+    app.MapDelete("/admin/v1/spaces/{name}/members/{id}", (string name, string id, HttpContext http) =>
+    {
+        if (Throttled(http, out var refusal)) return refusal!;
+        if (!IsAdmin(http)) { Failed(http); return Results.Unauthorized(); }
+        return registry.RevokeMember(name, id) ? Results.NoContent() : Results.NotFound();
     });
 
     app.MapDelete("/admin/v1/spaces/{name}", (string name, HttpContext http) =>

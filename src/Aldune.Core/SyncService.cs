@@ -73,12 +73,17 @@ public sealed class SyncService
         }
     }
 
-    public void ImportSyncCode(string code)
+    /// <summary>
+    /// Imports a key or a profile code into the active profile and returns that profile's name afterwards. A profile code carries the name
+    /// of the shared profile: it replaces the active profile's name only while that is still <paramref name="automaticName"/> (the placeholder
+    /// the interface gave a profile created just to import), never a name somebody typed.
+    /// </summary>
+    public string ImportSyncCode(string code, string? automaticName = null)
     {
         if (SyncShareCodeCodec.IsShareCode(code))
         {
-            ImportShareCode(code);
-            return;
+            ImportShareCode(code, automaticName);
+            return SyncProfileStore.GetActive(_settings).Name;
         }
 
         var key = SyncKeyFormat.Decode(code);
@@ -94,9 +99,10 @@ public sealed class SyncService
         {
             CryptographicOperations.ZeroMemory(key);
         }
+        return SyncProfileStore.GetActive(_settings).Name;
     }
 
-    private void ImportShareCode(string code)
+    private void ImportShareCode(string code, string? automaticName)
     {
         var share = SyncShareCodeCodec.Decode(code);
         try
@@ -113,6 +119,11 @@ public sealed class SyncService
                 if (transport != SyncTransportKind.Folder && share.ServerUrl is not null)
                     _settings.SyncServerUrl = share.ServerUrl;
             }
+            if (share.ProfileName is { Length: > 0 } sharedName && automaticName is not null)
+            {
+                var active = SyncProfileStore.GetActive(_settings);
+                if (string.Equals(active.Name, automaticName, StringComparison.Ordinal)) active.Name = sharedName;
+            }
             EnsureDeviceId();
             _persist(_settings);
         }
@@ -127,16 +138,35 @@ public sealed class SyncService
     /// invitation gave, and a sync key generated here, on this device. The key never leaves it: the person shares the profile code later if they
     /// want another device on the same space.
     /// </summary>
-    public SyncProfileSettings JoinWithInvitation(string profileName, string serverUrl, string token)
+    public SyncProfileSettings JoinWithInvitation(string profileName, string serverUrl, string token, string? tag = null, byte[]? key = null)
     {
+        tag = tag?.Trim();
+        if (!string.IsNullOrEmpty(tag)) _repository.CreateTag(tag);
         var profile = SyncProfileStore.Create(_settings, profileName);
         _settings.SyncTransport = SyncTransportKind.Server;
         _settings.SyncServerUrl = serverUrl.Trim();
         _settings.SyncEnabled = true;
         _settings.SyncAutomatically = true;
+        if (!string.IsNullOrWhiteSpace(tag))
+        {
+            _settings.SyncScope = SyncScopeKind.Tag;
+            _settings.SyncTag = tag;
+        }
+        if (key is not null) _settings.WrappedSyncKey = DatabaseKeyProvider.Wrap(key);
         SetServerToken(token);
         CryptographicOperations.ZeroMemory(GetOrCreateKey());
         return profile;
+    }
+
+    /// <summary>Checks an invited space before enabling sync. An empty store cannot establish key ownership.</summary>
+    public static bool CanReadSharedSpace(ISyncTransport transport, string tag, byte[] key)
+    {
+        var objects = transport.ReadAll();
+        if (transport.UnreadableIds.Count > 0) return false;
+        if (objects.Count == 0) return true;
+        var classified = ClassifyRemote(objects, key);
+        return classified.Readable.Count == objects.Count && classified.Readable.All(item => item.Envelope.Tombstone ||
+            SyncEnvelopeCodec.DecryptNote(item.Envelope, key).Tags.Contains(tag, StringComparer.OrdinalIgnoreCase));
     }
 
     public string GetServerToken()

@@ -1,4 +1,5 @@
-﻿using System.Net.Http;
+﻿using System.Security.Cryptography;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -15,17 +16,19 @@ namespace Aldune.Windowing;
 /// </summary>
 internal partial class InviteWindow : Window
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    private static readonly HttpClient Http = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(20) };
     private readonly bool _owner;
     private readonly string _serverUrl;
-    private readonly Func<string, string, string>? _join;
+    private readonly Action<string, string, SyncShareCodeData?>? _join;
+    private readonly Func<string, string, string, Task<string?>>? _create;
     private bool _busy;
     private bool _created;
 
     /// <summary>Qué se pidió al cerrar: el perfil nuevo en el modo «unirse» (para que la ventana de ajustes lo recargue).</summary>
     public bool Joined { get; private set; }
 
-    private InviteWindow(bool owner, string serverUrl, Func<string, string, string>? join)
+    private InviteWindow(bool owner, string serverUrl, Action<string, string, SyncShareCodeData?>? join,
+        Func<string, string, string, Task<string?>>? create = null, bool createSpace = false, string? initialLink = null)
     {
         InitializeComponent();
         ThemeManager.ScaleWindowToText(this);
@@ -33,6 +36,8 @@ internal partial class InviteWindow : Window
         _owner = owner;
         _serverUrl = serverUrl;
         _join = join;
+        _create = create;
+        Closing += (_, args) => args.Cancel = _busy && !Joined;
         CloseButton.Content = Strings.DialogCancel;
 
         if (owner)
@@ -45,12 +50,21 @@ internal partial class InviteWindow : Window
             SecondLabel.Text = Strings.InviteLabelLabel;
             LabelPanel.Visibility = Visibility.Visible;
             ActionButton.Content = Strings.InviteCreateAction;
+            if (createSpace)
+            {
+                Title = TitleText.Text = Strings.SharedSpaceCreate;
+                HintText.Text = Strings.SharedSpaceCreateHint;
+                SecondLabel.Text = Strings.SharedSpaceName;
+                ServerPanel.Visibility = Visibility.Visible;
+                ServerInput.Text = serverUrl;
+            }
         }
         else
         {
             Title = TitleText.Text = Strings.InviteJoinTitle;
-            HintText.Text = Strings.InviteJoinHint;
+            HintText.Text = Strings.SharedSpaceJoinHint;
             FirstLabel.Text = Strings.InviteJoinLabel;
+            FirstInput.Text = initialLink ?? string.Empty;
             ActionButton.Content = Strings.InviteJoinAction;
         }
 
@@ -62,9 +76,9 @@ internal partial class InviteWindow : Window
     }
 
     /// <summary>Quien recibe: pega la invitación. <paramref name="join"/> recibe (dirección, token) y crea el perfil; devuelve su nombre.</summary>
-    public static bool ShowJoin(Window owner, Func<string, string, string> join)
+    public static bool ShowJoin(Window owner, Action<string, string, SyncShareCodeData?> join, string? link = null)
     {
-        var window = Create(owner, new InviteWindow(false, string.Empty, join));
+        var window = Create(owner, new InviteWindow(false, string.Empty, join, initialLink: link));
         window.ShowDialog();
         return window.Joined;
     }
@@ -72,6 +86,43 @@ internal partial class InviteWindow : Window
     /// <summary>Quien aloja: crea una invitación para <paramref name="serverUrl"/> (la del perfil activo).</summary>
     public static void ShowCreate(Window owner, string serverUrl) =>
         Create(owner, new InviteWindow(true, serverUrl, null)).ShowDialog();
+
+    public static bool ShowCreateSpace(Window owner, string serverUrl, SyncService sync)
+    {
+        var window = Create(owner, new InviteWindow(true, serverUrl, null, async (server, admin, name) =>
+        {
+            name = name.Trim();
+            if (name.Length == 0) throw new InviteException(InviteFailure.InvalidCode);
+            var invitation = await SyncInviteClient.CreateAsync(Http, server, admin, name);
+            if (!SyncInvite.TryParse(invitation, out _, out var code)) throw new InviteException(InviteFailure.Server);
+            var (token, space) = await SyncInviteClient.RedeemWithSpaceAsync(Http, server, code);
+            if (!SyncInvite.IsRegisteredSpace(space)) throw new InviteException(InviteFailure.NotSupported);
+            sync.JoinWithInvitation(name, server, token, $"space-{space}");
+            return null;
+        }, createSpace: true));
+        window.ShowDialog();
+        return window.Joined;
+    }
+
+    public static void ShowShareSpace(Window owner, string serverUrl, string memberToken, string profileCode) =>
+        Create(owner, new InviteWindow(true, serverUrl, null, async (server, admin, label) =>
+        {
+            var share = SyncShareCodeCodec.Decode(profileCode);
+            try
+            {
+                var space = await SyncInviteClient.GetRegisteredSpaceAsync(Http, server, memberToken);
+                if (!string.Equals(share.Tag, $"space-{space}", StringComparison.OrdinalIgnoreCase))
+                    throw new InviteException(InviteFailure.NotSupported);
+                if (!await CanReadSpace(server, memberToken, $"space-{space}", share.Key))
+                    throw new InviteException(InviteFailure.SpaceUnreadable);
+                var invite = await SyncInviteClient.CreateSpaceInviteAsync(Http, server, space, admin, label);
+                return JoinLink.Build(profileCode, invite, server);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(share.Key);
+            }
+        })).ShowDialog();
 
     private static InviteWindow Create(Window owner, InviteWindow window)
     {
@@ -120,6 +171,10 @@ internal partial class InviteWindow : Window
         {
             ShowStatus(Message(ex.Failure), error: true);
         }
+        catch (FormatException) when (!_owner)
+        {
+            ShowStatus(Strings.InviteErrPaste, error: true);
+        }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             ShowStatus(Strings.InviteErrServer, error: true);
@@ -133,18 +188,33 @@ internal partial class InviteWindow : Window
 
     private async Task CreateInvitation()
     {
-        if (string.IsNullOrWhiteSpace(_serverUrl) || AdminInput.Password.Trim().Length == 0)
+        var server = ServerPanel.Visibility == Visibility.Visible ? ServerInput.Text.Trim() : _serverUrl;
+        if (_create is not null && !IsSharedSpaceServer(server))
+        {
+            ShowStatus(Strings.SharedSpaceServer, error: true);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(server) || AdminInput.Password.Trim().Length == 0)
         {
             ShowStatus(Strings.InviteErrNeedAdmin, error: true);
             return;
         }
 
-        if (!ConfirmCleartext(_serverUrl)) return;
-        var text = await SyncInviteClient.CreateAsync(Http, _serverUrl, AdminInput.Password, LabelInput.Text);
+        if (!ConfirmCleartext(server)) return;
+        var text = _create is null
+            ? await SyncInviteClient.CreateAsync(Http, server, AdminInput.Password, LabelInput.Text)
+            : await _create(server, AdminInput.Password, LabelInput.Text);
+        if (text is null)
+        {
+            Joined = true;
+            Close();
+            return;
+        }
         ResultBox.Text = text;
         ResultPanel.Visibility = Visibility.Visible;
         FirstLabel.Visibility = AdminInput.Visibility = LabelPanel.Visibility = Visibility.Collapsed;
-        HintText.Text = Strings.InviteCreatedHint;
+        HintText.Text = _create is null ? Strings.InviteCreatedHint : Strings.SharedSpaceLinkHint;
+        if (_create is not null) QrButton.Visibility = Visibility.Visible;
         ActionButton.Content = Strings.Copy;
         CloseButton.Content = Strings.DialogOk;
         _created = true;
@@ -153,17 +223,67 @@ internal partial class InviteWindow : Window
 
     private async Task JoinServer()
     {
-        if (!SyncInvite.TryParse(FirstInput.Text, out var url, out var code))
+        var link = JoinLink.Find(FirstInput.Text);
+        if (!SyncInvite.TryParse(link?.Invitation ?? FirstInput.Text, out var url, out var code))
         {
             ShowStatus(Strings.InviteErrPaste, error: true);
             return;
         }
 
-        if (!ConfirmCleartext(url)) return;
-        var token = await SyncInviteClient.RedeemAsync(Http, url, code);
-        _join!(url, token);
-        Joined = true;
-        Close();
+        SyncShareCodeData? share = null;
+        try
+        {
+            if (link?.ProfileCode is { } profileCode)
+            {
+                share = SyncShareCodeCodec.Decode(profileCode);
+                if (share.Scope != SyncScopeKind.Tag || !SyncInvite.IsSharedSpaceTag(share.Tag) || !SyncInvite.IsCleanOrigin(url) ||
+                    share.Transport != SyncTransportKind.Server || !SameServer(share.ServerUrl, url))
+                {
+                    ShowStatus(Strings.InviteErrPaste, error: true);
+                    return;
+                }
+                if (AppDialog.Show(this, Strings.SharedSpaceJoinConfirm(share.ProfileName ?? share.Tag!, share.Tag!, url),
+                        Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            }
+
+            if (!ConfirmCleartext(url)) return;
+            var (token, space) = await SyncInviteClient.RedeemWithSpaceAsync(Http, url, code);
+            if (share is { Tag: { } tag } && (!SyncInvite.IsRegisteredSpace(space) ||
+                !string.Equals(tag, $"space-{space}", StringComparison.OrdinalIgnoreCase) ||
+                !await CanReadSpace(url, token, tag, share.Key)))
+                throw new InviteException(InviteFailure.SpaceUnreadable);
+            _join!(url, token, share);
+            Joined = true;
+            Close();
+        }
+        finally
+        {
+            if (share is not null) CryptographicOperations.ZeroMemory(share.Key);
+        }
+    }
+
+    internal static bool IsSharedSpaceServer(string url) => SyncInvite.IsCleanOrigin(url);
+
+    private static async Task<bool> CanReadSpace(string url, string token, string tag, byte[] key)
+    {
+        using var transport = new HttpSyncTransport(url, token);
+        return await Task.Run(() => SyncService.CanReadSharedSpace(transport, tag, key));
+    }
+
+    private static bool SameServer(string? profileUrl, string inviteUrl) =>
+        Uri.TryCreate(profileUrl?.TrimEnd('/'), UriKind.Absolute, out var profile) &&
+        Uri.TryCreate(inviteUrl.TrimEnd('/'), UriKind.Absolute, out var invite) &&
+        string.Equals(profile.AbsoluteUri, invite.AbsoluteUri, StringComparison.Ordinal);
+
+    private void OnQrClick(object sender, RoutedEventArgs e)
+    {
+        var qr = ShareQr.BuildJoinLink(ResultBox.Text);
+        if (qr.TooLarge)
+        {
+            ShowStatus(Strings.QrTooLargeStatus, error: true);
+            return;
+        }
+        new ShareQrWindow(this, qr, sharedSpace: true).ShowDialog();
     }
 
     /// <summary>The admin token and the one-use code travel with these calls: over plain http outside the home network the person must say so explicitly.</summary>
@@ -184,6 +304,7 @@ internal partial class InviteWindow : Window
     private static string Message(InviteFailure failure) => failure switch
     {
         InviteFailure.InvalidCode => Strings.InviteErrInvalid,
+        InviteFailure.SpaceUnreadable => Strings.SharedSpaceCannotRead,
         InviteFailure.Offline => Strings.InviteErrOffline,
         InviteFailure.NotAllowed => Strings.InviteErrNotAllowed,
         InviteFailure.NotSupported => Strings.InviteErrNotSupported,

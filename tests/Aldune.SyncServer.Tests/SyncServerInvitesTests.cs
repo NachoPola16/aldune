@@ -136,6 +136,62 @@ public sealed class SyncServerInvitesTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_dataDir, "spaces", name, "objects", $"{id:N}.json")));
     }
 
+    private async Task<string> JoinCode(string space, string label)
+    {
+        using var admin = Client(Admin);
+        using var response = await admin.PostAsJsonAsync($"/admin/v1/spaces/{space}/invites", new { label });
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString()!;
+    }
+
+    [Fact]
+    public async Task PeopleWhoJoinASpaceShareItsFilesAndEachCanBeRevoked()
+    {
+        Start();
+        var (_, ownerToken) = await Redeem(await NewCode("Familia"));
+        using var admin = Client(Admin);
+        var space = (await (await admin.GetAsync("/admin/v1/spaces")).Content.ReadFromJsonAsync<JsonElement>())[0].GetProperty("name").GetString()!;
+        var (_, momToken) = await Redeem(await JoinCode(space, "Mamá"));
+        var (_, dadToken) = await Redeem(await JoinCode(space, "Papá"));
+        using var owner = Client(ownerToken);
+        using var mom = Client(momToken);
+        using var dad = Client(dadToken);
+        var id = Guid.NewGuid();
+
+        foreach (var member in new[] { owner, mom, dad })
+        {
+            var identity = await member.GetFromJsonAsync<JsonElement>("/api/v1/space");
+            Assert.Equal(space, identity.GetProperty("space").GetString());
+        }
+
+        // What mom writes, dad and the owner read: it is one store.
+        Assert.Equal(HttpStatusCode.NoContent, (await mom.PutAsync($"/api/v1/objects/{id}", Json(Envelope(id)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await dad.GetAsync($"/api/v1/objects/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync($"/api/v1/objects/{id}")).StatusCode);
+
+        var members = await (await admin.GetAsync($"/admin/v1/spaces/{space}/members")).Content.ReadFromJsonAsync<JsonElement>();
+        var momId = members.EnumerateArray().Single(m => m.GetProperty("label").GetString() == "Mamá").GetProperty("id").GetString();
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/admin/v1/spaces/{space}/members/{momId}")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await mom.GetAsync("/api/v1/objects")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await mom.GetAsync("/api/v1/space")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await dad.GetAsync($"/api/v1/objects/{id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task OnlyTheAdminTokenAddsPeopleToASpaceAndAnUnknownSpaceIs404()
+    {
+        Start();
+        await Redeem(await NewCode());
+        using var stranger = Client("not-the-admin-token");
+        using var admin = Client(Admin);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await stranger.PostAsJsonAsync("/admin/v1/spaces/u-00000000/invites", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await stranger.GetAsync("/admin/v1/spaces/u-00000000/members")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsJsonAsync("/admin/v1/spaces/u-00000000/invites", new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("/admin/v1/spaces/u-00000000/members")).StatusCode);
+    }
+
     [Fact]
     public async Task TheSpaceLimitStopsFurtherInvitations()
     {

@@ -266,7 +266,8 @@ Notes are encrypted before they leave the device; the store only sees ids, dates
 | Scope | **All notes**, **Selected notes** (with **Choose notes…**) or **Notes with a tag**. The selection stays on this device. |
 | Store | **Shared folder / NAS** (**Browse…**), **Self-hosted server** (Server URL, Access token), **WebDAV / Nextcloud** (URL, Username, Password; prefer an app password). A warning appears for `http://` outside your local network. |
 | Sync the look with this profile | Look and colours follow you across devices on this profile; language, text size, shortcuts and the dock stay per device. |
-| **I have an invitation…** | Join a shared server with an invitation from its owner (you get your own private space). |
+| **Create shared space…** | Create a space for specific notes with the server administrator's token. Use **Invite someone…** for the selected space to generate a link and QR code. |
+| **I have an invitation…** | Open a shared space link or use a private invitation from the server owner. |
 | **Invite someone…** | Create a one-use invitation on your server (asks for the admin token each time). |
 | **People on this server…** | List the spaces made from invitations and revoke one. |
 | Device sync code, **Generate / copy**, **Share profile**, **Show QR**, **Import code** | The code carries the encryption key (treat it like a password) but never the access token. **Show QR** displays it for 2 minutes for the phone to scan. |

@@ -1206,6 +1206,15 @@
                                     Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
 
+                        <TextBlock Text="{x:Static res:Strings.SharedSpaces}" Foreground="{DynamicResource AlduneTextStrongBrush}"
+                                   FontWeight="SemiBold" Margin="0,10,0,6" />
+                        <WrapPanel>
+                            <Button Content="{x:Static res:Strings.SharedSpaceCreate}" Click="OnSyncCreateSpaceClick"
+                                    Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                            <Button Content="{x:Static res:Strings.SharedSpaceInvite}" Click="OnSyncInviteToSpaceClick"
+                                    Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                        </WrapPanel>
+
                         <TextBlock Text="{x:Static res:Strings.SyncCodeLabel}" Foreground="{DynamicResource AlduneTextBrush}"
                                    Margin="0,12,0,0" />
                         <TextBox x:Name="SyncCodeBox" AutomationProperties.Name="{x:Static res:Strings.SyncCodeLabel}" Margin="0,6,0,0"

@@ -1,4 +1,8 @@
-﻿using Aldune.Core;
+﻿using System.Diagnostics;
+using System.IO;
+using System.IO.Pipes;
+using System.Text;
+using Aldune.Core;
 
 namespace Aldune.Interop;
 
@@ -18,6 +22,9 @@ internal sealed class SingleInstance : IDisposable
     private readonly Mutex _mutex;
     private readonly EventWaitHandle _activate;
     private readonly EventWaitHandle _quit;
+    private readonly CancellationTokenSource _stopLinks = new();
+    private const int MaxJoinLinkBytes = 8192;
+    private static readonly string JoinPipeName = GetJoinPipeName();
     private RegisteredWaitHandle? _registration;
     private RegisteredWaitHandle? _quitRegistration;
 
@@ -29,7 +36,7 @@ internal sealed class SingleInstance : IDisposable
     }
 
     /// <summary>La instancia, si es la primera; null si ya había otra (a la que se ha avisado).</summary>
-    internal static SingleInstance? TryAcquire()
+    internal static SingleInstance? TryAcquire(string? joinLink = null)
     {
         var mutex = new Mutex(initiallyOwned: false, BrandIdentity.SingleInstanceMutexName);
         bool owned;
@@ -49,7 +56,7 @@ internal sealed class SingleInstance : IDisposable
         // Deja que la primera se ponga delante: sin permiso, Windows no le deja traer el gestor al
         // frente desde segundo plano y se quedaba parpadeando en la barra de tareas.
         AllowSetForegroundWindow(AnyProcess);
-        activate.Set();
+        if (joinLink is null || !TryForwardJoinLink(joinLink)) activate.Set();
         activate.Dispose();
         mutex.Dispose();
         return null;
@@ -73,6 +80,56 @@ internal sealed class SingleInstance : IDisposable
             _quit, (_, _) => onQuit(), null, Timeout.Infinite, executeOnlyOnce: true);
     }
 
+    private static string GetJoinPipeName()
+    {
+        using var process = Process.GetCurrentProcess();
+        return BrandIdentity.SingleInstanceMutexName + ".Join." + process.SessionId;
+    }
+
+    private static bool TryForwardJoinLink(string link)
+    {
+        try
+        {
+            using var pipe = new NamedPipeClientStream(".", JoinPipeName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
+            pipe.Connect(3000);
+            pipe.Write(Encoding.UTF8.GetBytes(link));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    internal void ListenForJoinLinks(Action<string> onLink)
+    {
+        var stopping = _stopLinks.Token;
+        _ = Task.Run(async () =>
+        {
+            while (!stopping.IsCancellationRequested)
+            {
+                try
+                {
+                    using var pipe = new NamedPipeServerStream(JoinPipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte,
+                        PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                    await pipe.WaitForConnectionAsync(stopping);
+                    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+                    deadline.CancelAfter(TimeSpan.FromSeconds(3));
+                    var buffer = new byte[MaxJoinLinkBytes + 1];
+                    var length = await pipe.ReadAtLeastAsync(buffer, buffer.Length, false, deadline.Token);
+                    if (length > MaxJoinLinkBytes) continue;
+                    var link = Encoding.UTF8.GetString(buffer, 0, length);
+                    if (JoinLink.Find(link) is not null) onLink(link);
+                }
+                catch (Exception ex) when (ex is IOException or OperationCanceledException or UnauthorizedAccessException)
+                {
+                    if (!stopping.IsCancellationRequested)
+                        await Task.Delay(TimeSpan.FromMilliseconds(100));
+                }
+            }
+        });
+    }
+
     private const int AnyProcess = -1;
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -80,6 +137,8 @@ internal sealed class SingleInstance : IDisposable
 
     public void Dispose()
     {
+        _stopLinks.Cancel();
+        _stopLinks.Dispose();
         _registration?.Unregister(null);
         _quitRegistration?.Unregister(null);
         _activate.Dispose();

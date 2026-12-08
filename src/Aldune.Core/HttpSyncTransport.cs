@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Headers;
+﻿using System.Collections.Concurrent;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace Aldune.Core;
@@ -38,6 +39,8 @@ public sealed class HttpSyncTransport : ISyncTransport, ILookStore, IDisposable
 
     internal long MaxResponseBufferSize => _client.MaxResponseContentBufferSize;
 
+    public IReadOnlyCollection<Guid> UnreadableIds { get; private set; } = Array.Empty<Guid>();
+
     public IReadOnlyList<SyncRemoteObject> ReadAll()
     {
         using var listResponse = _client.GetAsync(BuildUri("api/v1/objects")).GetAwaiter().GetResult();
@@ -45,15 +48,22 @@ public sealed class HttpSyncTransport : ISyncTransport, ILookStore, IDisposable
         var descriptors = listResponse.Content.ReadFromJsonAsync<List<SyncObjectDescriptor>>()
             .GetAwaiter().GetResult() ?? new List<SyncObjectDescriptor>();
 
-        return ParallelDownload.Run(descriptors, async descriptor =>
+        var unreadable = new ConcurrentBag<Guid>();
+        var objects = ParallelDownload.Run(descriptors, async descriptor =>
         {
             using var response = await _client.GetAsync(BuildUri($"api/v1/objects/{descriptor.NoteId:N}")).ConfigureAwait(false);
             EnsureSuccess(response);
             var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
             try { return new SyncRemoteObject(SyncEnvelopeCodec.Deserialize(bytes), bytes); }
             catch (UnsupportedFormatException) { throw; } // newer format: stop the pass ("update Aldune"), do not mistake it for damage
-            catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException) { return null; } // one damaged object must not fail the pass
+            catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException)
+            {
+                unreadable.Add(descriptor.NoteId);
+                return null;
+            }
         });
+        UnreadableIds = unreadable.ToArray();
+        return objects;
     }
 
     public void Write(SyncEnvelope envelope)
