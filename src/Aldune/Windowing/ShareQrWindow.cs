@@ -26,7 +26,7 @@ internal sealed class ShareQrWindow : Window
     private readonly TextBlock _countdown = new();
     private int _remaining = LifetimeSeconds;
 
-    public ShareQrWindow(Window owner, ShareQrResult qr)
+    public ShareQrWindow(Window owner, ShareQrResult qr, bool sharedSpace = false)
     {
         if (qr.Modules is null) throw new ArgumentException("There is no QR to show.", nameof(qr));
 
@@ -54,7 +54,7 @@ internal sealed class ShareQrWindow : Window
         RenderOptions.SetEdgeMode(image, EdgeMode.Aliased);
         panel.Children.Add(new Border { Background = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, Child = image });
 
-        panel.Children.Add(Text(Strings.QrWindowWarning, 12, "AlduneHintBrush", new Thickness(0, 12, 0, 0)));
+        panel.Children.Add(Text(sharedSpace ? Strings.SharedSpaceLinkHint : Strings.QrWindowWarning, 12, "AlduneHintBrush", new Thickness(0, 12, 0, 0)));
         _countdown.FontSize = 12;
         _countdown.Margin = new Thickness(0, 6, 0, 12);
         _countdown.SetResourceReference(TextBlock.ForegroundProperty, "AlduneHintBrush");

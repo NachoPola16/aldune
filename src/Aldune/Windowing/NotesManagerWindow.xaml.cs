@@ -698,7 +698,7 @@ public partial class NotesManagerWindow : Window
         }
 
         _tagEditRow = row;
-        ManagerTagPanel.Bind(_repository, row.Note);
+        ManagerTagPanel.Bind(_repository, row.Note, _coordinator.TagDisplayName);
 
         TagEditorPopup.PlacementTarget = button;
         _tagEditorToggle.SetTrigger(button);

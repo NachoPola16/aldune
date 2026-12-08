@@ -2065,6 +2065,7 @@ public partial class NoteWindow : Window
         UncheckAllButton.Visibility = listActions;
         RemoveCheckedButton.Visibility = listActions;
         UpdateLinkedMenu();
+        UpdateDoneTasksPolicyButton();
         FitActionsMenu();
         ActionsPopup.IsOpen = true;
     }
@@ -2287,7 +2288,7 @@ public partial class NoteWindow : Window
         Flush();
         ActionsPopup.IsOpen = false;
         var (policy, minutes) = CurrentCompletedRule();
-        if (DoneTasksRuleWindow.Show(this, policy, minutes) is not { } rule) return;
+        if (DoneTasksRuleWindow.Show(this, policy, minutes, _settings) is not { } rule) return;
         _note.CompletedTasks = rule.Policy;
         _note.CompletedTasksDelayMinutes = rule.Minutes;
         _repository.SetCompletedTasksPolicy(_note.Id, rule.Policy, rule.Minutes);
@@ -2307,8 +2308,11 @@ public partial class NoteWindow : Window
         }).Show();
     }
 
-    private void UpdateDoneTasksPolicyButton() =>
-        DoneTasksPolicyButton.Content = Strings.DoneTasksPolicyLabel(CurrentCompletedRule().Policy, CurrentCompletedRule().Minutes);
+    private void UpdateDoneTasksPolicyButton()
+    {
+        var (policy, minutes) = CurrentCompletedRule();
+        DoneTasksPolicyButton.Content = Strings.DoneTasksPolicyLabel(policy, minutes, _settings);
+    }
 
     /// <summary>
     /// The done-tasks policy as stored now. It is chosen per note and travels by sync, so another device can change it while this window stays open;
@@ -2873,7 +2877,7 @@ public partial class NoteWindow : Window
 
     private void OnTagsClick(object sender, RoutedEventArgs e)
     {
-        NoteTagPanel.Bind(_repository, _note);
+        NoteTagPanel.Bind(_repository, _note, _coordinator.TagDisplayName);
         ActionsPopup.IsOpen = false;
         TagsPopup.IsOpen = true;
         TagsPopup.Focus();

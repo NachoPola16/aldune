@@ -878,6 +878,10 @@ public sealed class AppCoordinator
         RaiseAppWindow(_notesManagerWindow);
     }
 
+    internal string TagDisplayName(string tag) =>
+        _settings?.SyncProfiles?.FirstOrDefault(profile => profile.SyncEnabled && profile.SyncScope == SyncScopeKind.Tag &&
+            string.Equals(profile.SyncTag, tag, StringComparison.OrdinalIgnoreCase))?.Name ?? tag;
+
     public IReadOnlyList<string> GetSyncTags() => _repository.GetAllTags();
     /// <summary>
     /// Abre el gestor sin que lo pida un dock — desde el menu de la bandeja. Se coloca sobre el
@@ -1644,6 +1648,12 @@ public sealed class AppCoordinator
     {
         if (uniform) OpenSettings("Notes", "UniformColorCheck");
         else OpenSettings("Appearance");
+    }
+
+    internal void OpenJoinLink(string link)
+    {
+        OpenSettings("Sync");
+        _settingsWindow?.OpenJoinLink(link);
     }
 
     /// <summary>Abre Ajustes (o la trae al frente), en <paramref name="page"/> si se indica: por

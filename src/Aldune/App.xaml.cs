@@ -68,13 +68,18 @@ public partial class App : Application
         var inbox = Path.Combine(ResolveAppDataDirectory(), "inbox");
         if (filesToOpen.Count > 0) OpenRequestInbox.Post(inbox, filesToOpen);
 
-        _singleInstance = SingleInstance.TryAcquire();
+        var joinLink = e.Args.FirstOrDefault(arg => arg.StartsWith("aldune://join#", StringComparison.OrdinalIgnoreCase) &&
+            JoinLink.Find(arg) is not null);
+        _singleInstance = SingleInstance.TryAcquire(joinLink);
         if (_singleInstance is null)
         {
             // Ya hay una Aldune en marcha y se le acaba de avisar: ella abre el gestor de notas.
             Shutdown(0);
             return;
         }
+
+        _singleInstance.ListenForJoinLinks(link => Dispatcher.BeginInvoke(() => _coordinator?.OpenJoinLink(link)));
+        if (joinLink is not null) Dispatcher.BeginInvoke(() => _coordinator?.OpenJoinLink(joinLink));
 
         DarkTextContextMenu.Register();
 

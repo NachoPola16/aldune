@@ -98,7 +98,14 @@
             </Grid>
 
             <StackPanel Margin="0,14,0,0">
-                <RadioButton x:Name="DefaultRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Content="{x:Static res:Strings.DoneRuleDefault}" Checked="OnChoiceChanged" />
+                <RadioButton x:Name="DefaultRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Checked="OnChoiceChanged"
+                             AutomationProperties.Name="{x:Static res:Strings.DoneRuleDefault}"
+                             AutomationProperties.HelpText="{Binding Text, ElementName=DefaultSummary}">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static res:Strings.DoneRuleDefault}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="DefaultSummary" Margin="0,3,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </RadioButton>
                 <RadioButton x:Name="KeepRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Content="{x:Static res:Strings.DoneRuleKeep}" Checked="OnChoiceChanged" />
                 <RadioButton x:Name="EndRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Content="{x:Static res:Strings.DoneRuleEnd}" Checked="OnChoiceChanged" />
                 <RadioButton x:Name="DeleteRadio" GroupName="DoneRule" Style="{StaticResource RuleRadioStyle}" Content="{x:Static res:Strings.DoneRuleDelete}" Checked="OnChoiceChanged" />

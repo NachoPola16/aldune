@@ -17,6 +17,7 @@ public partial class TagAssignmentPanel : UserControl
 {
     private NotesRepository? _repository;
     private Note? _note;
+    private Func<string, string>? _tagDisplayName;
 
     public TagAssignmentPanel()
     {
@@ -26,10 +27,11 @@ public partial class TagAssignmentPanel : UserControl
     /// <summary>Si se ha guardado algún cambio desde el último <see cref="Bind"/>.</summary>
     internal bool Changed { get; private set; }
 
-    internal void Bind(NotesRepository repository, Note note)
+    internal void Bind(NotesRepository repository, Note note, Func<string, string> tagDisplayName)
     {
         _repository = repository;
         _note = note;
+        _tagDisplayName = tagDisplayName;
         Changed = false;
         NewTagBox.Text = string.Empty;
         Render();
@@ -46,7 +48,7 @@ public partial class TagAssignmentPanel : UserControl
         {
             var checkBox = new CheckBox
             {
-                Content = tag,
+                Content = _tagDisplayName?.Invoke(tag) ?? tag,
                 Tag = tag,
                 IsChecked = _note.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase),
                 Margin = new Thickness(0, 0, 0, 8),

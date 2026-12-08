@@ -609,7 +609,7 @@ public static class Strings
     public static string DoneTasksMoveToEnd => T("Done tasks: move to the bottom", "Tareas hechas: bajan al final",
         "Erledigte Aufgaben: wandern nach unten", "Tâches faites : descendent en bas", "Tarefas feitas: descem para o fim", "Attività completate: vanno in fondo", "完了したタスク: 末尾に移動", "已完成任务：移到底部");
     // The rule of a note: «delete after» is its own delay and acts on every device that has the note (policy 3, see CompletedTasksPolicy).
-    public static string DoneTasksPolicyLabel(Aldune.Core.CompletedTasksPolicy policy, int delayMinutes = 0)
+    public static string DoneTasksPolicyLabel(Aldune.Core.CompletedTasksPolicy policy, int delayMinutes, Aldune.Core.AppSettings? settings)
     {
         var (resolved, minutes) = Aldune.Core.CompletedTasksPolicyRules.Resolve(policy, delayMinutes);
         return resolved switch
@@ -617,19 +617,34 @@ public static class Strings
             Aldune.Core.CompletedTasksPolicy.KeepInPlace => DoneTasksKeepInPlace,
             Aldune.Core.CompletedTasksPolicy.MoveToEnd => DoneTasksMoveToEnd,
             Aldune.Core.CompletedTasksPolicy.DeleteAfterDelay => DoneTasksDeleteAfter(minutes),
-            _ => DoneTasksFollowSettings
+            _ => $"{DoneTasksFollowSettings} ({DoneTasksDeviceSummary(settings)})"
         };
+    }
+    public static string DoneTasksDeviceSummary(Aldune.Core.AppSettings? settings)
+    {
+        var order = settings?.MoveCompletedTasksToEnd == true ? DoneRuleEnd : DoneRuleKeep;
+        if (settings?.AutoHideCompletedTasks != true) return order;
+
+        var delay = DoneDelayText(settings.AutoHideCompletedTasksDelayValue, settings.AutoHideCompletedTasksDelayUnit);
+        return T($"{order} · delete after {delay}", $"{order} · se borran tras {delay}", $"{order} · Löschen nach {delay}",
+            $"{order} · suppression après {delay}", $"{order} · apagar após {delay}", $"{order} · elimina dopo {delay}",
+            $"{order}・{delay}後に削除", $"{order} · {delay}后删除");
     }
     /// <summary>A note delay as short text, in the largest exact unit: «3 h», «2 d», «1 w».</summary>
     public static string DoneDelayText(int minutes)
     {
-        var (v, unit) = Aldune.Core.CompletedTasksPolicyRules.SplitNoteDelay(minutes);
+        var (value, unit) = Aldune.Core.CompletedTasksPolicyRules.SplitNoteDelay(minutes);
+        return DoneDelayText(value, unit);
+    }
+    private static string DoneDelayText(int v, Aldune.Core.TaskDelayUnit unit)
+    {
         // A no-break space keeps the number with its unit when the notice wraps («after 3 / h»).
         return (unit switch
         {
             Aldune.Core.TaskDelayUnit.Weeks => T($"{v} w", $"{v} sem", $"{v} Wochen", $"{v} sem", $"{v} sem", $"{v} sett", $"{v} 週間", $"{v} 周"),
-            Aldune.Core.TaskDelayUnit.Days => T($"{v} d", $"{v} d", $"{v} Tage", $"{v} j", $"{v} d", $"{v} gg", $"{v} 日", $"{v} 天"),
-            _ => T($"{v} h", $"{v} h", $"{v} Std.", $"{v} h", $"{v} h", $"{v} h", $"{v} 時間", $"{v} 小时")
+            Aldune.Core.TaskDelayUnit.Minutes => T($"{v} min", $"{v} min", $"{v} Min.", $"{v} min", $"{v} min", $"{v} min", $"{v} 分", $"{v} 分钟"),
+            Aldune.Core.TaskDelayUnit.Hours => T($"{v} h", $"{v} h", $"{v} Std.", $"{v} h", $"{v} h", $"{v} h", $"{v} 時間", $"{v} 小时"),
+            _ => T($"{v} d", $"{v} d", $"{v} Tage", $"{v} j", $"{v} d", $"{v} gg", $"{v} 日", $"{v} 天")
         }).Replace(' ', ' ');
     }
     public static string DoneTasksDeleteAfter(int minutes)
@@ -1115,6 +1130,26 @@ public static class Strings
         "Correzioni: la rotellina del dock non scorre più le viste a tutta velocità con un trackpad, una nota mantiene dimensione e posizione dopo lo spegnimento e l'accensione di un monitor, e il rilevamento dei monitor è più robusto.",
         "修正: トラックパッドでドックのホイール操作がビューを一気に飛ばさなくなり、モニターをオフ/オンしてもノートのサイズと位置が保たれ、モニターの検出がより堅牢になりました。",
         "修复：使用触控板时，停靠栏滚轮不再一下划过多个视图；关闭再开启显示器后，便笺会保持原有大小和位置；显示器检测也更加稳健。");
+    public static string WhatsNew360Spaces => T(
+        "Shared spaces: invite people with a link or QR code.",
+        "Espacios compartidos: invita a otras personas con un enlace o un QR.",
+        "Gemeinsame Bereiche: Lade andere per Link oder QR-Code ein.",
+        "Espaces partagés : invitez d’autres personnes par lien ou code QR.",
+        "Espaços compartilhados: convide pessoas por link ou código QR.",
+        "Spazi condivisi: invita altre persone tramite link o codice QR.",
+        "共有スペース：リンクやQRコードでほかの人を招待できます。",
+        "共享空间：通过链接或二维码邀请他人。");
+
+    public static string WhatsNew360Tasks => T(
+        "See which device settings a note uses for done tasks.",
+        "Consulta qué ajustes aplica el dispositivo a las tareas hechas de cada nota.",
+        "Sieh nach, welche Geräteeinstellungen eine Notiz für erledigte Aufgaben verwendet.",
+        "Voyez les réglages de l’appareil qui s’appliquent aux tâches terminées d’une note.",
+        "Veja quais configurações do dispositivo se aplicam às tarefas concluídas de cada nota.",
+        "Vedi quali impostazioni del dispositivo si applicano alle attività completate di ogni nota.",
+        "ノートの完了済みタスクに適用される端末設定を確認できます。",
+        "查看便笺的已完成任务所用的设备设置。");
+
     public static string WhatsNew351Fix => T(
         "Fix: Aldune no longer closes by itself now and then, most often after a monitor change or a remote session.",
         "Arreglo: Aldune ya no se cierra solo de vez en cuando, sobre todo tras un cambio de monitores o una sesión remota.",
@@ -1457,6 +1492,17 @@ public static class Strings
         "Oculta o dock automaticamente sobre qualquer janela em tela cheia real — jogos, vídeos, apresentações. Não afeta janelas normais maximizadas (como um navegador com abas).", "Nasconde automaticamente il dock sopra qualsiasi finestra a schermo intero vero — giochi, video, presentazioni. Non riguarda le normali finestre ingrandite (come un browser con schede).", "ゲーム、動画、プレゼンテーションなど、本物の全画面ウィンドウの上ではドックを自動的に隠します。通常の最大化したウィンドウ（タブ付きブラウザーなど）には影響しません。", "在任何真正的全屏窗口（游戏、视频、演示文稿）上自动隐藏程序坞。不影响普通的最大化窗口（例如带标签页的浏览器）。");
     public static string ShowNotePreviewCheckbox => T("Show a preview of the text", "Mostrar una vista previa del texto",
         "Textvorschau anzeigen", "Afficher un aperçu du texte", "Mostrar uma prévia do texto", "Mostra un'anteprima del testo", "テキストのプレビューを表示", "显示文字预览");
+    public static string SharedSpaces => T("Shared spaces", "Espacios compartidos", "Gemeinsame Bereiche", "Espaces partagés", "Espaços compartilhados", "Spazi condivisi", "共有スペース", "共享空间");
+    public static string SharedSpaceCreate => T("Create a space…", "Crear un espacio…", "Bereich erstellen …", "Créer un espace…", "Criar um espaço…", "Crea uno spazio…", "スペースを作成…", "创建空间…");
+    public static string SharedSpaceInvite => T("Invite to this space…", "Invitar a este espacio…", "In diesen Bereich einladen …", "Inviter dans cet espace…", "Convidar para este espaço…", "Invita in questo spazio…", "このスペースに招待…", "邀请加入此空间…");
+    public static string SharedSpaceName => T("Space name", "Nombre del espacio", "Name des Bereichs", "Nom de l’espace", "Nome do espaço", "Nome dello spazio", "スペース名", "空间名称");
+    public static string SharedSpaceCreateHint => T("Enter the server’s admin token and a name for the space.", "Introduce el token de administrador del servidor y un nombre para el espacio.", "Gib den Admin-Token des Servers und einen Namen für den Bereich ein.", "Saisissez le jeton d’administration du serveur et un nom pour l’espace.", "Digite o token de administrador do servidor e um nome para o espaço.", "Inserisci il token di amministratore del server e un nome per lo spazio.", "サーバーの管理トークンとスペース名を入力してください。", "输入服务器管理员令牌和空间名称。");
+    public static string SharedSpaceJoinHint => T("Paste the join link or invitation you received.", "Pega el enlace para unirte o la invitación que recibiste.", "Füge den Beitrittslink oder die Einladung ein.", "Collez le lien pour rejoindre l’espace ou l’invitation reçue.", "Cole o link para entrar ou o convite recebido.", "Incolla il link di accesso o l’invito ricevuto.", "受け取った参加リンクまたは招待を貼り付けてください。", "粘贴收到的加入链接或邀请。");
+    public static string SharedSpaceLinkHint => T("This link contains the space’s encryption key and a one-use invitation. Send it privately to the person you want to invite.", "Este enlace contiene la clave de cifrado del espacio y una invitación de un solo uso. Envíalo en privado a quien quieras invitar.", "Dieser Link enthält den Schlüssel des Bereichs und eine einmalig nutzbare Einladung. Sende ihn privat an die gewünschte Person.", "Ce lien contient la clé de chiffrement de l’espace et une invitation à usage unique. Envoyez-le en privé à la personne à inviter.", "Este link contém a chave de criptografia do espaço e um convite de uso único. Envie-o em privado à pessoa convidada.", "Questo link contiene la chiave di cifratura dello spazio e un invito monouso. Invialo in privato alla persona da invitare.", "リンクにはスペースの暗号化キーと一度だけ使える招待が含まれます。招待する相手に個別に送ってください。", "此链接包含空间加密密钥和一次性邀请。请私下发送给受邀者。");
+    public static string SharedSpaceSelect => T("Select a server profile that uses a tag and has a token.", "Selecciona un perfil de servidor que use una etiqueta y tenga un token.", "Wähle ein Serverprofil mit Tag und Token aus.", "Sélectionnez un profil de serveur avec une étiquette et un jeton.", "Selecione um perfil de servidor que use uma etiqueta e tenha um token.", "Seleziona un profilo del server con un’etichetta e un token.", "タグとトークンのあるサーバープロファイルを選択してください。", "选择设置了标签和令牌的服务器配置。");
+    public static string SharedSpaceServer => T("Enter the server’s base HTTP or HTTPS address first.", "Introduce primero la dirección HTTP o HTTPS base del servidor.", "Gib zuerst die HTTP- oder HTTPS-Basisadresse des Servers ein.", "Saisissez d’abord l’adresse HTTP ou HTTPS de base du serveur.", "Primeiro, informe o endereço HTTP ou HTTPS base do servidor.", "Inserisci prima l’indirizzo HTTP o HTTPS di base del server.", "先にサーバーの HTTP または HTTPS のアドレスを入力してください。", "请先输入服务器的 HTTP 或 HTTPS 基础地址。");
+    public static string SharedSpaceJoinConfirm(string name, string tag, string server) => string.Format(T("Join “{0}” on {2}? Notes tagged “{1}” will sync with the space.", "¿Unirte a «{0}» en {2}? Las notas con la etiqueta «{1}» se sincronizarán con el espacio.", "„{0}“ auf {2} beitreten? Notizen mit dem Tag „{1}“ werden mit dem Bereich synchronisiert.", "Rejoindre « {0} » sur {2} ? Les notes portant l’étiquette « {1} » seront synchronisées avec l’espace.", "Entrar em “{0}” em {2}? As notas com a etiqueta “{1}” serão sincronizadas com o espaço.", "Unirti a «{0}» su {2}? Le note con l’etichetta «{1}» verranno sincronizzate con lo spazio.", "{2} の「{0}」に参加しますか？ タグ「{1}」のノートがスペースと同期されます。", "加入 {2} 上的“{0}”？带有标签“{1}”的笔记将与空间同步。"), name, tag, server);
+    public static string SharedSpaceCannotRead => T("This link could not read notes for this space. Ask for a new invitation.", "Este enlace no pudo leer las notas del espacio. Pide otra invitación.", "Mit diesem Link konnten keine Notizen des Bereichs gelesen werden. Bitte um eine neue Einladung.", "Ce lien n’a pas permis de lire les notes de l’espace. Demandez une nouvelle invitation.", "Este link não conseguiu ler as notas do espaço. Peça outro convite.", "Questo link non è riuscito a leggere le note dello spazio. Chiedi un nuovo invito.", "このリンクではスペースのノートを読み取れませんでした。新しい招待を頼んでください。", "此链接无法读取空间笔记。请索取新的邀请。");
     public static string InviteJoinButton => T("I have an invitation…", "Tengo una invitación…", "Ich habe eine Einladung …", "J’ai une invitation…", "Tenho um convite…", "Ho un invito…", "招待があります…", "我有邀请…");
     public static string InviteCreateButton => T("Invite someone…", "Invitar a alguien…", "Jemanden einladen …", "Inviter quelqu’un…", "Convidar alguém…", "Invita qualcuno…", "招待する…", "邀请他人…");
     public static string InviteJoinTitle => T("Join with an invitation", "Unirse con una invitación", "Mit einer Einladung beitreten", "Rejoindre avec une invitation", "Entrar com um convite", "Unisciti con un invito", "招待で参加", "使用邀请加入");

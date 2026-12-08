@@ -420,7 +420,13 @@
                                 Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="DoneTasksPolicyButton" Click="OnDoneTasksPolicyClick"
                                 ToolTip="{x:Static res:Strings.DoneRuleTooltip}"
-                                Style="{StaticResource NoteMenuItemStyle}" />
+                                Style="{StaticResource NoteMenuItemStyle}">
+                            <Button.ContentTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="320" />
+                                </DataTemplate>
+                            </Button.ContentTemplate>
+                        </Button>
                         <Button x:Name="ProtectionButton" Click="OnProtectionClick" ToolTipService.ShowOnDisabled="True"
                                 Content="{x:Static res:Strings.ProtectNote}"
                                 Style="{StaticResource NoteMenuItemStyle}" />

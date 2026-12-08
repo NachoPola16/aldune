@@ -79,6 +79,9 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}
 Filename: "{app}\{#MyAppExeName}"; Flags: nowait skipifnotsilent; Check: WasRunning
 
 [Registry]
+Root: HKCU; Subkey: "Software\Classes\aldune"; ValueType: string; ValueName: ""; ValueData: "URL:Aldune"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\aldune"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\aldune\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 ; El arranque con Windows lo escribe la propia app (StartupRegistration), no el instalador. Sin esto
 ; la entrada se quedaba al desinstalar, apuntando a un ejecutable que ya no existe. Las notas en
 ; %LOCALAPPDATA%\Aldune no se tocan: desinstalar no debe borrar datos del usuario.

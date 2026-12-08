@@ -2349,7 +2349,7 @@ public partial class EdgeDockWindow : Window
     }
 
     private string CurrentViewLabel() => DockViewCycle.Label(
-        _settings?.DockView ?? DockViewKind.Active, _settings?.DockTagFilter,
+        _settings?.DockView ?? DockViewKind.Active, _settings?.DockTagFilter is { } tag ? _coordinator.TagDisplayName(tag) : null,
         Strings.DockViewActive, Strings.DockViewArchived, Strings.DockViewTrash, Strings.DockViewAll);
 
     // --- Wheel session -------------------------------------------------------------------------------
@@ -2830,7 +2830,7 @@ public partial class EdgeDockWindow : Window
         {
             var button = new Button
             {
-                Content = tag,
+                Content = _coordinator.TagDisplayName(tag),
                 Tag = tag,
                 Style = (Style)FindResource("NoteMenuItemStyle")
             };
@@ -3654,7 +3654,7 @@ public partial class EdgeDockWindow : Window
         TabMenuTrashButton.Content = note.State == NoteState.Trashed ? Strings.Restore : Strings.MoveToTrash;
         TabMenuPinToTopButton.Content = note.IsPinnedToTop ? Strings.UnpinFromTop : Strings.PinToTop;
         TabMenuPinToTopButton.Visibility = note.State == NoteState.Active ? Visibility.Visible : Visibility.Collapsed;
-        TabMenuDoneTasksButton.Content = Strings.DoneTasksPolicyLabel(note.CompletedTasks, note.CompletedTasksDelayMinutes);
+        TabMenuDoneTasksButton.Content = Strings.DoneTasksPolicyLabel(note.CompletedTasks, note.CompletedTasksDelayMinutes, _settings);
         TabMenuDoneTasksButton.Visibility = note.State == NoteState.Active && !note.IsProtected ? Visibility.Visible : Visibility.Collapsed;
         TabMenuProtectionButton.Content = note.IsProtected ? Strings.RemoveProtection : Strings.ProtectNote;
         TabMenuVisibleNameButton.Visibility = note.IsProtected ? Visibility.Visible : Visibility.Collapsed;
@@ -3778,7 +3778,7 @@ public partial class EdgeDockWindow : Window
     {
         if (_tabMenuNote is not { } note) return;
         CloseTabMenu();
-        if (DoneTasksRuleWindow.Show(this, note.CompletedTasks, note.CompletedTasksDelayMinutes) is not { } rule) return;
+        if (DoneTasksRuleWindow.Show(this, note.CompletedTasks, note.CompletedTasksDelayMinutes, _settings) is not { } rule) return;
         note.CompletedTasks = rule.Policy;
         note.CompletedTasksDelayMinutes = rule.Minutes;
         _repository.SetCompletedTasksPolicy(note.Id, rule.Policy, rule.Minutes);
@@ -3805,7 +3805,7 @@ public partial class EdgeDockWindow : Window
     {
         if (_tabMenuNote is not { } note) return;
 
-        DockTagPanel.Bind(_repository, note);
+        DockTagPanel.Bind(_repository, note, _coordinator.TagDisplayName);
 
         // El panel tiene un campo para escribir etiquetas nuevas, y el dock no se deja activar
         // (WS_EX_NOACTIVATE, para no robar el foco al pasar el ratón): sin esto, lo que se tecleaba
