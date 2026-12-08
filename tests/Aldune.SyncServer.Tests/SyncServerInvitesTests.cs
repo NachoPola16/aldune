@@ -158,6 +158,12 @@ public sealed class SyncServerInvitesTests : IDisposable
         using var dad = Client(dadToken);
         var id = Guid.NewGuid();
 
+        foreach (var member in new[] { owner, mom, dad })
+        {
+            var identity = await member.GetFromJsonAsync<JsonElement>("/api/v1/space");
+            Assert.Equal(space, identity.GetProperty("space").GetString());
+        }
+
         // What mom writes, dad and the owner read: it is one store.
         Assert.Equal(HttpStatusCode.NoContent, (await mom.PutAsync($"/api/v1/objects/{id}", Json(Envelope(id)))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await dad.GetAsync($"/api/v1/objects/{id}")).StatusCode);
@@ -168,6 +174,7 @@ public sealed class SyncServerInvitesTests : IDisposable
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/admin/v1/spaces/{space}/members/{momId}")).StatusCode);
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await mom.GetAsync("/api/v1/objects")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await mom.GetAsync("/api/v1/space")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await dad.GetAsync($"/api/v1/objects/{id}")).StatusCode);
     }
 

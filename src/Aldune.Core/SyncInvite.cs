@@ -44,6 +44,20 @@ public static class SyncInvite
         }
     }
 
+    /// <summary>
+    /// A bare http(s) origin: no user info, path, query or fragment. A shared-space link is only accepted for such a server, so
+    /// <c>https://trusted.example@evil.example/</c> cannot make the confirmation show a host the connection does not go to.
+    /// </summary>
+    public static bool IsCleanOrigin(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var server) && server.Scheme is "http" or "https" &&
+        server.AbsolutePath == "/" && server.Query.Length == 0 && server.Fragment.Length == 0 && server.UserInfo.Length == 0;
+
+    public static bool IsRegisteredSpace(string? space) => space is { Length: 10 } &&
+        space.StartsWith("u-", StringComparison.Ordinal) && space[2..].All(Uri.IsHexDigit);
+
+    public static bool IsSharedSpaceTag(string? tag) => tag is { Length: 16 } &&
+        tag.StartsWith("space-", StringComparison.OrdinalIgnoreCase) && IsRegisteredSpace(tag[6..].ToLowerInvariant());
+
     private sealed record Document(string U, string C);
 }
 
@@ -51,9 +65,33 @@ public static class SyncInvite
 public static class SyncInviteClient
 {
     /// <summary>Owner side: asks the server for a one-use code (needs the admin token) and returns the text to hand over.</summary>
-    public static async Task<string> CreateAsync(HttpClient http, string serverUrl, string adminToken, string? label, CancellationToken ct = default)
+    public static Task<string> CreateAsync(HttpClient http, string serverUrl, string adminToken, string? label, CancellationToken ct = default) =>
+        CreateAsync(http, serverUrl, "admin/v1/invites", adminToken, label, ct);
+
+    public static async Task<string> GetRegisteredSpaceAsync(HttpClient http, string serverUrl, string memberToken,
+        CancellationToken ct = default)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint(serverUrl, "admin/v1/invites"))
+        using var request = new HttpRequestMessage(HttpMethod.Get, Endpoint(serverUrl, "api/v1/space"));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", memberToken);
+        using var response = await Send(http, request, ct);
+        ThrowForAdminStatus(response);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var space = body.ValueKind == JsonValueKind.Object && body.TryGetProperty("space", out var value) &&
+            value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        return SyncInvite.IsRegisteredSpace(space) ? space! : throw new InviteException(InviteFailure.NotSupported);
+    }
+
+    public static Task<string> CreateSpaceInviteAsync(HttpClient http, string serverUrl, string space,
+        string adminToken, string? label, CancellationToken ct = default)
+    {
+        if (!SyncInvite.IsRegisteredSpace(space)) throw new InviteException(InviteFailure.NotSupported);
+        return CreateAsync(http, serverUrl, $"admin/v1/spaces/{space}/invites", adminToken, label, ct);
+    }
+
+    private static async Task<string> CreateAsync(HttpClient http, string serverUrl, string route, string adminToken, string? label,
+        CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint(serverUrl, route))
         {
             Content = JsonContent.Create(new { label })
         };
@@ -68,7 +106,11 @@ public static class SyncInviteClient
     }
 
     /// <summary>Guest side: trades the code for the token of a new space. The sync key is NOT part of this: the caller generates it locally.</summary>
-    public static async Task<string> RedeemAsync(HttpClient http, string serverUrl, string code, CancellationToken ct = default)
+    public static async Task<string> RedeemAsync(HttpClient http, string serverUrl, string code, CancellationToken ct = default) =>
+        (await RedeemWithSpaceAsync(http, serverUrl, code, ct)).Token;
+
+    public static async Task<(string Token, string? Space)> RedeemWithSpaceAsync(HttpClient http, string serverUrl, string code,
+        CancellationToken ct = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint(serverUrl, "invites/v1/redeem"))
         {
@@ -87,7 +129,9 @@ public static class SyncInviteClient
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
         // A reply without a token is a server fault, not a crash (the Android client rejects it the same way).
         var token = body.ValueKind == JsonValueKind.Object && body.TryGetProperty("token", out var value) ? value.GetString() : null;
-        return string.IsNullOrEmpty(token) ? throw new InviteException(InviteFailure.Server) : token;
+        if (string.IsNullOrEmpty(token)) throw new InviteException(InviteFailure.Server);
+        var space = body.TryGetProperty("space", out var id) && id.ValueKind == JsonValueKind.String ? id.GetString() : null;
+        return (token, space);
     }
 
     /// <summary>Owner side: the spaces created from invitations (the ones the admin token can revoke). Env-configured spaces are not listed.</summary>
@@ -155,7 +199,7 @@ public static class SyncInviteClient
 /// <summary>A space created from an invitation, as the owner sees it (the label is only ever shown to the owner).</summary>
 public sealed record SyncSpaceInfo(string Name, string? Label, DateTimeOffset CreatedAt);
 
-public enum InviteFailure { Offline, InvalidCode, NotAllowed, NotSupported, ServerFull, TooManyAttempts, Server }
+public enum InviteFailure { Offline, InvalidCode, NotAllowed, NotSupported, ServerFull, TooManyAttempts, Server, SpaceUnreadable }
 
 public sealed class InviteException(InviteFailure failure) : Exception($"Invitation failed: {failure}")
 {

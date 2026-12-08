@@ -4,6 +4,7 @@ using Aldune.SyncServer;
 
 const long MaxObjectBytes = 5_000_000;
 const string SpaceItemKey = "aldune.objects-path";
+const string SpaceNameItemKey = "aldune.space-name";
 
 var builder = WebApplication.CreateBuilder(args);
 // El tope lo aplica Kestrel mientras recibe, no solo el código de abajo: una subida sin
@@ -121,6 +122,7 @@ app.Use(async (context, next) =>
 
         // The token decides the store: every handler below reads its folder from here, never from a shared variable.
         context.Items[SpaceItemKey] = SyncSpaces.ObjectsPath(dataPath, resolved.Value.Name);
+        context.Items[SpaceNameItemKey] = resolved.Value.Name;
     }
 
     await next();
@@ -132,6 +134,14 @@ app.MapGet("/health", () => Results.Ok(new
     format = SyncCompatibility.CurrentFormat,
     minimumFormat = SyncCompatibility.MinimumSupportedFormat
 }));
+
+app.MapGet("/join", JoinPage.Show);
+
+app.MapGet("/api/v1/space", (HttpContext http) =>
+{
+    http.Response.Headers.CacheControl = "no-store";
+    return Results.Json(new { space = http.Items[SpaceNameItemKey] as string });
+});
 
 app.MapGet("/api/v1/objects", (HttpContext http) =>
 {

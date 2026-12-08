@@ -138,16 +138,35 @@ public sealed class SyncService
     /// invitation gave, and a sync key generated here, on this device. The key never leaves it: the person shares the profile code later if they
     /// want another device on the same space.
     /// </summary>
-    public SyncProfileSettings JoinWithInvitation(string profileName, string serverUrl, string token)
+    public SyncProfileSettings JoinWithInvitation(string profileName, string serverUrl, string token, string? tag = null, byte[]? key = null)
     {
+        tag = tag?.Trim();
+        if (!string.IsNullOrEmpty(tag)) _repository.CreateTag(tag);
         var profile = SyncProfileStore.Create(_settings, profileName);
         _settings.SyncTransport = SyncTransportKind.Server;
         _settings.SyncServerUrl = serverUrl.Trim();
         _settings.SyncEnabled = true;
         _settings.SyncAutomatically = true;
+        if (!string.IsNullOrWhiteSpace(tag))
+        {
+            _settings.SyncScope = SyncScopeKind.Tag;
+            _settings.SyncTag = tag;
+        }
+        if (key is not null) _settings.WrappedSyncKey = DatabaseKeyProvider.Wrap(key);
         SetServerToken(token);
         CryptographicOperations.ZeroMemory(GetOrCreateKey());
         return profile;
+    }
+
+    /// <summary>Checks an invited space before enabling sync. An empty store cannot establish key ownership.</summary>
+    public static bool CanReadSharedSpace(ISyncTransport transport, string tag, byte[] key)
+    {
+        var objects = transport.ReadAll();
+        if (transport.UnreadableIds.Count > 0) return false;
+        if (objects.Count == 0) return true;
+        var classified = ClassifyRemote(objects, key);
+        return classified.Readable.Count == objects.Count && classified.Readable.All(item => item.Envelope.Tombstone ||
+            SyncEnvelopeCodec.DecryptNote(item.Envelope, key).Tags.Contains(tag, StringComparer.OrdinalIgnoreCase));
     }
 
     public string GetServerToken()

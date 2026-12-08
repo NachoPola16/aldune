@@ -1,4 +1,4 @@
-using Aldune.Core;
+﻿using Aldune.Core;
 
 namespace Aldune.Core.Tests;
 
@@ -52,6 +52,26 @@ public sealed class SyncInviteTests
     }
 }
 
+public sealed class SyncSpaceOriginTests
+{
+    [Theory]
+    [InlineData("https://sync.example.com")]
+    [InlineData("https://sync.example.com/")]
+    [InlineData("http://192.168.1.73:8080/")]
+    public void ACleanOrigin_IsAccepted(string url) => Assert.True(SyncInvite.IsCleanOrigin(url));
+
+    [Theory]
+    [InlineData("https://trusted.example.com@evil.example.net/")]
+    [InlineData("https://user:pass@sync.example.com/")]
+    [InlineData("https://sync.example.com/base/")]
+    [InlineData("https://sync.example.com/?x=1")]
+    [InlineData("https://sync.example.com/#frag")]
+    [InlineData("ftp://sync.example.com/")]
+    [InlineData("not a url")]
+    [InlineData("")]
+    public void AnythingElse_IsRejected(string url) => Assert.False(SyncInvite.IsCleanOrigin(url));
+}
+
 public sealed class SyncJoinWithInvitationTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"aldune-join-{Guid.NewGuid():N}");
@@ -89,6 +109,45 @@ public sealed class SyncJoinWithInvitationTests : IDisposable
         Assert.Equal("the-token-from-the-invitation-long", sync.GetServerToken());
         Assert.NotNull(settings.WrappedSyncKey);
         Assert.True(settings.SyncEnabled);
+    }
+
+    [Fact]
+    public void JoiningASharedSpaceCreatesItsTagAndKeepsTheSharedKey()
+    {
+        var (sync, settings) = Create();
+        var key = Enumerable.Repeat((byte)42, 32).ToArray();
+
+        var profile = sync.JoinWithInvitation("Family space", "https://aldune.example.com/", "the-token-from-the-invitation-long",
+            "Family", key);
+
+        Assert.Equal(SyncScopeKind.Tag, profile.SyncScope);
+        Assert.Equal("Family", profile.SyncTag);
+        Assert.Equal(key, SyncKeyFormat.Decode(sync.GetOrCreateSyncCode()));
+        var repository = new NotesRepository(new NotesDatabase(Path.Combine(_root, "notes.db")), new ContentCipher(new byte[32]));
+        Assert.Contains("Family", repository.GetAllTags());
+    }
+
+    [Fact]
+    public void SharedSpaceCheckAuthenticatesTheKeyAndTheSpaceTag()
+    {
+        var key = Enumerable.Repeat((byte)42, 32).ToArray();
+        var now = DateTimeOffset.UtcNow;
+        var note = new Note { Id = Guid.NewGuid(), Text = "Family note", Color = "Default", Tags = ["space-family"],
+            CreatedAt = now, UpdatedAt = now, State = NoteState.Active, ScreenOrigin = "" };
+        var envelope = SyncEnvelopeCodec.CreateNote(note, key, "sender");
+        var store = new ReadOnlyStore([new SyncRemoteObject(envelope, [])]);
+
+        Assert.True(SyncService.CanReadSharedSpace(store, "space-family", key));
+        Assert.False(SyncService.CanReadSharedSpace(store, "space-other", key));
+        Assert.False(SyncService.CanReadSharedSpace(store, "space-family", new byte[32]));
+        Assert.True(SyncService.CanReadSharedSpace(new ReadOnlyStore([]), "space-family", key));
+    }
+
+    private sealed class ReadOnlyStore(IReadOnlyList<SyncRemoteObject> objects) : ISyncTransport
+    {
+        public IReadOnlyList<SyncRemoteObject> ReadAll() => objects;
+        public void Write(SyncEnvelope envelope) => throw new InvalidOperationException();
+        public void Delete(Guid noteId) => throw new InvalidOperationException();
     }
 
     [Fact]
