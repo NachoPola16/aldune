@@ -30,12 +30,18 @@ class SharedProfileCodePreviewTest {
     }
 
     @Test
-    fun `a join link shows the host of its invitation, where the connection really goes, and the name of the space`() {
-        // The profile code may name another server; what the person must see is the one the invitation will be redeemed at.
-        val profile = ProfileCodes.encode(key, ProfileCodes.SCOPE_TAG, emptyList(), "Familia", ProfileCodes.TRANSPORT_SERVER, "https://elsewhere.example.net/", "Familia")
+    fun `a join link shows the common host of its two parts and the name of the space`() {
+        val profile = ProfileCodes.encode(key, ProfileCodes.SCOPE_TAG, emptyList(), "Familia", ProfileCodes.TRANSPORT_SERVER, "https://sync.example.com:8443/", "space-u-abcd1234")
         val invitation = app.aldune.sync.Invitations.format("https://Sync.Example.com:8443/", "one-use")
         val p = SharedProfileCodePreview.of(app.aldune.core.JoinLink.build(profile, invitation))
         assertEquals(SharedProfileCodePreview("sync.example.com", "Familia"), p)
+    }
+
+    @Test
+    fun `a join link that names conflicting servers has no preview`() {
+        val profile = ProfileCodes.encode(key, ProfileCodes.SCOPE_TAG, emptyList(), "Familia", ProfileCodes.TRANSPORT_SERVER, "https://elsewhere.example.net/", "space-u-abcd1234")
+        val invitation = app.aldune.sync.Invitations.format("https://sync.example.com/", "one-use")
+        assertNull(SharedProfileCodePreview.of(app.aldune.core.JoinLink.build(profile, invitation)))
     }
 
     @Test

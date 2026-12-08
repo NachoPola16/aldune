@@ -36,6 +36,15 @@ object Invitations {
     private const val MAX_LENGTH = 4_096
 
     private val IN_TEXT = Regex(Regex.escape(PREFIX) + "[A-Za-z0-9_-]+", RegexOption.IGNORE_CASE)
+    private val MANAGED_SPACE = Regex("u-[0-9a-f]{8}")
+
+    fun managedSpaceTag(space: String): String? = space.takeIf(MANAGED_SPACE::matches)?.let { "space-$it" }
+
+    fun isManagedSpaceTag(tag: String?): Boolean = tag?.startsWith("space-") == true && managedSpaceTag(tag.removePrefix("space-")) != null
+
+    fun spaceOrigin(url: String): String? = url.trim().toHttpUrlOrNull()?.takeIf {
+        it.username.isEmpty() && it.password.isEmpty() && it.encodedPath == "/" && it.query == null && it.fragment == null
+    }?.toString()?.removeSuffix("/")
 
     /** La primera invitación válida dentro de [text] (un QR, un mensaje de chat), o nulo. Lo que devuelve, [parse] lo acepta. */
     fun find(text: String?): String? = text?.let { IN_TEXT.find(it)?.value?.takeIf { found -> parse(found) != null } }
@@ -64,9 +73,24 @@ object Invitations {
 
     /** Lado de quien aloja: pide al servidor un código de un solo uso (hace falta el token de administrador) y devuelve el texto a entregar. */
     fun create(serverUrl: String, adminToken: String, label: String?, client: OkHttpClient = DEFAULT_CLIENT): String {
+        return createAt(serverUrl, "admin/v1/invites", adminToken, label, client)
+    }
+
+    fun createForSpace(serverUrl: String, adminToken: String, space: String, label: String?, client: OkHttpClient = DEFAULT_CLIENT): String =
+        createAt(serverUrl, "admin/v1/spaces/${java.net.URLEncoder.encode(space, "UTF-8")}/invites", adminToken, label, client)
+
+    fun currentSpace(serverUrl: String, token: String, client: OkHttpClient = DEFAULT_CLIENT): String {
+        val request = adminRequest(serverUrl, "api/v1/space", token).get().build()
+        val text = adminCall(client, request) { it.readLimitedString() }
+        val space = runCatching { Json.parseToJsonElement(text).jsonObject["space"] as? JsonPrimitive }.getOrNull()
+        return space?.takeIf { it.isString && it.content.isNotBlank() }?.content
+            ?: throw InviteException(InviteFailure.NOT_SUPPORTED)
+    }
+
+    private fun createAt(serverUrl: String, path: String, adminToken: String, label: String?, client: OkHttpClient): String {
         val fields = label?.trim()?.takeIf { it.isNotEmpty() }?.let { mapOf("label" to JsonPrimitive(it)) } ?: emptyMap()
         val body = JsonObject(fields).toString().toRequestBody("application/json".toMediaType())
-        val request = adminRequest(serverUrl, "admin/v1/invites", adminToken).post(body).build()
+        val request = adminRequest(serverUrl, path, adminToken).post(body).build()
         val text = adminCall(client, request) { it.readLimitedString() }
         val code = try {
             Json.parseToJsonElement(text).jsonObject["code"]?.jsonPrimitive?.content
@@ -145,7 +169,9 @@ object Invitations {
                     429 -> throw InviteException(InviteFailure.TOO_MANY_ATTEMPTS)
                 }
                 if (!response.isSuccessful) throw InviteException(InviteFailure.SERVER)
-                val token = Json.parseToJsonElement(response.readLimitedString()).jsonObject["token"]?.jsonPrimitive?.content
+                val text = response.readLimitedString()
+                val token = runCatching { Json.parseToJsonElement(text).jsonObject["token"] as? JsonPrimitive }
+                    .getOrNull()?.takeIf { it.isString }?.content
                 return token?.takeIf { it.isNotEmpty() } ?: throw InviteException(InviteFailure.SERVER)
             }
         } catch (e: ResponseTooLargeException) {

@@ -64,6 +64,37 @@ class InvitationsTest {
     }
 
     @Test
+    fun `a shared space uses the identity of the bearer before creating an invitation`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"space":"u-abcd1234"}"""))
+            server.enqueue(MockResponse().setBody("""{"code":"fresh-code"}"""))
+            val url = server.url("/").toString()
+            val space = Invitations.currentSpace(url, "space-token")
+            assertEquals("space-u-abcd1234", Invitations.managedSpaceTag(space))
+            assertNull(Invitations.managedSpaceTag("invalid-space"))
+            val invite = Invitations.createForSpace(url, "admin-token", space, "Familia")
+            assertEquals("fresh-code", Invitations.parse(invite)?.code)
+            val identityRequest = server.takeRequest()
+            assertEquals("/api/v1/space", identityRequest.path)
+            assertEquals("Bearer space-token", identityRequest.getHeader("Authorization"))
+            val inviteRequest = server.takeRequest()
+            assertEquals("/admin/v1/spaces/u-abcd1234/invites", inviteRequest.path)
+            assertEquals("Bearer admin-token", inviteRequest.getHeader("Authorization"))
+        }
+    }
+
+    @Test
+    fun `an unexpected redeem response is reported as a server error`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("<html>Unexpected response</html>"))
+            val error = assertThrows(InviteException::class.java) {
+                Invitations.redeem(Invitation(server.url("/").toString(), "code"))
+            }
+            assertEquals(InviteFailure.SERVER, error.failure)
+        }
+    }
+
+    @Test
     fun `cada fallo del servidor se distingue`() {
         val expected = mapOf(400 to InviteFailure.INVALID_CODE, 404 to InviteFailure.NOT_SUPPORTED, 409 to InviteFailure.SERVER_FULL, 429 to InviteFailure.TOO_MANY_ATTEMPTS, 500 to InviteFailure.SERVER)
         for ((status, failure) in expected) {
