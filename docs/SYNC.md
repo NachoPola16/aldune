@@ -70,7 +70,17 @@ The Settings page is called **Sync** (Windows and Android).
 5. **On Android:** Settings → Sync → paste the code (or **Scan QR**, as above) → **Continue** → choose “WebDAV” → address (if it is a folder,
    end it with `/`), user and app password → **Connect**.
 
-#### D. A note shared with your family (several profiles)
+#### D. Share notes with your family
+
+On an Aldune 3.6 server, open **Settings → Sync** and create a shared space with the server administrator's token.
+Invite each person from the space. Send the link privately or let them scan its QR code. It carries the space's
+encryption key and a one-use invitation. Each person gets their own access token when they join.
+
+On Android, use **My notes** for notes outside shared spaces and tap a space to see its notes. Use **Share with**
+in the note's options to add it to a space. After you remove the space, the last shared copy remains available.
+If another member edits that copy, the note can appear in the space on your device again.
+
+**Manual setup for selected notes, WebDAV, or older servers**
 
 To share **just one note** (the shopping list, for example) without mixing in the rest of your notes:
 
@@ -94,7 +104,7 @@ group's one). Removing the tag from a note stops syncing it from that device, bu
 all of them you have to delete it. Changing the scope of an existing profile does not change its key or its token, but the scope travels in the code: phones
 that already joined with the previous code have to disconnect the profile and join again with the new code.
 
-Creating and sharing profiles from Android is not possible yet; it is done on Windows.
+For manual pairing of these profiles, generate the profile code on Windows.
 
 **Pairing QR.** On Windows, Settings → Sync → **Show QR** shows the profile code as a QR for 2 minutes (black on white, with a warning: it carries the encryption key; it goes neither to the clipboard nor to disk). On Android, **Scan QR** (next to “Paste”) fills in the code field; the token is still typed separately and never travels in the QR. If the profile is too big for a QR (more than ~2,300 bytes), Windows says so and the code is copied as usual.
 
@@ -451,6 +461,9 @@ A space made by an invitation can also be **shared**: the owner adds people to i
 - `POST /admin/v1/spaces/<name>/invites` (admin token, same optional JSON as above) makes a one-use code **for that space**. Redeemed at `/invites/v1/redeem`, it answers a **new token for the same space** (not a new space), so everyone reads and writes the same store. It does not count against `ALDUNE_SYNC_MAX_SPACES`. `404` if the space does not exist.
 - `GET /admin/v1/spaces/<name>/members` lists the people who joined (`id`, `label`, `createdAt`) and `DELETE /admin/v1/spaces/<name>/members/<id>` cuts **one** person's token without touching the space or the others. Deleting the space cuts them all.
 - `registry.json` gains `Members` and a space on pending invites; an older file still loads. Nothing changes in the object format or in the routes that existed.
+- Before updating from 3.5.1, stop the server and take a protected backup of `registry.json` with the sync volume backup.
+  If you roll back, stop the server again, preserve the current registry separately, then restore the pre-update registry
+  before starting the old version. Members and invitations added since the backup need to be recreated after upgrading again.
 - **The join link** puts a profile code and an invitation in one string: `aldune://join#v=1&p=<profile payload>&i=<invitation payload>` (or the same fragment behind `https://<server>/join`). Everything is in the fragment, which a browser never sends. The apps read it from the paste box, the QR scanner or a tapped link (Android: `aldune://join`), ask which server it names, redeem the invitation for a personal token of the space and connect with the profile code's key and tag. The contract is `tests/vectors/join-link.json`.
 - In the apps a shared space is a profile that syncs **one tag**: sharing a note is putting that tag on it (Android: *Share with* in the note options), and «My notes» are the notes in no space. The sync format does not change; an older version just sees a tag.
 ### The look follows you (optional)

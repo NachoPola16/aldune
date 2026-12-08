@@ -68,7 +68,17 @@ cada dispositivo. Trata el código como una contraseña, porque contiene la clav
 5. **En Android:** Ajustes → Sincronización → pega el código (o **Escanear QR**, como arriba) → **Continuar** → elige «WebDAV» → dirección (si es una carpeta,
    termínala en `/`), usuario y contraseña de aplicación → **Conectar**.
 
-#### D. Una nota compartida con la familia (varios perfiles)
+#### D. Compartir notas con la familia
+
+Con un servidor Aldune 3.6, abre **Ajustes → Sync** y crea un espacio compartido con el token de administrador.
+Invita a cada persona desde el espacio. Envía el enlace en privado o deja que escaneen su QR. Contiene la clave de
+cifrado del espacio y una invitación de un solo uso. Cada persona recibe su propio token de acceso al unirse.
+
+En Android, abre **Mis notas** para ver las notas ajenas a los espacios compartidos y toca un espacio para ver sus
+notas. Usa **Compartir con** en las opciones de la nota para añadirla. Al quitar el espacio, la última copia compartida
+sigue disponible. Si otro miembro edita esa copia, la nota puede volver a aparecer en el espacio de tu dispositivo.
+
+**Configuración manual para notas seleccionadas, WebDAV o servidores anteriores**
 
 Para compartir **solo una nota** (la lista de la compra, por ejemplo) sin mezclar el resto de tus notas:
 
@@ -92,7 +102,7 @@ del grupo). Quitar la etiqueta a una nota la deja de sincronizar desde ese dispo
 todos hay que borrarla. Cambiar el alcance de un perfil ya creado no cambia su clave ni su token, pero el alcance viaja en el código: los
 móviles que ya se unieron con el código anterior tienen que desconectar el perfil y volver a unirse con el código nuevo.
 
-Crear y compartir perfiles desde Android todavía no se puede; se hace en Windows.
+Para emparejar estos perfiles manualmente, genera el código de perfil en Windows.
 
 **QR de emparejamiento.** En Windows, Ajustes → Sincronización → **Mostrar QR** enseña el código de perfil como QR durante 2 minutos (negro sobre blanco, con aviso: lleva la clave de cifrado; no va al portapapeles ni a disco). En Android, **Escanear QR** (junto a «Pegar») rellena el campo del código; el token sigue escribiéndose aparte y nunca viaja en el QR. Si el perfil es demasiado grande para un QR (más de ~2.300 bytes), Windows lo dice y se copia el código como siempre.
 
@@ -445,6 +455,9 @@ Un espacio creado con una invitación también se puede **compartir**: quien alo
 - `POST /admin/v1/spaces/<nombre>/invites` (token de administrador, el mismo JSON opcional de arriba) crea un código de un solo uso **para ese espacio**. Al canjearlo en `/invites/v1/redeem` devuelve un **token nuevo para el mismo espacio** (no un espacio nuevo), así que todos leen y escriben el mismo almacén. No cuenta para `ALDUNE_SYNC_MAX_SPACES`. `404` si el espacio no existe.
 - `GET /admin/v1/spaces/<nombre>/members` lista a quienes se unieron (`id`, `label`, `createdAt`) y `DELETE /admin/v1/spaces/<nombre>/members/<id>` corta el token de **una** persona sin tocar el espacio ni a las demás. Revocar el espacio las corta todas.
 - `registry.json` añade `Members` y un espacio en las invitaciones pendientes; un fichero anterior sigue cargando. Nada cambia en el formato de los objetos ni en las rutas que ya existían.
+- Antes de actualizar desde 3.5.1, detén el servidor y guarda una copia protegida de `registry.json` con la del volumen.
+  Para volver atrás, detén el servidor, guarda aparte el registro actual y restaura el de antes de actualizar antes de
+  arrancar la versión anterior. Los miembros e invitaciones añadidos desde la copia se vuelven a crear tras actualizar de nuevo.
 - **El enlace para unirse** junta un código de perfil y una invitación en un texto: `aldune://join#v=1&p=<carga del perfil>&i=<carga de la invitación>` (o el mismo fragmento tras `https://<servidor>/join`). Todo va en el fragmento, que el navegador nunca envía. Las apps lo leen al pegarlo, escanear el QR o tocar el enlace (Android: `aldune://join`), preguntan qué servidor nombra, canjean la invitación por un token personal del espacio y conectan con la clave y la etiqueta del código de perfil. El contrato es `tests/vectors/join-link.json`.
 - En las apps, un espacio compartido es un perfil que sincroniza **una etiqueta**: compartir una nota es ponerle esa etiqueta (Android: *Compartir con* en las opciones de la nota) y «Mis notas» son las notas que no están en ningún espacio. El formato de sync no cambia; una versión anterior solo ve una etiqueta.
 ### El aspecto te sigue (opcional)
