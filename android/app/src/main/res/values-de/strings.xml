@@ -525,7 +525,7 @@
     <string name="share_with">Teilen mit</string>
     <string name="share_hint_private">Aktiviere einen Bereich, um diese Notiz mit seinen Mitgliedern zu teilen.</string>
     <string name="my_notes_chip">Meine Notizen</string>
-    <string name="empty_my_notes">Keine persönlichen Notizen in dieser Ansicht.</string>
+    <string name="empty_my_notes">Keine Notizen außerhalb der geteilten Bereiche in dieser Ansicht. „Meine Notizen“ liegen in keinem geteilten Bereich.</string>
     <string name="shared_note_cd">Geteilte Notiz</string>
     <string name="unshare_note">Freigabe beenden</string>
     <string name="unshare_note_detail">Deine Änderungen hier werden nicht mehr mit %1$s synchronisiert. Die Mitglieder können die zuletzt geteilte Version weiterhin sehen. Bearbeitet ein Mitglied diese Kopie, kann die Notiz auf diesem Gerät wieder im Bereich erscheinen.</string>
@@ -730,4 +730,9 @@
     <string name="sync_rejoin_wrong">Dieser Link gehört nicht zu diesem Bereich. Es wurde nichts verbraucht.</string>
     <string name="sync_rejoin_broken">Das ist kein Beitrittslink.</string>
     <string name="sync_disconnect_space_note">Du verlässt auch den geteilten Bereich auf dem Server: Zum Zurückkehren brauchst du eine neue Einladung.</string>
+    <string name="loc_local">Nur auf diesem Telefon</string>
+    <string name="loc_devices">Mit deinen Geräten synchronisiert</string>
+    <string name="loc_space">Im geteilten Bereich „%1$s“</string>
+    <string name="loc_local_profile_hint">Kein Synchronisierungsprofil enthält diese Notiz, sie verlässt also nie dieses Telefon.</string>
+    <string name="whatsnew_361_where">Jede Notiz zeigt jetzt, wo sie liegt: nur auf diesem Telefon, mit deinen Geräten synchronisiert oder in einem geteilten Bereich. „Meine Notizen“ sind die, die in keinem geteilten Bereich liegen.</string>
 </resources>

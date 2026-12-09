@@ -525,7 +525,7 @@
     <string name="share_with">Compartilhar com</string>
     <string name="share_hint_private">Ative um espaço para compartilhar esta nota com seus membros.</string>
     <string name="my_notes_chip">Minhas notas</string>
-    <string name="empty_my_notes">Nenhuma nota pessoal nesta visualização.</string>
+    <string name="empty_my_notes">Nenhuma nota fora dos espaços compartilhados nesta visualização. “Minhas notas” são as que não estão em nenhum espaço compartilhado.</string>
     <string name="shared_note_cd">Nota compartilhada</string>
     <string name="unshare_note">Parar de compartilhar</string>
     <string name="unshare_note_detail">As alterações que você fizer aqui deixarão de ser sincronizadas com %1$s. Os membros ainda poderão ver a última versão compartilhada. Se alguém editar essa cópia, a nota poderá voltar a aparecer no espaço neste dispositivo.</string>
@@ -730,4 +730,9 @@
     <string name="sync_rejoin_wrong">Esse link não é deste espaço. Nada foi gasto.</string>
     <string name="sync_rejoin_broken">Isso não é um link para entrar.</string>
     <string name="sync_disconnect_space_note">Também sais do espaço partilhado no servidor: para voltar precisas de um novo convite.</string>
+    <string name="loc_local">Só neste celular</string>
+    <string name="loc_devices">Sincronizada com seus dispositivos</string>
+    <string name="loc_space">No espaço compartilhado “%1$s”</string>
+    <string name="loc_local_profile_hint">Nenhum perfil de sincronização inclui esta nota, então ela nunca sai deste celular.</string>
+    <string name="whatsnew_361_where">Cada nota agora diz onde ela vive: só neste celular, sincronizada com seus dispositivos ou em um espaço compartilhado. “Minhas notas” são as que não estão em nenhum espaço compartilhado.</string>
 </resources>

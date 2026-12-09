@@ -525,7 +525,7 @@
     <string name="share_with">共享给</string>
     <string name="share_hint_private">开启某个空间，即可与其成员共享此笔记。</string>
     <string name="my_notes_chip">我的笔记</string>
-    <string name="empty_my_notes">此视图中没有个人笔记。</string>
+    <string name="empty_my_notes">此视图中没有共享空间之外的笔记。“我的笔记”是不在任何共享空间中的笔记。</string>
     <string name="shared_note_cd">共享笔记</string>
     <string name="unshare_note">停止共享</string>
     <string name="unshare_note_detail">你在这里所做的更改将不再与 %1$s 同步。成员仍能看到最后一次共享的版本。如果有成员编辑该副本，笔记可能会再次出现在此设备上的这个空间中。</string>
@@ -730,4 +730,9 @@
     <string name="sync_rejoin_wrong">该链接不属于此空间。未消耗任何内容。</string>
     <string name="sync_rejoin_broken">这不是加入链接。</string>
     <string name="sync_disconnect_space_note">你也会退出服务器上的共享空间：要返回需要新的邀请。</string>
+    <string name="loc_local">仅在此手机上</string>
+    <string name="loc_devices">已与你的设备同步</string>
+    <string name="loc_space">在共享空间“%1$s”中</string>
+    <string name="loc_local_profile_hint">没有同步配置包含这条笔记，因此它不会离开这部手机。</string>
+    <string name="whatsnew_361_where">每条笔记现在会显示它在哪里：仅在此手机上、与你的设备同步，或在共享空间中。“我的笔记”是不在任何共享空间中的笔记。</string>
 </resources>

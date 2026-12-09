@@ -525,7 +525,7 @@
     <string name="share_with">共有先</string>
     <string name="share_hint_private">スペースをオンにすると、そのメンバーとこのノートを共有できます。</string>
     <string name="my_notes_chip">マイノート</string>
-    <string name="empty_my_notes">この表示に個人用ノートはありません。</string>
+    <string name="empty_my_notes">この表示に共有スペース外のノートはありません。「自分のノート」は共有スペースに入っていないノートです。</string>
     <string name="shared_note_cd">共有ノート</string>
     <string name="unshare_note">共有を停止</string>
     <string name="unshare_note_detail">ここでの変更は %1$s と同期されなくなります。メンバーは最後に共有された版を引き続き見られます。メンバーがそのコピーを編集すると、この端末のスペースにノートが再び表示されることがあります。</string>
@@ -730,4 +730,9 @@
     <string name="sync_rejoin_wrong">このリンクはこのスペースのものではありません。何も消費されていません。</string>
     <string name="sync_rejoin_broken">これは参加リンクではありません。</string>
     <string name="sync_disconnect_space_note">サーバー上の共有スペースからも退出します。戻るには新しい招待が必要です。</string>
+    <string name="loc_local">このスマートフォンのみ</string>
+    <string name="loc_devices">お使いのデバイスと同期済み</string>
+    <string name="loc_space">共有スペース「%1$s」内</string>
+    <string name="loc_local_profile_hint">このノートを含む同期プロファイルがないため、このスマートフォンの外には出ません。</string>
+    <string name="whatsnew_361_where">各ノートがどこにあるかが分かるようになりました。このスマートフォンのみ、デバイスと同期、または共有スペース内です。「自分のノート」は共有スペースに入っていないノートです。</string>
 </resources>
