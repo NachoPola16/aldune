@@ -42,7 +42,9 @@ import app.aldune.syncclient.combineOutcomes
 import app.aldune.syncclient.completeFirstConnect
 import app.aldune.syncclient.firstConnectDecision
 import app.aldune.syncclient.isSpaceOnAnotherServer
+import app.aldune.syncclient.RejoinPlan
 import app.aldune.syncclient.isSpaceHeldHere
+import app.aldune.syncclient.planRejoin
 import app.aldune.syncclient.runSync
 import java.time.Duration
 import java.time.Instant
@@ -94,6 +96,17 @@ sealed interface ConnectResult {
 
     /** This device already syncs that space with another server: a server with no notes cannot prove it is the right one. Nothing was saved. */
     data object SpaceOnOtherServer : ConnectResult
+}
+
+/** How joining a space again with a fresh link ended (see [SyncController.rejoin]). */
+sealed interface RejoinResult {
+    data object Done : RejoinResult
+    /** The link is of another space or server (or has no check of the key): nothing was redeemed. */
+    data object WrongSpace : RejoinResult
+    /** The text is no join link, or the profile is not a space profile: nothing was done. */
+    data object Broken : RejoinResult
+    data class InviteFailed(val failure: InviteFailure?) : RejoinResult
+    data class Failed(val failure: SyncFailure) : RejoinResult
 }
 
 /**
@@ -512,6 +525,7 @@ class SyncController(
         // NonCancellable: se lanza desde el panel del perfil, que sale de la composición (y cancela su scope) en cuanto el perfil desaparece de
         // la lista; sin esto, un cancelado a medias podría dejar la política y el trabajo periódico activos sin ningún perfil.
         passLock.withLock {
+            leaveServerSpace(profileId)
             vaultFor(profileId).clear()
             profileStore.remove(profileId)
             storeFor(profileId).forgetSyncState()
@@ -526,6 +540,50 @@ class SyncController(
             }
             refreshConflicts()
         }
+    }
+
+    /**
+     * Best effort, before the credential is forgotten: gives the membership back so the owner does not keep a member nobody can use. Only a
+     * member's own token leaves (any other, such as the owner's, gets a 404 and nothing happens); offline or revoked is fine, the disconnect goes on.
+     */
+    private suspend fun leaveServerSpace(profileId: String) {
+        val profile = _profiles.value.firstOrNull { it.id == profileId && it.transport == SyncTransportKind.SERVER } ?: return
+        val vault = (vaultFor(profileId).load() as? VaultState.Ready)?.secrets ?: return
+        try {
+            val token = (vault.credentials as? ProfileCredentials.Token)?.token ?: return
+            kotlinx.coroutines.withTimeoutOrNull(5_000) { runCatching { Invitations.leaveSpace(profile.url, token) } }
+        } finally {
+            vault.key.fill(0)
+        }
+    }
+
+    /**
+     * Joins a space again after the membership was lost (the owner revoked it, or it was given back): the key is still here, so only a fresh
+     * link is needed. The link must be of this very space (its check of the key) and server, decided before the one-use invitation is
+     * redeemed; if what follows fails, the new membership is given back. Notes, tags and sync state of the profile are untouched.
+     */
+    suspend fun rejoin(profileId: String, linkText: String): RejoinResult = withContext(Dispatchers.IO) {
+        val profile = _profiles.value.firstOrNull { it.id == profileId && it.transport == SyncTransportKind.SERVER } ?: return@withContext RejoinResult.Broken
+        val tag = (profile.scope as? SyncScope.Tag)?.tag?.takeIf(Invitations::isManagedSpaceTag) ?: return@withContext RejoinResult.Broken
+        val plan = (vaultFor(profileId).load() as? VaultState.Ready)?.secrets?.let { vault ->
+            try { planRejoin(linkText, vault.key, tag, profile.url) } finally { vault.key.fill(0) }
+        } ?: return@withContext RejoinResult.Broken
+        val invitation = when (plan) {
+            is RejoinPlan.Redeem -> plan.invitation
+            RejoinPlan.WrongSpace -> return@withContext RejoinResult.WrongSpace
+            RejoinPlan.Broken -> return@withContext RejoinResult.Broken
+        }
+        val token = try {
+            Invitations.redeem(invitation)
+        } catch (e: InviteException) {
+            return@withContext RejoinResult.InviteFailed(e.failure)
+        }
+        suspend fun giveBack() { withContext(NonCancellable) { runCatching { Invitations.leaveSpace(profile.url, token) } } }
+        val space = runCatching { Invitations.currentSpace(profile.url, token) }.getOrNull()
+        if (space == null || Invitations.managedSpaceTag(space) != tag) { giveBack(); return@withContext RejoinResult.WrongSpace }
+        val failure = updateServer(profileId, profile.url, ProfileCredentials.Token(token))
+        if (failure != null) { giveBack(); return@withContext RejoinResult.Failed(failure) }
+        RejoinResult.Done
     }
 
     private fun transportFor(kind: SyncTransportKind, url: String, credentials: ProfileCredentials): SyncTransport = when (kind) {

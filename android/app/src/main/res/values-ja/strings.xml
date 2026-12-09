@@ -728,4 +728,11 @@
     <string name="sync_join_key_mismatch">この鍵コードはこの招待のものではありません。何も消費されていません。正しい鍵コードをもらってください。</string>
     <string name="space_on_other_server">このスペースはすでに別のサーバーにあります。本当に移す場合は、先にそのプロファイルを削除してください。</string>
     <string name="whatsnew_360_spaces">共有スペース：自分のノートで個人用ノートを表示し、リンクやQRコードでほかの人を招待できます。</string>
+    <string name="sync_rejoin_button">再参加</string>
+    <string name="sync_rejoin_title">スペースに再参加</string>
+    <string name="sync_rejoin_hint">このスペースでの参加資格がなくなりました。新しい招待リンクを貼り付けてください。鍵はこの端末に残り、ノートも保持されます。</string>
+    <string name="sync_rejoin_link_label">招待リンク</string>
+    <string name="sync_rejoin_wrong">このリンクはこのスペースのものではありません。何も消費されていません。</string>
+    <string name="sync_rejoin_broken">これは参加リンクではありません。</string>
+    <string name="sync_disconnect_space_note">サーバー上の共有スペースからも退出します。戻るには新しい招待が必要です。</string>
 </resources>
