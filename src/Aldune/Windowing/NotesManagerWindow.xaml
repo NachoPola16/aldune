@@ -777,7 +777,7 @@
                                                              oscura. Un negro translúcido fijo apenas se
                                                              distinguía sobre los temas oscuros. -->
                                                         <DataTemplate>
-                                                            <Grid Margin="0,0,4,0">
+                                                            <Grid Margin="4,0,0,0">
                                                                 <Border CornerRadius="{DynamicResource AlduneRadius4}" Opacity="0.16"
                                                                         Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                                                 <TextBlock Text="{Binding}" FontSize="{DynamicResource AlduneTextSmall}" Margin="6,1" />
