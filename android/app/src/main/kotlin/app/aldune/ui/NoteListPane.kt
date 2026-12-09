@@ -951,7 +951,7 @@ fun NoteListPane(
     deletingPicked?.let { ids ->
         AlertDialog(
             onDismissRequest = { deletingPicked = null },
-            title = { Text(stringResource(R.string.delete_forever_many_title, ids.size), Modifier.semantics { heading() }) },
+            title = { Text(if (ids.size == 1) stringResource(R.string.delete_forever_title) else stringResource(R.string.delete_forever_many_title, ids.size), Modifier.semantics { heading() }) },
             text = { Text(stringResource(R.string.delete_forever_body)) },
             confirmButton = {
                 TextButton(onClick = { viewModel.deleteForever(ids); deletingPicked = null; picked = emptySet() }) { Text(stringResource(R.string.delete_forever), color = MaterialTheme.colorScheme.error) }
