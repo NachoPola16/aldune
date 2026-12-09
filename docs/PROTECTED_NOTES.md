@@ -14,6 +14,14 @@ protection deletes it. When you open the note
 the password is asked for; it stays unlocked during that editing session and is locked again
 when you close it.
 
+## Local version history on Windows
+
+Starting with the upcoming Windows 4.0 release, unlock the note and choose **Version history…** from its menu. Select a timestamp to preview the text. **Restore** saves the current text first, so you can undo a restoration from the same history.
+
+Windows keeps up to 20 versions on this device, encrypted with the note’s password. Local edits save the text they replace at most once every five minutes. Closing the note also saves its current text if it differs from the last version. Protecting a note starts a fresh history. Removing protection or changing the password clears the protected versions.
+
+A protected note created in an earlier release starts collecting versions when you edit or close it in this release. Versions are local to the device. Android and Windows 3.5.1 do not record history for protected notes.
+
 Protection is part of the sync envelope: the server and the shared folder only
 receive encrypted data, and each device must enter the password to read the note. Versions
 older than sync format 3 reject the envelope so as not to silently replace a protected

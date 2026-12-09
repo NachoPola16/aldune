@@ -42,6 +42,7 @@ public partial class NoteWindow : Window
     private readonly TrimmedTitle _trimmedTitle;
     private Brush _titleInk = Brushes.Black;
     private string? _protectionPassword;
+    private VersionHistoryWindow? _versionHistoryWindow;
     // What this window last read from or wrote to the database. Flush compares the stored state against these before overwriting, so a text
     // or protected content that another device synced in the meantime is not replaced silently (see SaveEditedText / TryUpdateProtectedText).
     private string _baseText = string.Empty;
@@ -403,7 +404,12 @@ public partial class NoteWindow : Window
         };
         Closed += (_, _) => _placementSaveTimer.Stop();
         // Una copia al cerrar (además de las de cada 5 minutos de edición): así el historial siempre termina en lo último que se vio.
-        Closing += (_, _) => { Flush(); _repository.RecordVersion(_note.Id, force: true); };
+        Closing += (_, _) =>
+        {
+            _versionHistoryWindow?.Close();
+            Flush();
+            if (!_note.IsProtected) _repository.RecordVersion(_note.Id, force: true);
+        };
 
         Closed += (_, _) => _taskPruneTimer.Stop();
 
@@ -412,11 +418,14 @@ public partial class NoteWindow : Window
         Closing += OnClosingWithAnimation;
         Closed += (_, _) => _coordinator.RememberCaret(note.Id, TextBody.CaretIndex);
 
-        Closing += (_, _) =>
+        Closing += (_, e) =>
         {
             Flush();
-            if (_closingAnimationDone && _note.IsProtected)
+            if (!e.Cancel && _note.IsProtected)
             {
+                // The closing animation cancels the first attempt. Derive the password key only on the final close.
+                if (_protectionPassword is { } password && _baseProtected is { } expected)
+                    _repository.RecordProtectedVersion(_note.Id, password, force: true, expected: expected);
                 _note.Text = string.Empty;
                 _note.IsUnlocked = false;
                 _protectionPassword = null;
@@ -2354,13 +2363,67 @@ public partial class NoteWindow : Window
     /// <summary>Abre el historial de versiones. Antes se guarda lo tecleado, para que la última edición ya cuente como texto actual.</summary>
     private void OnHistoryClick(object sender, RoutedEventArgs e)
     {
-        Flush();
         ActionsPopup.IsOpen = false;
-        new VersionHistoryWindow(_repository, _note.Id, this, () =>
+        if (_versionHistoryWindow is { } existing)
         {
-            ReloadFromRepository();
-            _coordinator.RefreshAll();
-        }).Show();
+            existing.Activate();
+            return;
+        }
+
+        Flush();
+        VersionHistoryWindow history;
+        if (_note.IsProtected)
+        {
+            if (_protectionPassword is not { } password || _baseProtected is not { } expected) return;
+            var versions = _repository.GetProtectedVersions(_note.Id, password, expected);
+            if (versions.Count == 0 && !HasCurrentProtectedContent(expected))
+            {
+                ShowProtectedHistoryChanged();
+                return;
+            }
+            history = new VersionHistoryWindow(versions, this, version => RestoreProtectedVersion(version, expected));
+        }
+        else
+        {
+            history = new VersionHistoryWindow(_repository.GetVersions(_note.Id), this, version =>
+            {
+                if (!_repository.RestoreVersion(_note.Id, version.Id)) return;
+                ReloadFromRepository();
+                _coordinator.RefreshAll();
+            });
+        }
+
+        _versionHistoryWindow = history;
+        history.Closed += (_, _) => _versionHistoryWindow = null;
+        if (_note.IsProtected) history.ShowDialog();
+        else history.Show();
+    }
+
+    private void RestoreProtectedVersion(NoteVersion version, ProtectedNoteContent expected)
+    {
+        if (_protectionPassword is not { } password) return;
+        var result = _repository.RestoreProtectedVersion(_note.Id, version.Id, password, expected);
+        if (!result.Saved)
+        {
+            ShowProtectedHistoryChanged();
+            return;
+        }
+        _baseProtected = result.Content;
+        _note.ProtectedContent = result.Content;
+        ShowReloadedText(version.Text);
+        UpdateSyncSignal();
+        _coordinator.NoteSaved();
+        _coordinator.RefreshAll();
+    }
+
+    private bool HasCurrentProtectedContent(ProtectedNoteContent expected) =>
+        _repository.GetById(_note.Id)?.ProtectedContent is { } stored && NotesRepository.SameProtectedContent(stored, expected);
+
+    private void ShowProtectedHistoryChanged()
+    {
+        ReloadProtectedIfChangedBySync();
+        AppDialog.Show(this, Strings.ProtectedHistoryChanged, Strings.HistoryTitle,
+            MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void UpdateDoneTasksPolicyButton()
@@ -2402,6 +2465,7 @@ public partial class NoteWindow : Window
                 return;
             }
 
+            _versionHistoryWindow?.Close();
             _note.IsProtected = false;
             _note.ProtectedContent = null;
             _baseProtected = null;
@@ -2420,6 +2484,7 @@ public partial class NoteWindow : Window
 
         try
         {
+            _versionHistoryWindow?.Close();
             Flush();
             _note.ProtectedContent = _repository.Protect(_note.Id, password);
             _baseProtected = _note.ProtectedContent;
@@ -2472,8 +2537,11 @@ public partial class NoteWindow : Window
             ReloadProtectedIfChangedBySync();
             return;
         }
-        if (_hasPendingEdit) return;
-        if (_repository.GetById(_note.Id) is not { } fresh || fresh.Text == CurrentText) return;
+        if (_hasPendingEdit && _versionHistoryWindow is null) return;
+        var fresh = _repository.GetById(_note.Id);
+        if (fresh is null || fresh.IsProtected)
+            _versionHistoryWindow?.Close();
+        if (_hasPendingEdit || fresh is null || fresh.Text == CurrentText) return;
         ReloadFromRepository();
     }
 
@@ -2484,9 +2552,11 @@ public partial class NoteWindow : Window
     /// </summary>
     private void ReloadProtectedIfChangedBySync()
     {
-        if (_hasPendingEdit || _protectionPassword is null || _baseProtected is null) return;
-        if (_repository.GetById(_note.Id) is not { IsProtected: true, ProtectedContent: { } stored }) return;
-        if (NotesRepository.SameProtectedContent(stored, _baseProtected)) return;
+        if ((_hasPendingEdit && _versionHistoryWindow is null) || _protectionPassword is null || _baseProtected is null) return;
+        var stored = _repository.GetById(_note.Id)?.ProtectedContent;
+        if (stored is not null && NotesRepository.SameProtectedContent(stored, _baseProtected)) return;
+        _versionHistoryWindow?.Close();
+        if (_hasPendingEdit || stored is null) return;
         if (!stored.TryUnprotect(_protectionPassword, out var plaintext)) return;
         _baseProtected = stored;
         ShowReloadedText(plaintext);

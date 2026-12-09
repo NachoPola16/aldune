@@ -64,7 +64,7 @@ A note is a window of its own. The first line is the title; the rest is the body
 | Colour swatches, **Choose another color…** | The colours of your note theme (and a custom colour). |
 | Always on top | Keeps this note in front of other windows (local to this device, never synced). |
 | Pin to the top of the list | Pinned notes come first in the dock and in Manage notes. It syncs. |
-| Version history… | Up to 20 earlier versions kept on this device (at least 5 minutes apart, plus one on close); restoring first saves the current text. Not kept for protected notes. |
+| Version history… | Up to 20 earlier versions kept on this device (at least 5 minutes apart, plus one on close); restoring first saves the current text. On Windows, a protected note keeps its own local history, encrypted with its password. |
 | Done tasks | Per note: follow this device's settings / keep in place / move to the bottom. The last two never delete or hide anything. It syncs. |
 | Protect with password… / Remove protection | See [Protected notes](#protected-notes). |
 | Visible name… | The name a locked note shows. |

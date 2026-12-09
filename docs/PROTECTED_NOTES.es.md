@@ -12,6 +12,14 @@ protección lo borra. Al abrirla
 se pide la contraseña; queda desbloqueada durante esa sesión de edición y vuelve a quedar bloqueada
 al cerrarla.
 
+## Historial local de versiones en Windows
+
+A partir de la próxima versión 4.0 para Windows, desbloquea la nota y elige **Historial de versiones…** en su menú. Selecciona una fecha para leer el texto de ese momento. **Restaurar** guarda primero el texto actual, de modo que puedes deshacer la restauración desde el mismo historial.
+
+Windows conserva en este dispositivo hasta 20 versiones cifradas con la contraseña de la nota. Durante la edición local guarda el texto que vas a reemplazar como máximo una vez cada cinco minutos. Al cerrar la nota también guarda el texto actual si difiere de la última versión. Al proteger una nota se empieza un historial nuevo. Quitar la protección o cambiar la contraseña borra las versiones protegidas.
+
+Una nota protegida creada con una versión anterior empieza a acumular versiones cuando la editas o la cierras en esta versión. El historial es local a cada dispositivo. Android y Windows 3.5.1 no guardan versiones de las notas protegidas.
+
 La protección forma parte del sobre de sincronización: el servidor y la carpeta compartida solo
 reciben datos cifrados, y cada dispositivo debe introducir la contraseña para leer la nota. Las
 versiones anteriores al formato de sincronización 3 rechazan el sobre para no reemplazar de forma

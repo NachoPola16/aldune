@@ -5,7 +5,7 @@ namespace Aldune.Core;
 
 public sealed record ProtectedSaveResult(bool Saved, ProtectedNoteContent? Content);
 
-public sealed class NotesRepository
+public sealed partial class NotesRepository
 {
     // No manual "permanently delete" action exists in the UI — trash empties itself after this
     // many days instead. Based on UpdatedAt (there's no dedicated "trashed at" column, and adding
@@ -969,7 +969,8 @@ public sealed class NotesRepository
         using var connection = _database.OpenConnection();
         using var command = connection.CreateCommand();
         command.CommandText = """
-            INSERT INTO NoteVersion (NoteId, SavedAt, EncryptedText, Nonce, Tag) VALUES ($id, $savedAt, $text, $nonce, $tag);
+            INSERT INTO NoteVersion (NoteId, SavedAt, EncryptedText, Nonce, Tag)
+            SELECT $id, $savedAt, $text, $nonce, $tag WHERE EXISTS (SELECT 1 FROM Note WHERE Id = $id AND IsProtected = 0);
             DELETE FROM NoteVersion WHERE NoteId = $id
               AND Id NOT IN (SELECT Id FROM NoteVersion WHERE NoteId = $id ORDER BY Id DESC LIMIT $max);
             """;
@@ -998,7 +999,11 @@ public sealed class NotesRepository
     {
         using var connection = _database.OpenConnection();
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT Id, SavedAt, EncryptedText, Nonce, Tag FROM NoteVersion WHERE NoteId = $id ORDER BY Id DESC;";
+        command.CommandText = """
+            SELECT Id, SavedAt, EncryptedText, Nonce, Tag FROM NoteVersion
+            WHERE NoteId = $id AND EXISTS (SELECT 1 FROM Note WHERE Id = $id AND IsProtected = 0)
+            ORDER BY Id DESC;
+            """;
         command.Parameters.AddWithValue("$id", id.ToString());
         var list = new List<NoteVersion>();
         using var reader = command.ExecuteReader();
@@ -1022,15 +1027,6 @@ public sealed class NotesRepository
         if (note is null || note.IsProtected) return false;
         RecordVersion(noteId, force: true);
         return UpdateText(noteId, version.Text);
-    }
-
-    private void DeleteVersions(Guid id)
-    {
-        using var connection = _database.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM NoteVersion WHERE NoteId = $id;";
-        command.Parameters.AddWithValue("$id", id.ToString());
-        command.ExecuteNonQuery();
     }
 
     /// <param name="updatedAt">Fecha que queda en la nota; por defecto, ahora. Las migraciones pasan
@@ -1354,9 +1350,12 @@ public sealed class NotesRepository
         // sería una falsa seguridad (spec, decisión 7). La interfaz ya no lo ofrece; esto es la red.
         if (GetFileLink(id) is not null) throw new InvalidOperationException("A linked note cannot be protected.");
         var protectedContent = ProtectedNoteContent.Protect(note.Text, password);
-        UpdateProtectionColumns(id, protectedContent, _cipher.Encrypt(string.Empty));
-        // El historial guarda el texto en claro (cifrado con la clave de la base, no con la contraseña): al proteger la nota no puede quedar.
-        DeleteVersions(id);
+        using var connection = _database.OpenConnection();
+        using var transaction = connection.BeginTransaction();
+        if (!UpdateProtectionColumns(connection, transaction, id, protectedContent, DateTimeOffset.UtcNow,
+                expected: null, unprotectedAt: note.UpdatedAt))
+            throw new InvalidOperationException("The note changed while it was being protected.");
+        transaction.Commit();
         return protectedContent;
     }
 
@@ -1372,7 +1371,7 @@ public sealed class NotesRepository
 
     public bool RemoveProtection(Guid id, string password)
     {
-        if (!TryUnlock(id, password, out var unlocked) || unlocked is null) return false;
+        if (!TryUnlock(id, password, out var unlocked) || unlocked?.ProtectedContent is not { } expected) return false;
         var encrypted = _cipher.Encrypt(unlocked.Text);
         using var connection = _database.OpenConnection();
         using var command = connection.CreateCommand();
@@ -1380,13 +1379,14 @@ public sealed class NotesRepository
             UPDATE Note SET EncryptedText = $text, Nonce = $nonce, Tag = $tag,
                 IsProtected = 0, ProtectionSalt = NULL, ProtectionCipherText = NULL,
                 ProtectionNonce = NULL, ProtectionTag = NULL, ProtectedTitle = NULL, UpdatedAt = $updatedAt, SyncAuthorDeviceId = NULL
-            WHERE Id = $id;
+            WHERE Id = $id AND IsProtected = 1 AND ProtectionSalt = $expectedSalt AND ProtectionCipherText = $expectedCipher
+                AND ProtectionNonce = $expectedNonce AND ProtectionTag = $expectedTag;
             """;
         AddEncryptedParameters(command, encrypted);
+        AddExpectedProtectionParameters(command, expected);
         command.Parameters.AddWithValue("$updatedAt", DateTimeOffset.UtcNow.ToString("O"));
         command.Parameters.AddWithValue("$id", id.ToString());
-        command.ExecuteNonQuery();
-        return true;
+        return command.ExecuteNonQuery() > 0;
     }
 
     /// <summary>Fija o desfija una nota arriba de las listas. Cuenta como una edición (refresca <c>UpdatedAt</c> y borra el autor de la versión): sin
@@ -1447,13 +1447,8 @@ public sealed class NotesRepository
 
     public void UpdateProtectedText(Guid id, string newText, string password)
     {
-        var note = GetById(id) ?? throw new InvalidOperationException("The note no longer exists.");
-        if (!note.IsProtected || note.ProtectedContent is null ||
-            !note.ProtectedContent.TryUnprotect(password, out _))
-            throw new UnauthorizedAccessException("The protected note password is incorrect.");
-
-        UpdateProtectionColumns(id, note.ProtectedContent.Reprotect(newText, password),
-            _cipher.Encrypt(string.Empty));
+        if (!SaveProtectedText(id, newText, password, expected: null).Saved)
+            throw new InvalidOperationException("The protected note changed while its text was being saved.");
     }
 
     /// <summary>
@@ -1462,47 +1457,53 @@ public sealed class NotesRepository
     /// that edit without a conflict. Same idea as Android's <c>StaleWrite</c>. The check is part of the UPDATE, so a sync landing between
     /// the read and the write cannot slip through.
     /// </summary>
-    public ProtectedSaveResult TryUpdateProtectedText(Guid id, string newText, string password, ProtectedNoteContent expected)
-    {
-        var note = GetById(id) ?? throw new InvalidOperationException("The note no longer exists.");
-        if (!note.IsProtected || note.ProtectedContent is null ||
-            !note.ProtectedContent.TryUnprotect(password, out _))
-            throw new UnauthorizedAccessException("The protected note password is incorrect.");
-        if (!SameProtectedContent(note.ProtectedContent, expected)) return new ProtectedSaveResult(false, null);
+    public ProtectedSaveResult TryUpdateProtectedText(Guid id, string newText, string password, ProtectedNoteContent expected) =>
+        SaveProtectedText(id, newText, password, expected);
 
-        var updated = note.ProtectedContent.Reprotect(newText, password);
-        return UpdateProtectionColumns(id, updated, _cipher.Encrypt(string.Empty), expected)
-            ? new ProtectedSaveResult(true, updated)
-            : new ProtectedSaveResult(false, null);
+    private ProtectedSaveResult SaveProtectedText(Guid id, string newText, string password, ProtectedNoteContent? expected)
+    {
+        using var connection = _database.OpenConnection();
+        var current = ReadProtectedContent(connection, null, id);
+        if (current is null && GetById(id) is null) throw new InvalidOperationException("The note no longer exists.");
+        if (current is null || !current.TryOpen(password, out var cipher, out var previousText))
+            throw new UnauthorizedAccessException("The protected note password is incorrect.");
+
+        using (cipher)
+        {
+            if (expected is not null && !SameProtectedContent(current, expected)) return new ProtectedSaveResult(false, null);
+            using var transaction = connection.BeginTransaction();
+            var saved = WriteProtectedText(connection, transaction, id, current, previousText, newText, cipher, forceHistory: false);
+            if (saved.Saved) transaction.Commit();
+            return saved;
+        }
     }
 
     public static bool SameProtectedContent(ProtectedNoteContent a, ProtectedNoteContent b) =>
         a.Salt == b.Salt && a.CipherText == b.CipherText && a.Nonce == b.Nonce && a.Tag == b.Tag;
 
-    private bool UpdateProtectionColumns(Guid id, ProtectedNoteContent protectedContent,
-        EncryptedContent normalContent, ProtectedNoteContent? expected = null)
+    private bool UpdateProtectionColumns(SqliteConnection connection, SqliteTransaction transaction, Guid id,
+        ProtectedNoteContent protectedContent, DateTimeOffset at, ProtectedNoteContent? expected, DateTimeOffset? unprotectedAt = null)
     {
-        using var connection = _database.OpenConnection();
         using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = """
             UPDATE Note SET EncryptedText = $text, Nonce = $nonce, Tag = $tag,
                 IsProtected = 1, ProtectionSalt = $salt, ProtectionCipherText = $protectedText,
                 ProtectionNonce = $protectedNonce, ProtectionTag = $protectedTag,
                 UpdatedAt = $updatedAt, SyncAuthorDeviceId = NULL
             WHERE Id = $id
-              AND ($expectedCipher IS NULL OR (IsProtected = 1 AND ProtectionSalt = $expectedSalt AND ProtectionCipherText = $expectedCipher
-                   AND ProtectionNonce = $expectedNonce AND ProtectionTag = $expectedTag));
+              AND ((IsProtected = 0 AND UpdatedAt = $unprotectedAt AND NOT EXISTS (SELECT 1 FROM NoteFileLink WHERE NoteId = $id))
+                   OR (IsProtected = 1 AND ProtectionSalt = $expectedSalt AND ProtectionCipherText = $expectedCipher
+                       AND ProtectionNonce = $expectedNonce AND ProtectionTag = $expectedTag));
             """;
-        command.Parameters.AddWithValue("$expectedSalt", (object?)expected?.Salt ?? DBNull.Value);
-        command.Parameters.AddWithValue("$expectedCipher", (object?)expected?.CipherText ?? DBNull.Value);
-        command.Parameters.AddWithValue("$expectedNonce", (object?)expected?.Nonce ?? DBNull.Value);
-        command.Parameters.AddWithValue("$expectedTag", (object?)expected?.Tag ?? DBNull.Value);
-        AddEncryptedParameters(command, normalContent);
+        command.Parameters.AddWithValue("$unprotectedAt", (object?)unprotectedAt?.ToString("O") ?? DBNull.Value);
+        AddExpectedProtectionParameters(command, expected);
+        AddEncryptedParameters(command, _cipher.Encrypt(string.Empty));
         command.Parameters.AddWithValue("$salt", protectedContent.Salt);
         command.Parameters.AddWithValue("$protectedText", protectedContent.CipherText);
         command.Parameters.AddWithValue("$protectedNonce", protectedContent.Nonce);
         command.Parameters.AddWithValue("$protectedTag", protectedContent.Tag);
-        command.Parameters.AddWithValue("$updatedAt", DateTimeOffset.UtcNow.ToString("O"));
+        command.Parameters.AddWithValue("$updatedAt", at.ToString("O"));
         command.Parameters.AddWithValue("$id", id.ToString());
         return command.ExecuteNonQuery() > 0;
     }

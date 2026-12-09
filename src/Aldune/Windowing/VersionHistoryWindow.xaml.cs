@@ -13,33 +13,27 @@ namespace Aldune.Windowing;
 /// </summary>
 internal sealed partial class VersionHistoryWindow : Window
 {
-    private readonly NotesRepository _repository;
-    private readonly Guid _noteId;
-    private readonly Action _restored;
-    private IReadOnlyList<NoteVersion> _versions = Array.Empty<NoteVersion>();
+    private readonly Action<NoteVersion> _restore;
+    private IReadOnlyList<NoteVersion> _versions;
 
-    public VersionHistoryWindow(NotesRepository repository, Guid noteId, Window? owner, Action restored)
+    public VersionHistoryWindow(IReadOnlyList<NoteVersion> versions, Window owner, Action<NoteVersion> restore)
     {
-        _repository = repository;
-        _noteId = noteId;
-        _restored = restored;
+        _versions = versions;
+        _restore = restore;
         InitializeComponent();
-        if (owner is { IsVisible: true }) Owner = owner;
-        WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
-        Fill();
-    }
-
-    private void Fill()
-    {
-        _versions = _repository.GetVersions(_noteId);
-        VersionList.Items.Clear();
+        Owner = owner;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
         foreach (var version in _versions)
             VersionList.Items.Add(version.SavedAt.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture));
         bool any = _versions.Count > 0;
         EmptyText.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
-        VersionList.Visibility = any ? Visibility.Visible : Visibility.Hidden;
-        Preview.Visibility = any ? Visibility.Visible : Visibility.Hidden;
+        VersionList.Visibility = PreviewPanel.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
         if (any) VersionList.SelectedIndex = 0;
+        Closed += (_, _) =>
+        {
+            _versions = Array.Empty<NoteVersion>();
+            Preview.Clear();
+        };
     }
 
     private NoteVersion? Selected => VersionList.SelectedIndex is >= 0 and var i && i < _versions.Count ? _versions[i] : null;
@@ -53,8 +47,8 @@ internal sealed partial class VersionHistoryWindow : Window
     private void OnRestoreClick(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } version) return;
-        if (_repository.RestoreVersion(_noteId, version.Id)) _restored();
         Close();
+        _restore(version);
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
