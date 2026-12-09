@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -1274,7 +1275,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Mira en GitHub si hay una versión nueva, como mucho una vez cada 24 h y solo si el ajuste lo permite. Un fallo de red no es un error:
-     * simplemente no se avisa. Solo se lee la lista pública de releases; nunca se descarga ni se instala nada desde aquí.
+     * simplemente no se avisa. Solo se lee la lista pública de releases; descargar e instalar es `startUpdate`, y solo cuando la persona pulsa «Actualizar».
      */
     fun checkForUpdates(currentVersion: String, now: Long = System.currentTimeMillis()) {
         val s = _settings.value
@@ -1314,7 +1315,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun fetchReleases(): String {
-        val connection = java.net.URL(AndroidReleaseUpdate.API).openConnection() as java.net.HttpURLConnection
+        val override = app.aldune.update.ApkUpdater.testApi(getApplication())
+        val connection = java.net.URL(override.ifEmpty { AndroidReleaseUpdate.API }).openConnection() as java.net.HttpURLConnection
         try {
             connection.connectTimeout = 8000
             connection.readTimeout = 8000
@@ -1326,6 +1328,64 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             connection.disconnect()
         }
     }
+
+    /** Where an in-app update stands, for the notice in the list. */
+    sealed interface UpdateInstallState {
+        data object Idle : UpdateInstallState
+        /** «Install unknown apps» is off for Aldune: the screen explains it and opens that setting. */
+        data object NeedsPermission : UpdateInstallState
+        data class Downloading(val percent: Int) : UpdateInstallState
+        data object Verifying : UpdateInstallState
+        data object Installing : UpdateInstallState
+        data class Failed(val reason: app.aldune.update.UpdateFailure) : UpdateInstallState
+    }
+
+    private val _installState = MutableStateFlow<UpdateInstallState>(UpdateInstallState.Idle)
+    val installState: StateFlow<UpdateInstallState> = _installState.asStateFlow()
+
+    /** Only the published build (signed with our key) can install itself; debug builds and forks keep opening the release page. */
+    val canSelfUpdate: Boolean by lazy { app.aldune.update.ApkUpdater.canSelfUpdate(getApplication()) }
+
+    private var updateJob: kotlinx.coroutines.Job? = null
+
+    /** «Update»: downloads the APK of the version in [update], checks it and hands it to the system installer (see [app.aldune.update.ApkUpdater]). */
+    fun startUpdate() {
+        val found = _update.value ?: return
+        if (_installState.value.let { it is UpdateInstallState.Downloading || it is UpdateInstallState.Verifying || it is UpdateInstallState.Installing }) return
+        val ctx = getApplication<Application>()
+        if (!app.aldune.update.ApkUpdater.canInstall(ctx)) { _installState.value = UpdateInstallState.NeedsPermission; return }
+        app.aldune.update.UpdateInstallResult.clear()
+        _installState.value = UpdateInstallState.Downloading(0)
+        updateJob = viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val file = app.aldune.update.ApkUpdater.downloadAndVerify(ctx, found) { percent ->
+                    _installState.value = if (percent >= 100) UpdateInstallState.Verifying else UpdateInstallState.Downloading(percent)
+                }
+                _installState.value = UpdateInstallState.Installing
+                app.aldune.update.ApkUpdater.install(ctx, file)
+                // The system answers through UpdateInstallReceiver; a success replaces this process, so only a refusal or a cancel comes back.
+                app.aldune.update.UpdateInstallResult.status.first { it != null }.let { status ->
+                    _installState.value = if (status == android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED) UpdateInstallState.Idle
+                    else UpdateInstallState.Failed(app.aldune.update.UpdateFailure.Install)
+                }
+            } catch (e: app.aldune.update.UpdateException) {
+                _installState.value = UpdateInstallState.Failed(e.reason)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _installState.value = UpdateInstallState.Failed(app.aldune.update.UpdateFailure.Download)
+            }
+        }
+    }
+
+    /** Back from Settings after being asked for the permission: carries on if it was granted. */
+    fun resumeUpdateAfterPermission() {
+        if (_installState.value !is UpdateInstallState.NeedsPermission) return
+        _installState.value = UpdateInstallState.Idle
+        if (app.aldune.update.ApkUpdater.canInstall(getApplication())) startUpdate()
+    }
+
+    fun clearUpdateState() { _installState.value = UpdateInstallState.Idle }
 
     fun dismissUpdate(version: String) {
         updateSettings { it.copy(dismissedUpdate = version) }

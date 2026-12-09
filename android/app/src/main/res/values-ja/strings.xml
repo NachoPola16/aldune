@@ -743,4 +743,19 @@
     <string name="loc_space">共有スペース「%1$s」内</string>
     <string name="loc_local_profile_hint">このノートを含む同期プロファイルがないため、このスマートフォンの外には出ません。</string>
     <string name="whatsnew_361_where">各ノートがどこにあるかが分かるようになりました。このスマートフォンのみ、デバイスと同期、または共有スペース内です。「自分のノート」は共有スペースに入っていないノートです。</string>
+    <string name="update_install">アップデート</string>
+    <string name="update_downloading">アップデートをダウンロード中… %1$d %%</string>
+    <string name="update_verifying">ダウンロードを確認中…</string>
+    <string name="update_installing">インストール中… Aldune は再起動します。</string>
+    <string name="update_permission_title">Aldune にアップデートのインストールを許可</string>
+    <string name="update_permission_body">Android は一度だけ、Aldune にアプリのインストールを許可するか尋ねます。Aldune は、この版と同じ鍵で署名されていることを確認したうえで、自身の新しい版だけをインストールします。「この提供元を許可」をオンにして戻ってください。</string>
+    <string name="update_permission_open">設定を開く</string>
+    <string name="update_failed_title">アップデートはインストールされませんでした</string>
+    <string name="update_failed_nochecksum">このリリースにはファイルを検証するチェックサムがないため、インストールしませんでした。リリースページからインストールできます。</string>
+    <string name="update_failed_download">ダウンロードに失敗しました。接続を確認してもう一度試すか、リリースページを使ってください。</string>
+    <string name="update_failed_checksum">ダウンロードしたファイルが GitHub の公開内容と一致しなかったため、削除してインストールしませんでした。</string>
+    <string name="update_failed_signer">このファイルは Aldune の鍵で署名されていないため、インストールしませんでした。</string>
+    <string name="update_failed_notnewer">ダウンロードした版は、現在の版より新しくありません。</string>
+    <string name="update_failed_install">Android はアップデートをインストールしませんでした。もう一度試すか、リリースページを使ってください。</string>
+    <string name="whatsnew_400_selfupdate">アプリ内でアップデート：お知らせの「アップデート」ボタンで、新しい版をダウンロードし、確認してインストールします。</string>
 </resources>

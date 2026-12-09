@@ -743,4 +743,19 @@
     <string name="loc_space">In the shared space “%1$s”</string>
     <string name="loc_local_profile_hint">No sync profile includes this note, so it never leaves this phone.</string>
     <string name="whatsnew_361_where">Each note now says where it lives: only on this phone, synced with your devices, or in a shared space. “My notes” means the notes that are in no shared space.</string>
+    <string name="update_install">Update</string>
+    <string name="update_downloading">Downloading the update… %1$d %%</string>
+    <string name="update_verifying">Checking the download…</string>
+    <string name="update_installing">Installing… Aldune will restart.</string>
+    <string name="update_permission_title">Allow Aldune to install updates</string>
+    <string name="update_permission_body">Android asks you once to let Aldune install apps. It only installs its own new versions, after checking that they are signed with the same key as this one. Turn on «Allow from this source» and come back.</string>
+    <string name="update_permission_open">Open the setting</string>
+    <string name="update_failed_title">The update was not installed</string>
+    <string name="update_failed_nochecksum">This release has no checksum to verify the file, so it was not installed. You can install it from the release page.</string>
+    <string name="update_failed_download">The download failed. Check your connection and try again, or use the release page.</string>
+    <string name="update_failed_checksum">The downloaded file did not match what GitHub published, so it was deleted and not installed.</string>
+    <string name="update_failed_signer">The file is not signed by the Aldune key, so it was not installed.</string>
+    <string name="update_failed_notnewer">The downloaded version is not newer than the one you have.</string>
+    <string name="update_failed_install">Android did not install the update. You can try again or use the release page.</string>
+    <string name="whatsnew_400_selfupdate">Update from inside the app: the notice has an Update button that downloads the new version, checks it and installs it.</string>
 </resources>

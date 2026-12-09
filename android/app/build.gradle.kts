@@ -41,6 +41,15 @@ android {
         includeInBundle = false
     }
 
+    // Local test of the in-app update (docs/specs/2026-12-09-android-in-app-update-design.md): a server to download the APK and read the
+    // releases from. Empty unless passed on the command line; a published build must never carry them (the publish script checks).
+    val updateTestBase = (project.findProperty("updateTestBase") as String?) ?: ""
+    val updateTestApi = (project.findProperty("updateTestApi") as String?) ?: ""
+    defaultConfig {
+        resValue("string", "update_test_base", updateTestBase)
+        resValue("string", "update_test_api", updateTestApi)
+    }
+
     buildTypes {
         debug {
             // Las pruebas instrumentadas desinstalan la app al acabar. Con un id propio para depuración, nunca tocan una instalación

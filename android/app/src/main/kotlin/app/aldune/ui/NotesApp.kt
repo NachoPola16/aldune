@@ -91,6 +91,8 @@ fun NotesApp(viewModel: NotesViewModel) {
             is UiState.Ready -> {
                 if (showSettings) SettingsScreen(viewModel, onClose = { showSettings = false })
                 else NotesScaffold(s, viewModel, onOpenSettings = { showSettings = true })
+                // The pop-ups of an in-app update (permission, failure): here once, so they show over the list and over Settings alike.
+                UpdateInstallDialogs(viewModel)
                 // Bienvenida solo en una instalación nueva: quien ya tiene notas (una actualización, o un perfil ya sincronizado) no la necesita.
                 val firstRun = !settings.welcomeSeen && s.counts.values.sum() == 0
                 LaunchedEffect(settings.welcomeSeen, firstRun) {
