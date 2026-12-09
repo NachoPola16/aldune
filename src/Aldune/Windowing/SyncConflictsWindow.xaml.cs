@@ -26,6 +26,9 @@ public partial class SyncConflictsWindow : Window
             NativeMethods.ApplyRoundedCorners(hwnd);
         };
         LoadRows();
+        // A sync pass that ends while this window is open (it may bring new conflicts) and our own actions both land here.
+        _coordinator.SyncStateChanged += LoadRows;
+        Closed += (_, _) => _coordinator.SyncStateChanged -= LoadRows;
     }
 
     private void LoadRows()
@@ -43,7 +46,7 @@ public partial class SyncConflictsWindow : Window
             _syncService.RestoreConflict(conflictId))
         {
             _coordinator.RefreshNoteAppearance();
-            LoadRows();
+            _coordinator.NotifySyncStateChanged();
         }
     }
 
@@ -52,7 +55,7 @@ public partial class SyncConflictsWindow : Window
         if (sender is FrameworkElement { Tag: Guid conflictId } && _syncService.MergeConflict(conflictId))
         {
             _coordinator.RefreshNoteAppearance();
-            LoadRows();
+            _coordinator.NotifySyncStateChanged();
         }
     }
 
@@ -70,7 +73,7 @@ public partial class SyncConflictsWindow : Window
         {
             // La nota sale de la cola de conflictos: su señal de sync deja de decir "conflicto".
             _coordinator.RefreshNoteAppearance();
-            LoadRows();
+            _coordinator.NotifySyncStateChanged();
         }
     }
 
@@ -93,7 +96,7 @@ public partial class SyncConflictsWindow : Window
 
         _syncService.DismissAllConflicts();
         _coordinator.RefreshNoteAppearance();
-        LoadRows();
+        _coordinator.NotifySyncStateChanged();
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => Close();

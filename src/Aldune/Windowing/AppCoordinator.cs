@@ -1890,6 +1890,14 @@ public sealed class AppCoordinator
     /// <summary>Una pasada empieza o termina. Se avisa en el hilo de la interfaz.</summary>
     public event Action? SyncProgressChanged;
 
+    /// <summary>
+    /// The sync state shown in Settings changed outside it (a pass finished, a conflict was resolved or dismissed): an open Settings window
+    /// re-reads its conflicts and last-sync lines instead of keeping what it read when it was opened. UI thread.
+    /// </summary>
+    public event Action? SyncStateChanged;
+
+    public void NotifySyncStateChanged() => SyncStateChanged?.Invoke();
+
     private void RaiseSyncProgressChanged()
     {
         if (Application.Current?.Dispatcher is { } dispatcher)
@@ -1910,6 +1918,8 @@ public sealed class AppCoordinator
         {
             Interlocked.Decrement(ref _syncRuns);
             RaiseSyncProgressChanged();
+            if (Application.Current?.Dispatcher is { } stateDispatcher)
+                stateDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(NotifySyncStateChanged));
         }
     }
 

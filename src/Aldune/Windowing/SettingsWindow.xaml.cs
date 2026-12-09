@@ -72,6 +72,9 @@ public partial class SettingsWindow : Window
             // The dock's own menus change «keep open» and the view-name mode: show the new value here without reopening Settings.
             coordinator.DockSettingsChanged += OnDockSettingsChanged;
             Closed += (_, _) => coordinator.DockSettingsChanged -= OnDockSettingsChanged;
+            // A background pass or the conflicts window changes what the Sync page says (conflicts, last sync): refresh it live.
+            coordinator.SyncStateChanged += OnSyncStateChanged;
+            Closed += (_, _) => coordinator.SyncStateChanged -= OnSyncStateChanged;
         }
         _syncService = syncService;
         _checkForUpdates = checkForUpdates;
@@ -2038,6 +2041,12 @@ public partial class SettingsWindow : Window
         SyncLastSyncText.Text = _settings.LastSyncAt is { } at
             ? Strings.SyncLastSyncAt(at)
             : Strings.SyncLastSyncNever;
+    }
+
+    private void OnSyncStateChanged()
+    {
+        UpdateSyncLastSyncUi();
+        UpdateSyncConflictsUi();
     }
 
     private void UpdateSyncConflictsUi()
