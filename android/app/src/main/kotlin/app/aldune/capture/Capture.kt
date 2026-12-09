@@ -45,7 +45,7 @@ object CaptureIntents {
 
     /** A join link (or a bare invitation) inside [text] as the request that opens «Add profile» with it; null when there is none. */
     private fun joinRequest(text: String?): CaptureRequest? {
-        JoinLink.find(text)?.let { return CaptureRequest.ProfileCode(JoinLink.build(it.profileCode, it.invitation)) }
+        JoinLink.find(text)?.let { return CaptureRequest.ProfileCode(JoinLink.build(it.profileCode, it.invitation, check = it.check)) }
         return Invitations.find(text)?.let(CaptureRequest::ProfileCode)
     }
 

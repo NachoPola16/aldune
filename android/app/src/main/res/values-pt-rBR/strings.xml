@@ -717,9 +717,15 @@
     <string name="done_rule_delete_notice">As tarefas concluídas desta nota serão apagadas, em todos os dispositivos que a têm, após %1$s. Você pode recuperá-las pelo histórico de versões da nota.</string>
     <string name="whatsnew_351_rule">Tarefas concluídas: uma nota agora pode apagar sozinha as suas tarefas concluídas após um prazo próprio (de 1 hora a 1 ano), em todos os dispositivos que a têm: ideal para uma lista compartilhada. Escolha no menu da nota, em «Tarefas concluídas». Todos que compartilham a nota precisam atualizar.</string>
     <string name="sync_join_confirm">Entre em “%1$s” em %3$s. As notas com a etiqueta “%2$s” serão sincronizadas com esse espaço.</string>
-    <string name="first_connect_preserve_tag">Enviar %1$d notas com a etiqueta “%2$s”? O espaço não tem notas para verificar a chave de sincronização, então as notas locais só podem ser mantidas.</string>
+    <string name="first_connect_preserve_tag">Enviar %1$d notas com a etiqueta “%2$s” para %3$s? Este servidor ainda não tem notas que confirmem que é o correto, então só continue se confiar nele.</string>
     <string name="space_create">Criar espaço compartilhado</string>
     <string name="space_name">Nome do espaço</string>
-    <string name="space_invite_ready">Envie este link em privado. Ele contém a chave do espaço e um convite de uso único válido por 7 dias.</string>
+    <string name="space_invite_ready">Envie o link e o código da chave por canais diferentes, ou escaneie o código da chave pessoalmente. Quem tiver os dois pode ler as notas do espaço. O link vale por 24 horas e só funciona uma vez.</string>
+    <string name="space_invite_link_title">Link de convite</string>
+    <string name="space_invite_key_title">Código da chave</string>
+    <string name="sync_join_need_key">Link de convite recebido. Agora cole ou escaneie o código da chave.</string>
+    <string name="sync_join_need_link">Código da chave recebido. Agora cole ou escaneie o link de convite.</string>
+    <string name="sync_join_key_mismatch">Esse código da chave não corresponde a este convite. Nada foi gasto: peça o código da chave correto.</string>
+    <string name="space_on_other_server">Você já tem este espaço em outro servidor. Remova antes esse perfil se realmente quiser movê-lo.</string>
     <string name="whatsnew_360_spaces">Espaços compartilhados: encontre suas notas privadas em Minhas notas e convide outras pessoas por link ou código QR.</string>
 </resources>

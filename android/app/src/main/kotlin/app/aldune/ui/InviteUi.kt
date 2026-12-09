@@ -77,6 +77,37 @@ import kotlinx.coroutines.withContext
 internal class InviteViewModel : ViewModel() {
     var profileId: String? = null
     var invitation by mutableStateOf<String?>(null)
+
+    /** The key code of a space invitation: shown apart from [invitation] (the link carries no key), so both are cleared together. */
+    var keyCode by mutableStateOf<String?>(null)
+
+    fun clear() { invitation = null; keyCode = null }
+}
+
+/** One piece of a space invitation (the link or the key code) with its own QR, copy and share buttons; the clipboard entry is marked sensitive. */
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.InvitePiece(title: Int?, text: String, onCopied: () -> Unit) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    if (title != null) Text(stringResource(title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+    Text(text, style = MaterialTheme.typography.bodySmall)
+    QrCode(text, Modifier.align(Alignment.CenterHorizontally))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = {
+            val clip = ClipData.newPlainText("Aldune", text)
+            // Keeps the keyboard's clipboard preview and the system copy toast from showing the code (API 33+).
+            if (Build.VERSION.SDK_INT >= 33) {
+                clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+            }
+            scope.launch { clipboard.setClipEntry(ClipEntry(clip)) }
+            onCopied()
+        }) { Text(stringResource(R.string.invite_copy)) }
+        TextButton(onClick = {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            runCatching { context.startActivity(Intent.createChooser(send, null)) }
+        }) { Text(stringResource(R.string.invite_share)) }
+    }
 }
 
 /**
@@ -97,7 +128,7 @@ internal fun InviteDialog(controller: SyncController, profile: SyncProfile, onDo
     var notice by remember { mutableStateOf<Int?>(null) }
     val holder: InviteViewModel = viewModel()
     // An invitation belongs to the profile that created it; a stale one from another profile is never shown.
-    if (holder.profileId != profile.id) { holder.profileId = profile.id; holder.invitation = null }
+    if (holder.profileId != profile.id) { holder.profileId = profile.id; holder.clear() }
     var invitation by holder::invitation
     var people by remember { mutableStateOf<List<SpaceInfo>?>(null) }
     var revoking by remember { mutableStateOf<SpaceInfo?>(null) }
@@ -138,7 +169,7 @@ internal fun InviteDialog(controller: SyncController, profile: SyncProfile, onDo
         else -> R.string.invite_create_title
     }
     AlertDialog(
-        onDismissRequest = { if (!busy) { holder.invitation = null; onDone() } },
+        onDismissRequest = { if (!busy) { holder.clear(); onDone() } },
         title = { Text(stringResource(title), Modifier.semantics { heading() }) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -146,25 +177,16 @@ internal fun InviteDialog(controller: SyncController, profile: SyncProfile, onDo
                 val list = people
                 when {
                     text != null -> {
-                        Text(stringResource(if (shared) R.string.space_invite_ready else R.string.invite_created_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(text, style = MaterialTheme.typography.bodySmall)
-                        QrCode(text, Modifier.align(Alignment.CenterHorizontally))
-                        Text(stringResource(R.string.invite_scan_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = {
-                                val clip = ClipData.newPlainText("Aldune", text)
-                                // Keeps the keyboard's clipboard preview and the system copy toast from showing the code (API 33+).
-                                if (Build.VERSION.SDK_INT >= 33) {
-                                    clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
-                                }
-                                scope.launch { clipboard.setClipEntry(ClipEntry(clip)) }
-                                notice = R.string.invite_copied
-                            }) { Text(stringResource(R.string.invite_copy)) }
-                            TextButton(onClick = {
-                                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                                runCatching { context.startActivity(Intent.createChooser(send, null)) }
-                            }) { Text(stringResource(R.string.invite_share)) }
+                        val keyCode = holder.keyCode
+                        Text(stringResource(if (keyCode != null) R.string.space_invite_ready else R.string.invite_created_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // A space invitation is two pieces (the link has no key in it); a plain invitation is one.
+                        if (keyCode != null) {
+                            InvitePiece(R.string.space_invite_link_title, text) { notice = R.string.invite_copied }
+                            InvitePiece(R.string.space_invite_key_title, keyCode) { notice = R.string.invite_copied }
+                        } else {
+                            InvitePiece(null, text) { notice = R.string.invite_copied }
                         }
+                        Text(stringResource(R.string.invite_scan_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         notice?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                     }
                     list != null -> {
@@ -216,17 +238,17 @@ internal fun InviteDialog(controller: SyncController, profile: SyncProfile, onDo
             if (invitation == null && people == null) {
                 TextButton(enabled = !busy && !httpBlocked, onClick = {
                     call({
-                        if (shared) controller.inviteToSpace(profile.id, admin, label)
-                        else Invitations.create(url, admin, label)
-                    }) { invitation = it }
+                        if (shared) controller.inviteToSpace(profile.id, admin, label).let { it.link to it.keyCode }
+                        else Invitations.create(url, admin, label) to null
+                    }) { holder.invitation = it.first; holder.keyCode = it.second }
                 }) {
                     Text(stringResource(R.string.invite_create_action))
                 }
             } else {
-                TextButton(onClick = { invitation = null; people = null; notice = null }) { Text(stringResource(R.string.scan_qr_back)) }
+                TextButton(onClick = { holder.clear(); people = null; notice = null }) { Text(stringResource(R.string.scan_qr_back)) }
             }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = { holder.invitation = null; onDone() }) { Text(stringResource(R.string.done)) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = { holder.clear(); onDone() }) { Text(stringResource(R.string.done)) } },
     )
 
     revoking?.let { space ->

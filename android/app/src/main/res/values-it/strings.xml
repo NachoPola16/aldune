@@ -717,9 +717,15 @@
     <string name="done_rule_delete_notice">Le attività completate di questa nota verranno eliminate, su tutti i dispositivi che la hanno, dopo %1$s. Puoi recuperarle dalla cronologia delle versioni della nota.</string>
     <string name="whatsnew_351_rule">Attività completate: una nota può ora eliminare da sola le proprie attività completate dopo un tempo suo (da 1 ora a 1 anno), su tutti i dispositivi che la hanno: ideale per una lista condivisa. Si sceglie nel menu della nota, sotto «Attività completate». Chi condivide la nota deve aggiornare.</string>
     <string name="sync_join_confirm">Unisciti a «%1$s» su %3$s. Le note con l’etichetta «%2$s» verranno sincronizzate con questo spazio.</string>
-    <string name="first_connect_preserve_tag">Caricare %1$d note con l’etichetta «%2$s»? Lo spazio non contiene note con cui verificare la chiave di sincronizzazione. Le note locali si possono solo conservare.</string>
+    <string name="first_connect_preserve_tag">Caricare %1$d note con l’etichetta «%2$s» su %3$s? Questo server non ha ancora note che confermino che sia quello giusto: continua solo se ti fidi.</string>
     <string name="space_create">Crea spazio condiviso</string>
     <string name="space_name">Nome dello spazio</string>
-    <string name="space_invite_ready">Invia questo link in privato. Contiene la chiave dello spazio e un invito monouso valido per 7 giorni.</string>
+    <string name="space_invite_ready">Invia il link e il codice della chiave su canali diversi, oppure scansiona il codice della chiave di persona. Chi ha entrambi può leggere le note dello spazio. Il link vale 24 ore e si usa una sola volta.</string>
+    <string name="space_invite_link_title">Link di invito</string>
+    <string name="space_invite_key_title">Codice della chiave</string>
+    <string name="sync_join_need_key">Link di invito ricevuto. Ora incolla o scansiona il codice della chiave.</string>
+    <string name="sync_join_need_link">Codice della chiave ricevuto. Ora incolla o scansiona il link di invito.</string>
+    <string name="sync_join_key_mismatch">Questo codice della chiave non corrisponde a questo invito. Non è stato consumato nulla: chiedi il codice corretto.</string>
+    <string name="space_on_other_server">Hai già questo spazio su un altro server. Rimuovi prima quel profilo se vuoi davvero spostarlo.</string>
     <string name="whatsnew_360_spaces">Spazi condivisi: trova le note private in Le mie note e invita altre persone tramite link o codice QR.</string>
 </resources>

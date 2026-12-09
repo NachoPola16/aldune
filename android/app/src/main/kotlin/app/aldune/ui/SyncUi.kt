@@ -57,7 +57,10 @@ import app.aldune.capture.CaptureRequest
 import app.aldune.core.JoinLink
 import app.aldune.core.ProfileCodes
 import app.aldune.syncclient.JoinPlan
+import app.aldune.syncclient.JoinPieces
 import app.aldune.syncclient.planJoin
+import app.aldune.syncing.leavesNothingConnected
+import kotlinx.coroutines.NonCancellable
 import app.aldune.data.SyncProfile
 import app.aldune.data.SyncTransportKind
 import app.aldune.sync.Invitations
@@ -236,24 +239,39 @@ private fun isBackgroundRestricted(context: Context): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
         (context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isBackgroundRestricted
 
+/** The member token of a space invitation this device already redeemed, on the server [url]: what gives the membership back if the connection does not happen. */
+private class RedeemedSpace(val url: String, val token: String) {
+    override fun toString() = "RedeemedSpace($url, ***)"
+}
+
 @Composable
 private fun ConnectForm(controller: SyncController, additional: Boolean, initialCode: String? = null, onCodeTaken: () -> Unit = {}, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
     // Nada de esto es rememberSaveable a propósito: el código lleva la clave y el token es un secreto; no deben pasar por el estado guardado.
-    var code by remember { mutableStateOf(initialCode.orEmpty()) }
+    var code by remember { mutableStateOf("") }
+    // The invitation link and the key code of a shared space arrive apart, in either order: the first one waits here for the second.
+    var pieces by remember { mutableStateOf(JoinPieces()) }
+    // The member token of a redeemed space invitation, until the connection is made: whatever fails or is cancelled before gives it back.
+    var redeemed by remember { mutableStateOf<RedeemedSpace?>(null) }
+    var errorText by remember { mutableStateOf<Int?>(null) }
+    // Pasted, scanned or shared text: a link or a key code of a space goes to its piece; anything else fills the field as before.
+    fun take(text: String) {
+        val next = pieces.accept(text)
+        if (next != null) { pieces = next; code = "" } else code = ProfileCodes.findShareCode(text) ?: text.trim()
+        errorText = null
+    }
     // El código compartido se recoge una vez: si no, tras conectar el formulario reaparecería con el código viejo.
-    LaunchedEffect(initialCode) { if (initialCode != null) { code = initialCode; onCodeTaken() } }
+    LaunchedEffect(initialCode) { if (initialCode != null) { take(initialCode); onCodeTaken() } }
     var parsed by remember { mutableStateOf<ProfileParse.Parsed?>(null) }
     var transport by remember { mutableStateOf(SyncTransportKind.SERVER) }
     var url by remember { mutableStateOf("") }
     var token by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var errorText by remember { mutableStateOf<Int?>(null) }
     val scanner = rememberLauncherForActivityResult(ScanQrContract()) { scanned ->
-        // Igual que «Pegar»: solo rellena el campo; validar y continuar sigue siendo de «Continuar».
-        if (!scanned.isNullOrBlank()) { code = scanned; errorText = null }
+        // Igual que «Pegar»: solo rellena el campo (o guarda la pieza); validar y continuar sigue siendo de «Continuar».
+        if (!scanned.isNullOrBlank()) take(scanned)
     }
     var failureKind by remember { mutableStateOf<SyncFailureKind?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -279,8 +297,28 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
         onDispose { if (added) window!!.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 
+    // Gives the membership back (own token, so it is never an admin action). A failing clean-up must never hide the real error.
+    suspend fun giveBack() {
+        val member = redeemed ?: return
+        redeemed = null
+        withContext(Dispatchers.IO + NonCancellable) { runCatching { Invitations.leaveSpace(member.url, member.token) } }
+    }
+
+    fun abandon() { scope.launch { giveBack() } }
+
+    // Leaving the form (back, rotation, process of the screen gone) with a redeemed token still here would leave a member nobody can see:
+    // give it back from a scope that outlives the composition.
+    DisposableEffect(Unit) {
+        onDispose {
+            val member = redeemed ?: return@onDispose
+            redeemed = null
+            @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+            kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { runCatching { Invitations.leaveSpace(member.url, member.token) } }
+        }
+    }
+
     fun reset() {
-        code = ""; parsed = null; url = ""; token = ""; username = ""; password = ""; errorText = null; failureKind = null; pending = null; alreadyName = null; publicHttpAccepted = false
+        code = ""; pieces = JoinPieces(); parsed = null; url = ""; token = ""; username = ""; password = ""; errorText = null; failureKind = null; pending = null; alreadyName = null; publicHttpAccepted = false
     }
 
     fun connect(request: ConnectRequest, choice: FirstConnectChoice?) {
@@ -289,8 +327,17 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
         failureKind = null
         alreadyName = null
         scope.launch {
-            when (val result = controller.connect(request, choice)) {
-                ConnectResult.Connected -> { reset(); onDone() }
+            val result = try {
+                controller.connect(request, choice)
+            } catch (e: Throwable) {
+                giveBack()
+                busy = false
+                throw e
+            }
+            if (result.leavesNothingConnected()) giveBack()
+            when (result) {
+                ConnectResult.Connected -> { redeemed = null; reset(); onDone() }
+                ConnectResult.SpaceOnOtherServer -> errorText = R.string.space_on_other_server
                 is ConnectResult.NeedsChoice -> {
                     pending = request
                     pendingNotes = result.noteCount
@@ -318,12 +365,27 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
             Text(stringResource(R.string.sync_invite_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // An invitation over plain http outside the home network sends its one-use code and then the token unprotected: same confirmation as the manual route.
             // A join link (profile + invitation, or either) is read once here; the rest of the screen sees what it asks for.
-            val plan = remember(code) { planJoin(code) }
+            // Text typed or pasted in the field is read together with the piece that is already waiting; text that is neither a link nor a
+            // key code of a space is the old input (profile code or plain invitation) and ignores the waiting piece.
+            val typed = remember(code, pieces) { if (code.isBlank()) pieces else pieces.accept(code) }
+            val plan = remember(typed) { typed?.plan() }
             val input = (plan as? JoinPlan.Single)?.text ?: code
-            val inviteNeedsHttpConfirm = ((plan as? JoinPlan.Connect)?.invitation ?: Invitations.parse(input))?.let { isCleartextOutsideLan(it.serverUrl) } == true
-            var inviteHttpAccepted by remember(code) { mutableStateOf(false) }
+            val planInvitation = when (plan) {
+                is JoinPlan.Connect -> plan.invitation
+                is JoinPlan.NeedsKeyCode -> plan.invitation
+                else -> null
+            }
+            val inviteNeedsHttpConfirm = (planInvitation ?: Invitations.parse(input))?.let { isCleartextOutsideLan(it.serverUrl) } == true
+            var inviteHttpAccepted by remember(code, pieces) { mutableStateOf(false) }
+            val waitingForPiece = plan is JoinPlan.NeedsKeyCode || plan is JoinPlan.NeedsLink || plan == JoinPlan.KeyMismatch
             if (plan is JoinPlan.Connect) {
                 Text(stringResource(R.string.sync_join_confirm, plan.profile.profileName ?: plan.tag, plan.tag, plan.invitation.serverUrl))
+            }
+            when (plan) {
+                is JoinPlan.NeedsKeyCode -> Text(stringResource(R.string.sync_join_need_key))
+                is JoinPlan.NeedsLink -> Text(stringResource(R.string.sync_join_need_link))
+                JoinPlan.KeyMismatch -> Text(stringResource(R.string.sync_join_key_mismatch), color = MaterialTheme.colorScheme.error)
+                else -> Unit
             }
             alreadyName?.let { Text(stringResource(R.string.sync_already_connected, it), color = MaterialTheme.colorScheme.error) }
             failureKind?.let { Text(failureText(it), color = MaterialTheme.colorScheme.error) }
@@ -343,31 +405,36 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
                     scope.launch {
                         val pasted = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
                         if (!pasted.isNullOrBlank()) {
-                            // A join link keeps its form (it may carry the profile code and the invitation together).
-                            val link = JoinLink.find(pasted)
-                            val share = link?.let { JoinLink.build(it.profileCode, it.invitation) } ?: ProfileCodes.findShareCode(pasted)
-                            code = share ?: pasted.trim(); errorText = null
+                            take(pasted)
                             // El código lleva la clave del perfil: ya está en el campo, no hace falta que siga en el portapapeles (donde lo ven
-                            // los gestores de portapapeles y otras apps con acceso). Solo se vacía si lo pegado era un código de perfil.
-                            if (share != null) clipboard.setClipEntry(null)
+                            // los gestores de portapapeles y otras apps con acceso). Solo se vacía si lo pegado era un código de perfil o un enlace.
+                            if (JoinLink.find(pasted) != null || ProfileCodes.findShareCode(pasted) != null) clipboard.setClipEntry(null)
                         }
                     }
                 }) { Text(stringResource(R.string.sync_paste)) }
                 OutlinedButton(onClick = { scanner.launch(Unit) }) { Text(stringResource(R.string.scan_qr)) }
+                if (!pieces.isEmpty) TextButton(onClick = { pieces = JoinPieces(); errorText = null }) { Text(stringResource(R.string.cancel)) }
             }
-            Button(enabled = !busy && (!inviteNeedsHttpConfirm || inviteHttpAccepted), onClick = {
+            Button(enabled = !busy && !waitingForPiece && (!inviteNeedsHttpConfirm || inviteHttpAccepted), onClick = {
                 if (plan == JoinPlan.Broken) { errorText = R.string.sync_join_broken; return@Button }
-                // A join link with both parts: the invitation gives this person a token of their own for the shared space, and the profile
-                // code gives the key and the tag. Nothing to type: it connects.
+                // Both pieces of a space invitation (the link and, apart, the key code; the key was already checked against the link, before
+                // anything is redeemed): the invitation gives this person a token of their own for the shared space, and the key code gives the
+                // key and the tag. Nothing to type: it connects.
                 val invitation = (plan as? JoinPlan.Connect)?.invitation ?: Invitations.parse(input)
                 if (invitation != null) {
+                    // Before anything is redeemed: a space this device already holds on another server must not burn the one-use invitation.
+                    val joinTag = (plan as? JoinPlan.Connect)?.tag
+                    if (joinTag != null && controller.holdsSpaceOnAnotherServer(joinTag, invitation.serverUrl)) {
+                        errorText = R.string.space_on_other_server
+                        return@Button
+                    }
                     busy = true; errorText = null; failureKind = null; alreadyName = null
                     scope.launch {
                         // El canje es red: fuera del hilo de la interfaz. Sin enlace de perfil, la clave de sync se genera aquí y nunca sale del móvil.
-                        val redeemed = withContext(Dispatchers.IO) { runCatching { Invitations.redeem(invitation) } }
-                        val token = redeemed.getOrNull()
+                        val redeemResult = withContext(Dispatchers.IO) { runCatching { Invitations.redeem(invitation) } }
+                        val token = redeemResult.getOrNull()
                         if (token == null) {
-                            errorText = inviteErrorText((redeemed.exceptionOrNull() as? InviteException)?.failure)
+                            errorText = inviteErrorText((redeemResult.exceptionOrNull() as? InviteException)?.failure)
                             busy = false
                         } else {
                             val share = (plan as? JoinPlan.Connect)?.profile ?: run {
@@ -375,6 +442,11 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
                                 app.aldune.core.SyncShareCodeData(key, ProfileCodes.SCOPE_ALL, emptyList(), profileName = inviteProfileName)
                             }
                             busy = false
+                            if (plan is JoinPlan.Connect) {
+                                redeemed = RedeemedSpace(invitation.serverUrl, token)
+                                // The invitation is spent and the key now lives in the request: nothing of it stays on the form.
+                                pieces = JoinPieces(); code = ""
+                            }
                             connect(
                                 ConnectRequest(share, SyncTransportKind.SERVER, invitation.serverUrl, ProfileCredentials.Token(token),
                                     spaceInvitationTag = (plan as? JoinPlan.Connect)?.tag),
@@ -478,7 +550,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
         // Subir es lo seguro y lo que ocupa el botón principal. Descartar no se deshace: va aparte, en rojo, y pide una segunda confirmación
         // (en un teléfono estrecho los botones se apilaban y «Descartarlas» quedaba pegado a «Cancelar»).
         AlertDialog(
-            onDismissRequest = { pending = null },
+            onDismissRequest = { pending = null; abandon() },
             title = { Text(stringResource(R.string.first_connect_title), Modifier.semantics { heading() }) },
             text = {
                 Column {
@@ -488,18 +560,20 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
                             Text(stringResource(R.string.first_connect_discard), color = MaterialTheme.colorScheme.error)
                         }
                     } else {
-                        Text(stringResource(R.string.first_connect_preserve_tag, pendingNotes, pendingTag.orEmpty()))
+                        // The server has no notes to prove it is the right one, so name it: that is what the user has to trust.
+                        val host = runCatching { java.net.URI(request.url).host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: request.url
+                        Text(stringResource(R.string.first_connect_preserve_tag, pendingNotes, pendingTag.orEmpty(), host))
                     }
                 }
             },
             confirmButton = { TextButton(onClick = { pending = null; connect(request, FirstConnectChoice.UPLOAD) }) { Text(stringResource(R.string.first_connect_upload)) } },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { pending = null; abandon() }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
     discardRequest?.let { request ->
         AlertDialog(
-            onDismissRequest = { discardRequest = null },
+            onDismissRequest = { discardRequest = null; abandon() },
             title = { Text(stringResource(R.string.first_connect_discard_title), Modifier.semantics { heading() }) },
             text = { Text(pendingTag?.let { stringResource(R.string.first_connect_discard_body_tag, pendingNotes, it) } ?: stringResource(R.string.first_connect_discard_body, pendingNotes)) },
             confirmButton = {
@@ -507,7 +581,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
                     Text(stringResource(R.string.first_connect_discard), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { discardRequest = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { discardRequest = null; abandon() }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

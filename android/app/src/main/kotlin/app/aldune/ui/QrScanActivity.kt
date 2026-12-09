@@ -172,8 +172,9 @@ private fun analyze(image: ImageProxy, done: AtomicBoolean, onCode: (String) -> 
         val bytes = ByteArray(buffer.remaining()).also { buffer.get(it) }
         val text = QrDecoder.decodeText(bytes, plane.rowStride, image.width, image.height) ?: return
         // El QR de «Invitar» de Android lleva una invitación, no un código de perfil: las dos van al mismo campo y «Continuar» distingue.
-        // A join link (profile + invitation in one QR) goes back whole; a plain profile code or invitation as before.
-        val code = JoinLink.find(text)?.let { JoinLink.build(it.profileCode, it.invitation) } ?: ProfileCodes.findShareCode(text) ?: Invitations.find(text)
+        // A join link (invitation + check, or the old profile + invitation in one QR) goes back whole, and so does a key code: the form takes
+        // the two pieces in either order. A plain profile code or invitation as before.
+        val code = JoinLink.find(text)?.let { JoinLink.build(it.profileCode, it.invitation, check = it.check) } ?: ProfileCodes.findShareCode(text) ?: Invitations.find(text)
         // `done` evita devolver dos veces si llegan dos fotogramas con el código antes de que se cierre la pantalla.
         if (code == null) onOther(text) else if (done.compareAndSet(false, true)) onCode(code)
     } finally {

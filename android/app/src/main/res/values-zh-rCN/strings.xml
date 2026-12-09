@@ -717,9 +717,15 @@
     <string name="done_rule_delete_notice">此便笺的已完成任务将在所有拥有该便笺的设备上于%1$s后删除。可从便笺的版本历史中恢复。</string>
     <string name="whatsnew_351_rule">已完成的任务：便笺现在可以在各自设定的时间（1 小时到 1 年）后自动删除已完成的任务，并对所有拥有该便笺的设备生效，非常适合共享清单。在便笺菜单的“已完成的任务”中选择。共享该便笺的所有人都需要更新。</string>
     <string name="sync_join_confirm">加入 %3$s 上的“%1$s”。带有标签“%2$s”的笔记将与该空间同步。</string>
-    <string name="first_connect_preserve_tag">要上传 %1$d 条带有标签“%2$s”的笔记吗？该空间没有可用于验证同步密钥的笔记，因此只能保留本地笔记。</string>
+    <string name="first_connect_preserve_tag">要将 %1$d 条带有标签“%2$s”的笔记上传到 %3$s 吗？该服务器还没有笔记可用来确认它是正确的，因此只有在你信任它时才继续。</string>
     <string name="space_create">创建共享空间</string>
     <string name="space_name">空间名称</string>
-    <string name="space_invite_ready">请私下发送此链接。其中包含空间密钥和有效期为 7 天的一次性邀请。</string>
+    <string name="space_invite_ready">请通过不同渠道发送链接和密钥码，或当面扫描密钥码。同时拥有两者的人可以阅读该空间的笔记。链接 24 小时内有效，且只能使用一次。</string>
+    <string name="space_invite_link_title">邀请链接</string>
+    <string name="space_invite_key_title">密钥码</string>
+    <string name="sync_join_need_key">已收到邀请链接。现在请粘贴或扫描密钥码。</string>
+    <string name="sync_join_need_link">已收到密钥码。现在请粘贴或扫描邀请链接。</string>
+    <string name="sync_join_key_mismatch">该密钥码与此邀请不匹配。没有消耗任何内容：请向对方索取正确的密钥码。</string>
+    <string name="space_on_other_server">你已在另一台服务器上拥有此空间。如果确实要移动，请先删除那个配置。</string>
     <string name="whatsnew_360_spaces">共享空间：在“我的便笺”中查看私人便笺，并通过链接或二维码邀请他人。</string>
 </resources>

@@ -33,7 +33,8 @@ class SharedProfileCodePreviewTest {
     fun `a join link shows the common host of its two parts and the name of the space`() {
         val profile = ProfileCodes.encode(key, ProfileCodes.SCOPE_TAG, emptyList(), "Familia", ProfileCodes.TRANSPORT_SERVER, "https://sync.example.com:8443/", "space-u-abcd1234")
         val invitation = app.aldune.sync.Invitations.format("https://Sync.Example.com:8443/", "one-use")
-        val p = SharedProfileCodePreview.of(app.aldune.core.JoinLink.build(profile, invitation))
+        val check = app.aldune.core.SpaceKeyCheck.compute(key, "space-u-abcd1234")
+        val p = SharedProfileCodePreview.of(app.aldune.core.JoinLink.build(profile, invitation, check = check))
         assertEquals(SharedProfileCodePreview("sync.example.com", "Familia"), p)
     }
 

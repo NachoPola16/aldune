@@ -717,9 +717,15 @@
     <string name="done_rule_delete_notice">Done tasks of this note will be deleted, on every device that has it, after %1$s. You can recover them from the note\'s version history.</string>
     <string name="whatsnew_351_rule">Done tasks: a note can now delete its own done tasks after a delay of its own (1 hour to 1 year), on every device that has it: ideal for a shared list. Choose it in the note\'s menu, under «Done tasks». Everyone who shares the note has to update.</string>
     <string name="sync_join_confirm">Join “%1$s” on %3$s. This syncs notes tagged “%2$s” with that space.</string>
-    <string name="first_connect_preserve_tag">Upload %1$d notes tagged “%2$s”? There are no notes in the space to verify the sync key, so your local notes can only be kept.</string>
+    <string name="first_connect_preserve_tag">Upload %1$d notes tagged “%2$s” to %3$s? This server has no notes yet to confirm it is the right one, so only continue if you trust it.</string>
     <string name="space_create">Create shared space</string>
     <string name="space_name">Space name</string>
-    <string name="space_invite_ready">Send this link privately. It contains the space key and a one-use invitation valid for 7 days.</string>
+    <string name="space_invite_ready">Send the link and the key code by different channels, or scan the key code in person. Whoever has both can read the notes of the space. The link is valid for 24 hours and works once.</string>
+    <string name="space_invite_link_title">Invitation link</string>
+    <string name="space_invite_key_title">Key code</string>
+    <string name="sync_join_need_key">Invitation link received. Now paste or scan the key code.</string>
+    <string name="sync_join_need_link">Key code received. Now paste or scan the invitation link.</string>
+    <string name="sync_join_key_mismatch">That key code does not belong to this invitation. Nothing was used up: ask for the right key code.</string>
+    <string name="space_on_other_server">You already have this space on another server. Remove that profile first if you really want to move it.</string>
     <string name="whatsnew_360_spaces">Shared spaces: keep your own notes in My notes and invite others to a space with a link or QR code.</string>
 </resources>
