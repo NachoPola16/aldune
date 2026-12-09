@@ -13,7 +13,46 @@ public sealed class JoinLinkTests
         return JsonDocument.Parse(File.ReadAllText(path)).RootElement;
     }
 
-    private static string? Str(JsonElement e, string name) => e.GetProperty(name).ValueKind == JsonValueKind.Null ? null : e.GetProperty(name).GetString();
+    // A missing property reads as null: the older vectors have no "check".
+    private static string? Str(JsonElement e, string name) =>
+        e.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null ? value.GetString() : null;
+
+    [Fact]
+    public void TheCheckOfASpaceKeyMatchesEveryVector()
+    {
+        var cases = Vectors().GetProperty("check").EnumerateArray().ToList();
+        Assert.True(cases.Count >= 4);
+        foreach (var vector in cases)
+        {
+            var key = Convert.FromHexString(vector.GetProperty("keyHex").GetString()!);
+            var tag = vector.GetProperty("tag").GetString()!;
+            var expected = vector.GetProperty("check").GetString()!;
+            Assert.True(expected == SpaceKeyCheck.Compute(key, tag), vector.GetProperty("name").GetString());
+            Assert.True(SpaceKeyCheck.Matches(key, tag, expected), vector.GetProperty("name").GetString());
+        }
+    }
+
+    [Fact]
+    public void AKeyOrATagThatIsNotTheOneOfTheCheckDoesNotMatch()
+    {
+        var key = Convert.FromHexString("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+        var check = SpaceKeyCheck.Compute(key, "space-u-abcd1234");
+        Assert.False(SpaceKeyCheck.Matches(new byte[32], "space-u-abcd1234", check));
+        Assert.False(SpaceKeyCheck.Matches(key, "space-u-00ff00ff", check));
+        Assert.False(SpaceKeyCheck.Matches(key, "space-u-abcd1234", null));
+        Assert.False(SpaceKeyCheck.Matches(key, "space-u-abcd1234", "short"));
+        Assert.False(SpaceKeyCheck.Matches(key, null, check));
+    }
+
+    [Fact]
+    public void ACheckIsElevenCharactersOfBase64Url()
+    {
+        Assert.Equal(11, SpaceKeyCheck.Compute(new byte[32], "space-u-abcd1234").Length);
+        Assert.True(SpaceKeyCheck.IsWellFormed("FGnRRVJ8eas"));
+        Assert.False(SpaceKeyCheck.IsWellFormed("FGnRRVJ8ea"));
+        Assert.False(SpaceKeyCheck.IsWellFormed("FGnRRVJ8e+s"));
+        Assert.False(SpaceKeyCheck.IsWellFormed(null));
+    }
 
     [Fact]
     public void ThePrefixesAreTheOnesOfTheRealCodes()
@@ -35,6 +74,7 @@ public sealed class JoinLinkTests
             Assert.True(link is not null, name);
             Assert.True(Str(vector, "profileCode") == link!.ProfileCode, name);
             Assert.True(Str(vector, "invitation") == link.Invitation, name);
+            Assert.True(Str(vector, "check") == link.Check, name);
         }
     }
 
@@ -53,12 +93,13 @@ public sealed class JoinLinkTests
     {
         foreach (var vector in Vectors().GetProperty("build").EnumerateArray())
         {
-            var built = JoinLink.Build(Str(vector, "profileCode"), Str(vector, "invitation"), Str(vector, "webBase"));
+            var built = JoinLink.Build(Str(vector, "profileCode"), Str(vector, "invitation"), Str(vector, "webBase"), Str(vector, "check"));
             Assert.True(vector.GetProperty("link").GetString() == built, vector.GetProperty("name").GetString());
-            // What is written is read back as the same two parts.
+            // What is written is read back as the same parts.
             var read = JoinLink.Find(built)!;
             Assert.Equal(Str(vector, "profileCode"), read.ProfileCode);
             Assert.Equal(Str(vector, "invitation"), read.Invitation);
+            Assert.Equal(Str(vector, "check"), read.Check);
         }
     }
 
@@ -84,6 +125,7 @@ public sealed class JoinLinkTests
         Assert.Throws<ArgumentException>(() => JoinLink.Build(null, null));
         Assert.Throws<FormatException>(() => JoinLink.Build("not-a-code", null));
         Assert.Throws<FormatException>(() => JoinLink.Build(null, "aldune-invite:ab+cd"));
+        Assert.Throws<FormatException>(() => JoinLink.Build(null, "aldune-invite:abc", check: "short"));
     }
 
     [Fact]
