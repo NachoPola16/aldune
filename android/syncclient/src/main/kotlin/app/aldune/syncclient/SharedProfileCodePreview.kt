@@ -16,8 +16,13 @@ data class SharedProfileCodePreview(val host: String, val profileName: String?) 
                     val host = runCatching { URI(plan.invitation.serverUrl).host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
                     return SharedProfileCodePreview(host.lowercase(), plan.profile.profileName)
                 }
+                // The link of a space without its key: the token still goes to the server it names.
+                is JoinPlan.NeedsKeyCode -> {
+                    val host = runCatching { URI(plan.invitation.serverUrl).host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+                    return SharedProfileCodePreview(host.lowercase(), null)
+                }
                 is JoinPlan.Single -> return of(plan.text)
-                JoinPlan.Broken -> return null
+                is JoinPlan.NeedsLink, JoinPlan.Broken, JoinPlan.KeyMismatch -> return null
                 null -> Unit
             }
             // A bare invitation also connects to a server named in it: the same confirmation.

@@ -710,9 +710,15 @@
     <string name="done_rule_delete_notice">Les tâches terminées de cette note seront supprimées, sur tous les appareils qui l\'ont, après %1$s. Vous pouvez les récupérer depuis l\'historique des versions de la note.</string>
     <string name="whatsnew_400_rule">Tâches terminées : une note peut désormais supprimer elle-même ses tâches terminées après un délai qui lui est propre (de 1 heure à 1 an), sur tous les appareils qui l\'ont : idéal pour une liste partagée. Le choix se fait dans le menu de la note, sous « Tâches terminées ». Tous ceux qui partagent la note doivent mettre à jour.</string>
     <string name="sync_join_confirm">Rejoins « %1$s » sur %3$s. Les notes portant l’étiquette « %2$s » seront synchronisées avec cet espace.</string>
-    <string name="first_connect_preserve_tag">Envoyer les %1$d notes portant l’étiquette « %2$s » ? L’espace ne contient aucune note permettant de vérifier la clé de synchronisation. Les notes locales peuvent seulement être conservées.</string>
+    <string name="first_connect_preserve_tag">Envoyer les %1$d notes portant l’étiquette « %2$s » vers %3$s ? Ce serveur n’a pas encore de notes confirmant que c’est le bon : ne continuez que si vous lui faites confiance.</string>
     <string name="space_create">Créer un espace partagé</string>
     <string name="space_name">Nom de l’espace</string>
-    <string name="space_invite_ready">Envoyez ce lien en privé. Il contient la clé de l’espace et une invitation à usage unique valable 7 jours.</string>
+    <string name="space_invite_ready">Envoyez le lien et le code de clé par des canaux différents, ou scannez le code de clé en personne. Quiconque a les deux peut lire les notes de l’espace. Le lien est valable 24 heures et ne sert qu’une fois.</string>
+    <string name="space_invite_link_title">Lien d’invitation</string>
+    <string name="space_invite_key_title">Code de clé</string>
+    <string name="sync_join_need_key">Lien d’invitation reçu. Collez ou scannez maintenant le code de clé.</string>
+    <string name="sync_join_need_link">Code de clé reçu. Collez ou scannez maintenant le lien d’invitation.</string>
+    <string name="sync_join_key_mismatch">Ce code de clé ne correspond pas à cette invitation. Rien n’a été utilisé : demandez le bon code de clé.</string>
+    <string name="space_on_other_server">Vous avez déjà cet espace sur un autre serveur. Supprimez d’abord ce profil si vous voulez vraiment le déplacer.</string>
     <string name="whatsnew_360_spaces">Espaces partagés : retrouvez vos notes privées dans Mes notes et invitez d’autres personnes par lien ou code QR.</string>
 </resources>

@@ -2,6 +2,7 @@ package app.aldune.syncing
 
 import app.aldune.core.JoinLink
 import app.aldune.core.ProfileCodes
+import app.aldune.core.SpaceKeyCheck
 import app.aldune.core.SyncShareCodeData
 import app.aldune.data.SyncProfile
 import app.aldune.data.SyncProfileStore
@@ -40,6 +41,7 @@ import app.aldune.syncclient.checkJoinRemote
 import app.aldune.syncclient.combineOutcomes
 import app.aldune.syncclient.completeFirstConnect
 import app.aldune.syncclient.firstConnectDecision
+import app.aldune.syncclient.isSpaceOnAnotherServer
 import app.aldune.syncclient.runSync
 import java.time.Duration
 import java.time.Instant
@@ -88,7 +90,22 @@ sealed interface ConnectResult {
     data class AlreadyConnected(val name: String) : ConnectResult
 
     data class Failed(val failure: SyncFailure) : ConnectResult
+
+    /** This device already syncs that space with another server: a server with no notes cannot prove it is the right one. Nothing was saved. */
+    data object SpaceOnOtherServer : ConnectResult
 }
+
+/**
+ * After a one-use invitation was redeemed (the server counts this device as a member), these outcomes leave nothing connected, so the
+ * membership must be given back. [ConnectResult.NeedsChoice] is not one of them: the user still decides, and cancelling is what gives it back.
+ */
+internal fun ConnectResult.leavesNothingConnected(): Boolean = when (this) {
+    ConnectResult.Connected, is ConnectResult.NeedsChoice -> false
+    is ConnectResult.AlreadyConnected, is ConnectResult.Failed, ConnectResult.SpaceOnOtherServer -> true
+}
+
+/** The invitation link of a space and, apart, the key code: they must travel by different channels. */
+class SpaceInvite(val link: String, val keyCode: String)
 
 /**
  * Pega la sync con la app: guarda los perfiles, decide cuándo sincronizar con [SyncTriggerPolicy] y lanza las pasadas ([runSync]) de una en una.
@@ -349,8 +366,20 @@ class SyncController(
      * `firstConnectDecision`). El orden importa: primero se guardan secretos y perfil y solo después se descartan notas, porque descartar no
      * se puede deshacer y un fallo al guardar no debe costar las notas.
      */
+    /** True when this device already holds the space [tag] on a server other than [url]: checked before an invitation is redeemed. */
+    fun holdsSpaceOnAnotherServer(tag: String, url: String): Boolean {
+        val spaces = _profiles.value.filter { it.transport == SyncTransportKind.SERVER }
+            .mapNotNull { p -> (p.scope as? SyncScope.Tag)?.tag?.let { it to p.url } }
+        return isSpaceOnAnotherServer(tag, url, spaces)
+    }
+
     suspend fun connect(req: ConnectRequest, choice: FirstConnectChoice? = null): ConnectResult = withContext(Dispatchers.IO) {
         passLock.withLock {
+            req.spaceInvitationTag?.let { tag ->
+                val spaces = _profiles.value.filter { it.transport == SyncTransportKind.SERVER }
+                    .mapNotNull { p -> (p.scope as? SyncScope.Tag)?.tag?.let { it to p.url } }
+                if (isSpaceOnAnotherServer(tag, req.url, spaces)) return@withLock ConnectResult.SpaceOnOtherServer
+            }
             val remoteCheck = try {
                 if (req.spaceInvitationTag != null) {
                     val token = (req.credentials as ProfileCredentials.Token).token
@@ -426,7 +455,7 @@ class SyncController(
         }.also { if (it == null) request(SyncEvent.ManualSync) }
     }
 
-    suspend fun inviteToSpace(profileId: String, admin: String, label: String): String = withContext(Dispatchers.IO) {
+    suspend fun inviteToSpace(profileId: String, admin: String, label: String): SpaceInvite = withContext(Dispatchers.IO) {
         val profile = _profiles.value.firstOrNull { it.id == profileId && it.transport == SyncTransportKind.SERVER }
         val tag = (profile?.scope as? SyncScope.Tag)?.tag?.takeIf(Invitations::isManagedSpaceTag)
         val origin = profile?.let { Invitations.spaceOrigin(it.url) }
@@ -443,7 +472,8 @@ class SyncController(
                 secrets.key, ProfileCodes.SCOPE_TAG, emptyList(), profile.profileName,
                 ProfileCodes.TRANSPORT_SERVER, origin, tag,
             )
-            JoinLink.build(code, invitation, origin)
+            // The link carries only a check of the key (so the joiner can refuse a wrong key before redeeming); the key goes in its own code.
+            SpaceInvite(JoinLink.build(null, invitation, origin, SpaceKeyCheck.compute(secrets.key, tag)), code)
         } finally {
             secrets.key.fill(0)
         }
