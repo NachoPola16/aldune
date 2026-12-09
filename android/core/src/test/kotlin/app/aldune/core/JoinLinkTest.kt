@@ -18,7 +18,32 @@ import java.io.File
 class JoinLinkTest {
     private val root: JsonObject by lazy { Json.parseToJsonElement(File(Vectors.dir, "join-link.json").readText(Charsets.UTF_8)).jsonObject }
 
-    private fun JsonObject.str(name: String): String? = getValue(name).let { if (it is JsonNull) null else it.jsonPrimitive.content }
+    // A missing property reads as null: the older vectors have no "check".
+    private fun JsonObject.str(name: String): String? = get(name)?.let { if (it is JsonNull) null else it.jsonPrimitive.content }
+
+    @Test
+    fun `the check of a space key matches every vector`() {
+        assertTrue(list("check").size >= 4)
+        for (vector in list("check")) {
+            val key = vector.str("keyHex")!!.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+            val tag = vector.str("tag")!!
+            assertEquals(vector.str("check"), SpaceKeyCheck.compute(key, tag), vector.str("name"))
+            assertTrue(SpaceKeyCheck.matches(key, tag, vector.str("check")), vector.str("name"))
+        }
+    }
+
+    @Test
+    fun `a key or a tag that is not the one of the check does not match`() {
+        val key = ByteArray(32) { it.toByte() }
+        val check = SpaceKeyCheck.compute(key, "space-u-abcd1234")
+        assertTrue(!SpaceKeyCheck.matches(ByteArray(32), "space-u-abcd1234", check))
+        assertTrue(!SpaceKeyCheck.matches(key, "space-u-00ff00ff", check))
+        assertTrue(!SpaceKeyCheck.matches(key, "space-u-abcd1234", null))
+        assertTrue(!SpaceKeyCheck.matches(key, "space-u-abcd1234", "short"))
+        assertTrue(!SpaceKeyCheck.matches(key, null, check))
+        assertEquals(11, check.length)
+        assertTrue(SpaceKeyCheck.isWellFormed("FGnRRVJ8eas") && !SpaceKeyCheck.isWellFormed("FGnRRVJ8e+s"))
+    }
 
     private fun list(name: String) = root.getValue(name).jsonArray.map { it.jsonObject }
 
@@ -36,6 +61,7 @@ class JoinLinkTest {
             assertNotNull(link, vector.str("name"))
             assertEquals(vector.str("profileCode"), link!!.profileCode, vector.str("name"))
             assertEquals(vector.str("invitation"), link.invitation, vector.str("name"))
+            assertEquals(vector.str("check"), link.check, vector.str("name"))
         }
     }
 
@@ -49,11 +75,12 @@ class JoinLinkTest {
     @Test
     fun `writes every vector link and reads it back`() {
         for (vector in list("build")) {
-            val built = JoinLink.build(vector.str("profileCode"), vector.str("invitation"), vector.str("webBase"))
+            val built = JoinLink.build(vector.str("profileCode"), vector.str("invitation"), vector.str("webBase"), vector.str("check"))
             assertEquals(vector.str("link"), built, vector.str("name"))
             val read = JoinLink.find(built)!!
             assertEquals(vector.str("profileCode"), read.profileCode)
             assertEquals(vector.str("invitation"), read.invitation)
+            assertEquals(vector.str("check"), read.check)
         }
     }
 
@@ -62,6 +89,7 @@ class JoinLinkTest {
         assertThrows(IllegalArgumentException::class.java) { JoinLink.build(null, null) }
         assertThrows(IllegalArgumentException::class.java) { JoinLink.build("not-a-code", null) }
         assertThrows(IllegalArgumentException::class.java) { JoinLink.build(null, "aldune-invite:ab+cd") }
+        assertThrows(IllegalArgumentException::class.java) { JoinLink.build(null, "aldune-invite:abc", check = "short") }
     }
 
     @Test

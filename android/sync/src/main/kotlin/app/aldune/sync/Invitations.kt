@@ -76,8 +76,26 @@ object Invitations {
         return createAt(serverUrl, "admin/v1/invites", adminToken, label, client)
     }
 
+    /** How long an invitation to a shared space lasts (a plain invitation keeps the server default, 7 days). Twin of `SyncInvite.SpaceInviteHours`. */
+    const val SPACE_INVITE_HOURS = 24
+
+    // A link that opens a space is short-lived: it is made to be used at once, and what it grants is worth more than a plain invitation.
     fun createForSpace(serverUrl: String, adminToken: String, space: String, label: String?, client: OkHttpClient = DEFAULT_CLIENT): String =
-        createAt(serverUrl, "admin/v1/spaces/${java.net.URLEncoder.encode(space, "UTF-8")}/invites", adminToken, label, client)
+        createAt(serverUrl, "admin/v1/spaces/${java.net.URLEncoder.encode(space, "UTF-8")}/invites", adminToken, label, client, SPACE_INVITE_HOURS)
+
+    /**
+     * Lado de quien se une: deja el espacio al que entró el token canjeado, con ese mismo token. Para quien canjeó y luego vio que no puede
+     * usar el espacio (una clave que no es suya): así el servidor no se queda con un miembro que nadie ve. `false` si no había nada que dejar
+     * (el token no es de un miembro o ya no vale). La invitación sigue gastada.
+     */
+    fun leaveSpace(serverUrl: String, memberToken: String, client: OkHttpClient = DEFAULT_CLIENT): Boolean {
+        val request = adminRequest(serverUrl, "api/v1/space/membership", memberToken).delete().build()
+        return try {
+            adminCall(client, request, ifGone = false) { true }
+        } catch (e: InviteException) {
+            if (e.failure == InviteFailure.NOT_ALLOWED) false else throw e
+        }
+    }
 
     fun currentSpace(serverUrl: String, token: String, client: OkHttpClient = DEFAULT_CLIENT): String {
         val request = adminRequest(serverUrl, "api/v1/space", token).get().build()
@@ -87,8 +105,11 @@ object Invitations {
             ?: throw InviteException(InviteFailure.NOT_SUPPORTED)
     }
 
-    private fun createAt(serverUrl: String, path: String, adminToken: String, label: String?, client: OkHttpClient): String {
-        val fields = label?.trim()?.takeIf { it.isNotEmpty() }?.let { mapOf("label" to JsonPrimitive(it)) } ?: emptyMap()
+    private fun createAt(serverUrl: String, path: String, adminToken: String, label: String?, client: OkHttpClient, expiresInHours: Int? = null): String {
+        val fields = buildMap<String, JsonPrimitive> {
+            label?.trim()?.takeIf { it.isNotEmpty() }?.let { put("label", JsonPrimitive(it)) }
+            expiresInHours?.let { put("expiresInHours", JsonPrimitive(it)) }
+        }
         val body = JsonObject(fields).toString().toRequestBody("application/json".toMediaType())
         val request = adminRequest(serverUrl, path, adminToken).post(body).build()
         val text = adminCall(client, request) { it.readLimitedString() }

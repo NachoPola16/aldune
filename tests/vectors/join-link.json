@@ -1,5 +1,5 @@
 {
-  "description": "The join link: one link (also drawn as a QR) that carries a profile code and/or an invitation, so joining a shared space is one tap. Form: aldune://join#v=1&p=<payload>&i=<payload> or <http(s)://host[:port]>/join#v=1&p=<payload>&i=<payload>. 'p' is the payload of an aldune-profile-v2: code and 'i' the payload of an aldune-invite: text (the part after the prefix, base64url: A-Z a-z 0-9 _ -). Everything is in the fragment, which a browser never sends to a server. At least one of p and i; v must be 1; unknown keys are ignored; the scheme and the host are case-insensitive, the keys are not. 'find' reads the first link inside a longer text (a chat message). Hand-written, not generated: nothing here is random. The payloads are placeholders: the link does not read them, the profile-code and invitation parsers do.",
+  "description": "The join link: one link (also drawn as a QR) that carries a profile code and/or an invitation, so joining a shared space is one tap. Form: aldune://join#v=1&p=<payload>&i=<payload> or <http(s)://host[:port]>/join#v=1&p=<payload>&i=<payload>. 'p' is the payload of an aldune-profile-v2: code and 'i' the payload of an aldune-invite: text (the part after the prefix, base64url: A-Z a-z 0-9 _ -). Everything is in the fragment, which a browser never sends to a server. At least one of p and i; an optional 'c' (11 characters of base64url) is the check of the space key (see 'check' below); a link that carries a key in 'p' is no longer written for sharing, but is still read; v must be 1; unknown keys are ignored; the scheme and the host are case-insensitive, the keys are not. 'find' reads the first link inside a longer text (a chat message). Hand-written, not generated: nothing here is random. The payloads are placeholders: the link does not read them, the profile-code and invitation parsers do.",
   "profilePrefix": "aldune-profile-v2:",
   "invitePrefix": "aldune-invite:",
   "find": [
@@ -62,6 +62,20 @@
       "text": "aldune://join#v=1&p=first aldune://join#v=1&p=second",
       "profileCode": "aldune-profile-v2:first",
       "invitation": null
+    },
+    {
+      "name": "an invitation with the check of the space key (the usual invitation link: no key in it)",
+      "text": "aldune://join#v=1&i=abc123&c=FGnRRVJ8eas",
+      "profileCode": null,
+      "invitation": "aldune-invite:abc123",
+      "check": "FGnRRVJ8eas"
+    },
+    {
+      "name": "the check on the web form, in any order of keys",
+      "text": "https://sync.example.com/join#v=1&c=NbwjdZU7vE8&i=abc123",
+      "profileCode": null,
+      "invitation": "aldune-invite:abc123",
+      "check": "NbwjdZU7vE8"
     }
   ],
   "notLinks": [
@@ -78,7 +92,11 @@
     { "name": "another path", "text": "https://sync.example.com/other#v=1&p=abc123" },
     { "name": "another scheme", "text": "ftp://sync.example.com/join#v=1&p=abc123" },
     { "name": "a file link", "text": "file:///c:/join#v=1&p=abc123" },
-    { "name": "no host", "text": "https:///join#v=1&p=abc123" }
+    { "name": "no host", "text": "https:///join#v=1&p=abc123" },
+    { "name": "a check that is too short", "text": "aldune://join#v=1&i=abc123&c=short" },
+    { "name": "a check that is too long", "text": "aldune://join#v=1&i=abc123&c=FGnRRVJ8easX" },
+    { "name": "a check outside base64url", "text": "aldune://join#v=1&i=abc123&c=FGnRRVJ8e+s" },
+    { "name": "a check with nothing else", "text": "aldune://join#v=1&c=FGnRRVJ8eas" }
   ],
   "build": [
     {
@@ -101,6 +119,21 @@
       "invitation": "aldune-invite:def456",
       "webBase": null,
       "link": "aldune://join#v=1&i=def456"
+    },
+    {
+      "name": "an invitation with the check of the space key",
+      "profileCode": null,
+      "invitation": "aldune-invite:def456",
+      "check": "FGnRRVJ8eas",
+      "webBase": "https://sync.example.com/",
+      "link": "https://sync.example.com/join#v=1&i=def456&c=FGnRRVJ8eas"
     }
+  ],
+  "checkDescription": "The check of a space key travels in the invitation link as 'c' so a person joining can tell, BEFORE redeeming the one-use invitation, that the key code they were given belongs to that space (the key itself never travels in the link). check = base64url without padding of the first 8 bytes of HMAC-SHA256(key, UTF-8 of 'aldune-space-check-v1|' + the space tag in lower case): 11 characters. The key is 32 bytes, given here in hex.",
+  "check": [
+    { "name": "bytes 0 to 31", "keyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "tag": "space-u-abcd1234", "check": "FGnRRVJ8eas" },
+    { "name": "the tag in capitals gives the same check", "keyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "tag": "SPACE-U-ABCD1234", "check": "FGnRRVJ8eas" },
+    { "name": "another tag", "keyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f", "tag": "space-u-00ff00ff", "check": "NbwjdZU7vE8" },
+    { "name": "another key", "keyHex": "abababababababababababababababababababababababababababababababab", "tag": "space-u-abcd1234", "check": "UgkRp74IJ9w" }
   ]
 }

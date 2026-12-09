@@ -64,6 +64,40 @@ class InvitationsTest {
     }
 
     @Test
+    fun `an invitation to a space asks for twenty four hours and a plain one leaves the server default`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"code":"one"}"""))
+            server.enqueue(MockResponse().setBody("""{"code":"two"}"""))
+            val url = server.url("/").toString()
+            Invitations.createForSpace(url, "admin", "u-abcd1234", "Guest")
+            Invitations.create(url, "admin", "Guest")
+            assertEquals("""{"label":"Guest","expiresInHours":24}""", server.takeRequest().body.readUtf8())
+            assertEquals("""{"label":"Guest"}""", server.takeRequest().body.readUtf8())
+        }
+    }
+
+    @Test
+    fun `leaving a space deletes the membership with the own token and says whether there was one`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(204))
+            assertEquals(true, Invitations.leaveSpace(server.url("/").toString(), "member"))
+            val request = server.takeRequest()
+            assertEquals("DELETE", request.method)
+            assertEquals("/api/v1/space/membership", request.path)
+            assertEquals("Bearer member", request.getHeader("Authorization"))
+        }
+        // Not a member's token (404) or already gone (401): nothing left to leave, not an error.
+        for (code in listOf(404, 401)) MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(code))
+            assertEquals(false, Invitations.leaveSpace(server.url("/").toString(), "member"))
+        }
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(500))
+            assertEquals(InviteFailure.SERVER, assertThrows(InviteException::class.java) { Invitations.leaveSpace(server.url("/").toString(), "member") }.failure)
+        }
+    }
+
+    @Test
     fun `a shared space uses the identity of the bearer before creating an invitation`() {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("""{"space":"u-abcd1234"}"""))
