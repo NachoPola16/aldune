@@ -30,8 +30,13 @@ internal static class UpdateInstaller
         }
     }
 
-    /// <summary>Downloads, verifies and starts the installer. Throws if any check fails; nothing is run in that case.</summary>
-    internal static async Task RunAsync(ReleaseUpdate update, IProgress<double> progress, CancellationToken cancellationToken)
+    /// <summary>
+    /// Downloads, verifies and starts the installer. Throws if any check fails; nothing is run in that case.
+    /// <paramref name="beforeLaunch"/> runs once everything is checked and right before the setup starts: the setup closes this process
+    /// within a second, so this is the last moment to tell the person that Aldune is about to restart.
+    /// </summary>
+    internal static async Task RunAsync(ReleaseUpdate update, IProgress<double> progress, CancellationToken cancellationToken,
+        Func<Task>? beforeLaunch = null)
     {
         using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Aldune/" + AppInfo.Version);
@@ -51,6 +56,7 @@ internal static class UpdateInstaller
             installer.Reverify();
             if (!Path.GetFullPath(installer.Path).StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Installer path escaped its folder.");
+            if (beforeLaunch is not null) await beforeLaunch().ConfigureAwait(true);
             Process.Start(new ProcessStartInfo(installer.Path, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART")
             {
                 UseShellExecute = false,
