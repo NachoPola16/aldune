@@ -256,11 +256,12 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
     // The member token of a redeemed space invitation, until the connection is made: whatever fails or is cancelled before gives it back.
     var redeemed by remember { mutableStateOf<RedeemedSpace?>(null) }
     var errorText by remember { mutableStateOf<Int?>(null) }
+    var alreadyName by remember { mutableStateOf<String?>(null) }
     // Pasted, scanned or shared text: a link or a key code of a space goes to its piece; anything else fills the field as before.
     fun take(text: String) {
         val next = pieces.accept(text)
         if (next != null) { pieces = next; code = "" } else code = ProfileCodes.findShareCode(text) ?: text.trim()
-        errorText = null
+        errorText = null; alreadyName = null
     }
     // El código compartido se recoge una vez: si no, tras conectar el formulario reaparecería con el código viejo.
     LaunchedEffect(initialCode) { if (initialCode != null) { take(initialCode); onCodeTaken() } }
@@ -281,7 +282,6 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
     var pendingTag by remember { mutableStateOf<String?>(null) }
     var pendingCanDiscard by remember { mutableStateOf(true) }
     var discardRequest by remember { mutableStateOf<ConnectRequest?>(null) }
-    var alreadyName by remember { mutableStateOf<String?>(null) }
     var publicHttpAccepted by remember { mutableStateOf(false) }
     val inviteProfileName = stringResource(R.string.invite_profile_name)
 
@@ -358,7 +358,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
             Text(stringResource(if (additional) R.string.sync_add_intro else R.string.sync_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!additional) Text(stringResource(R.string.sync_howto), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
-                value = code, onValueChange = { code = it; errorText = null }, modifier = Modifier.fillMaxWidth(),
+                value = code, onValueChange = { code = it; errorText = null; alreadyName = null }, modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.sync_code_label)) }, minLines = 2, maxLines = 4,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
                 isError = errorText != null, supportingText = errorText?.let { { Text(stringResource(it)) } },
@@ -414,7 +414,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
                     }
                 }) { Text(stringResource(R.string.sync_paste)) }
                 OutlinedButton(onClick = { scanner.launch(Unit) }) { Text(stringResource(R.string.scan_qr)) }
-                if (!pieces.isEmpty) TextButton(onClick = { pieces = JoinPieces(); errorText = null }) { Text(stringResource(R.string.cancel)) }
+                if (!pieces.isEmpty) TextButton(onClick = { pieces = JoinPieces(); errorText = null; alreadyName = null }) { Text(stringResource(R.string.cancel)) }
             }
             Button(enabled = !busy && !waitingForPiece && (!inviteNeedsHttpConfirm || inviteHttpAccepted), onClick = {
                 if (plan == JoinPlan.Broken) { errorText = R.string.sync_join_broken; return@Button }
