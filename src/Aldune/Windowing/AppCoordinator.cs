@@ -410,6 +410,7 @@ public sealed class AppCoordinator
             if (string.Equals(_settings.DockTagFilter, from, StringComparison.OrdinalIgnoreCase)) _settings.DockTagFilter = name;
             _settingsService?.Save(_settings);
         }
+        _notesManagerWindow?.FollowTagRename(from, name);
         RefreshAll();
         return true;
     }
@@ -859,6 +860,7 @@ public sealed class AppCoordinator
             // Pedir "gestionar" desde la vista de una etiqueta tiene que enseñar esa etiqueta aunque
             // el gestor ya estuviera abierto enseñando otra cosa.
             if (tagFilter is not null) _notesManagerWindow.ApplyTagFilter(tagFilter);
+            else if (_settings is not null) _notesManagerWindow.ApplyDockView(_settings.DockView, _settings.DockTagFilter);
 
             // Por encima de todo, no solo activado: una nota activada después tapa el gestor, y eso
             // es justo lo que obligaba a pulsar dos veces (ver RaiseAppWindow).
@@ -866,7 +868,9 @@ public sealed class AppCoordinator
             return;
         }
 
-        var manager = new NotesManagerWindow(_repository, this, tagFilter);
+        // Opened from a button that names no tag while the dock shows a tag view: the window must open on that tag.
+        tagFilter ??= _settings is { DockView: DockViewKind.Tag } ? _settings.DockTagFilter : null;
+        var manager = new NotesManagerWindow(_repository, this, tagFilter, _settings?.DockView ?? DockViewKind.Active);
         _notesManagerWindow = manager;
         requestingDock.PlaceFixedWindowOnThisMonitor(manager);
         manager.Closed += (_, _) =>
@@ -1810,6 +1814,11 @@ public sealed class AppCoordinator
         if (_settings is not null) _notesManagerWindow?.ApplyDockView(_settings.DockView, _settings.DockTagFilter);
         RefreshAll();
     }
+
+    /// <summary>The dock's current view, for the Manage notes window to decide what its tabs ask of it (see <see cref="ManagerDockSync"/>).</summary>
+    internal DockViewKind CurrentDockView => _settings?.DockView ?? DockViewKind.Active;
+
+    internal DockViewCycle.Stops WheelStops => _settings?.WheelStops ?? new DockViewCycle.Stops();
 
     /// <summary>The manager's state/tag filter was changed by the user: the dock shows the same view (no-op if it already does).</summary>
     internal void SetDockViewFromManager(DockViewKind view, string? tag)
