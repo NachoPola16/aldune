@@ -41,7 +41,10 @@ public partial class NotesManagerWindow : Window
     private NoteRow? _tagEditRow;
     private NoteRow? _selectionAnchor;
 
-    public NotesManagerWindow(NotesRepository repository, AppCoordinator coordinator, string? tagFilter = null)
+    // The «Active or All» view the dock lives in, remembered while the window is open: its «Active» tab stands for both (see ManagerDockSync).
+    private DockViewKind _homeView;
+
+    public NotesManagerWindow(NotesRepository repository, AppCoordinator coordinator, string? tagFilter = null, DockViewKind dockView = DockViewKind.Active)
     {
         InitializeComponent();
         // Any real input here (not the window merely being activated when Settings closes) means the person came back to it: see OnSettingsClick.
@@ -61,7 +64,11 @@ public partial class NotesManagerWindow : Window
         KeyDown += OnWindowKeyDown;
         _repository = repository;
         _coordinator = coordinator;
-        _tagFilter = tagFilter;
+        // Opens on the tab (and tag) of the dock's view, so the two show the same notes from the first moment.
+        var (startTab, startTag) = ManagerDockSync.StartTab(dockView, tagFilter);
+        _filter = startTab == NoteState.Archived ? Filter.Archived : startTab == NoteState.Trashed ? Filter.Trashed : Filter.Active;
+        _tagFilter = startTag;
+        _homeView = ManagerDockSync.RememberHome(dockView, ManagerDockSync.DefaultHome(coordinator.WheelStops));
         _order = coordinator.NotesManagerOrder;
         LoadSortOptions();
         // The rows read "note colour only on the edge" when they are built: rebuild them if the look changes while the window is open.
@@ -75,7 +82,10 @@ public partial class NotesManagerWindow : Window
             NativeMethods.ApplyRoundedCorners(hwnd);
         };
 
-        FilterActive.IsChecked = true;
+        // Checking the tab fires OnFilterChanged: the dock must not be asked for anything while the window is only being built.
+        _syncingFromDock = true;
+        (_filter == Filter.Archived ? FilterArchived : _filter == Filter.Trashed ? FilterTrashed : FilterActive).IsChecked = true;
+        _syncingFromDock = false;
         // The scroll viewer is inside the list's template (so the rows can be virtualized): fetch it once the template is applied.
         RowsList.ApplyTemplate();
         RowsScroll = (ScrollViewer)RowsList.Template.FindName("RowsScroll", RowsList);
@@ -96,6 +106,14 @@ public partial class NotesManagerWindow : Window
 
     private bool _syncingFromDock;
 
+    /// <summary>A tag was renamed elsewhere (the dock): keep the filter on it instead of dropping to «All tags».</summary>
+    public void FollowTagRename(string from, string to)
+    {
+        if (!string.Equals(_tagFilter, from, StringComparison.OrdinalIgnoreCase)) return;
+        _tagFilter = to;
+        LoadTagFilterOptions();
+    }
+
     /// <summary>
     /// The dock changed its view (state or tag) while this window is open: show the same list, with the same entrance
     /// as when the user picks it here. The dock has no state filter for "All", so it shows the active notes.
@@ -109,6 +127,8 @@ public partial class NotesManagerWindow : Window
             DockViewKind.Tag => (Filter.Active, tag),
             _ => (Filter.Active, null),
         };
+        _homeView = ManagerDockSync.RememberHome(view, _homeView);
+        // The dock's «All» (active + archived) shows here as the Active tab; the window has no such tab, so it is not a change of list.
         if (filter == _filter && string.Equals(_tagFilter, tagFilter, StringComparison.OrdinalIgnoreCase)) return;
 
         _syncingFromDock = true;
@@ -128,14 +148,11 @@ public partial class NotesManagerWindow : Window
     private void PushViewToDock()
     {
         if (_syncingFromDock) return;
-        var (view, tag) = _filter switch
-        {
-            Filter.Archived => (DockViewKind.Archived, (string?)null),
-            Filter.Trashed => (DockViewKind.Trashed, null),
-            _ when !string.IsNullOrWhiteSpace(_tagFilter) => (DockViewKind.Tag, _tagFilter),
-            _ => (DockViewKind.Active, null),
-        };
-        _coordinator.SetDockViewFromManager(view, tag);
+        var current = _coordinator.CurrentDockView;
+        _homeView = ManagerDockSync.RememberHome(current, _homeView);
+        var tab = _filter == Filter.Archived ? NoteState.Archived : _filter == Filter.Trashed ? NoteState.Trashed : NoteState.Active;
+        var view = ManagerDockSync.ViewFor(tab, _tagFilter, current, _homeView);
+        _coordinator.SetDockViewFromManager(view, view == DockViewKind.Tag ? _tagFilter : null);
     }
 
     private void LoadRows()
@@ -355,6 +372,13 @@ public partial class NotesManagerWindow : Window
             : sender == FilterTrashed ? Filter.Trashed
             : Filter.Active;
 
+        // Archived and Trash have no tags in the dock either: the tag filter is left, so both show the whole list.
+        if (_filter != Filter.Active && _tagFilter is not null)
+        {
+            _tagFilter = null;
+            LoadTagFilterOptions();
+        }
+
         ApplyFilter();
         PlayListEntrance();
         PushViewToDock();
@@ -393,6 +417,14 @@ public partial class NotesManagerWindow : Window
         if (_loadingTagFilter || TagFilterBox.SelectedItem is not ComboBoxItem item) return;
 
         _tagFilter = item.Tag as string;
+        // A tag view only exists for active notes (as in the dock): picking one from Archived or Trash goes to the Active tab.
+        if (_tagFilter is not null && _filter != Filter.Active)
+        {
+            _filter = Filter.Active;
+            _syncingFromDock = true;
+            try { FilterActive.IsChecked = true; }
+            finally { _syncingFromDock = false; }
+        }
         ApplyFilter();
         PlayListEntrance();
         PushViewToDock();
