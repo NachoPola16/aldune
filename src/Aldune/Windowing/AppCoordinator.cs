@@ -1732,6 +1732,9 @@ public sealed class AppCoordinator
     /// </summary>
     public void EnsureDockViewIsAWheelStop(DockViewCycle.Stops before) => _docks.FirstOrDefault()?.EnsureViewIsAnEnabledWheelStop(before);
 
+    /// <summary>Everything was repainted after notes or tags changed: Settings re-reads the tag lists it shows (wheel tags, sync by tag).</summary>
+    public event Action? NotesRefreshed;
+
     public void RefreshAll()
     {
         foreach (var dock in _docks) dock.Refresh();
@@ -1740,6 +1743,7 @@ public sealed class AppCoordinator
         foreach (var window in _openNoteWindows.Values) window.RefreshChannel();
         _notesManagerWindow?.Refresh();
         _linkedWatch?.Refresh();
+        NotesRefreshed?.Invoke();
     }
 
     /// <param name="save">False cuando quien llama ya ha guardado los ajustes (importar configuración):

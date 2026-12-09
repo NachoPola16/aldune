@@ -75,6 +75,9 @@ public partial class SettingsWindow : Window
             // A background pass or the conflicts window changes what the Sync page says (conflicts, last sync): refresh it live.
             coordinator.SyncStateChanged += OnSyncStateChanged;
             Closed += (_, _) => coordinator.SyncStateChanged -= OnSyncStateChanged;
+            // A tag created, renamed or deleted in Manage notes (or a note that brings a new one) while Settings is open.
+            coordinator.NotesRefreshed += OnNotesRefreshed;
+            Closed += (_, _) => coordinator.NotesRefreshed -= OnNotesRefreshed;
         }
         _syncService = syncService;
         _checkForUpdates = checkForUpdates;
@@ -1064,6 +1067,7 @@ public partial class SettingsWindow : Window
     {
         WheelTagList.Children.Clear();
         var tags = _coordinator?.GetSyncTags() ?? [];
+        _shownTags = tags;
         WheelTagsHint.Visibility = WheelTagList.Visibility = tags.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         foreach (var tag in tags)
         {
@@ -2041,6 +2045,18 @@ public partial class SettingsWindow : Window
         SyncLastSyncText.Text = _settings.LastSyncAt is { } at
             ? Strings.SyncLastSyncAt(at)
             : Strings.SyncLastSyncNever;
+    }
+
+    private IReadOnlyList<string>? _shownTags;
+
+    private void OnNotesRefreshed()
+    {
+        if (_coordinator is null) return;
+        var tags = _coordinator.GetSyncTags();
+        // Rebuilding a list under the pointer (an open drop-down) is only worth it when the tags really changed.
+        if (_shownTags is not null && _shownTags.SequenceEqual(tags, StringComparer.Ordinal)) return;
+        PopulateWheelTags();
+        PopulateSyncTags();
     }
 
     private void OnSyncStateChanged()
