@@ -721,4 +721,11 @@
     <string name="sync_join_key_mismatch">该密钥码与此邀请不匹配。没有消耗任何内容：请向对方索取正确的密钥码。</string>
     <string name="space_on_other_server">你已在另一台服务器上拥有此空间。如果确实要移动，请先删除那个配置。</string>
     <string name="whatsnew_360_spaces">共享空间：在“我的便笺”中查看私人便笺，并通过链接或二维码邀请他人。</string>
+    <string name="sync_rejoin_button">重新加入</string>
+    <string name="sync_rejoin_title">重新加入空间</string>
+    <string name="sync_rejoin_hint">你在此空间中的位置已失效。请粘贴新的邀请链接：密钥保留在本手机上，笔记也会保留。</string>
+    <string name="sync_rejoin_link_label">邀请链接</string>
+    <string name="sync_rejoin_wrong">该链接不属于此空间。未消耗任何内容。</string>
+    <string name="sync_rejoin_broken">这不是加入链接。</string>
+    <string name="sync_disconnect_space_note">你也会退出服务器上的共享空间：要返回需要新的邀请。</string>
 </resources>

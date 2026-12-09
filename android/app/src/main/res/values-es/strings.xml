@@ -721,4 +721,11 @@
     <string name="sync_join_key_mismatch">Ese código de clave no corresponde a esta invitación. No se ha gastado nada: pide el código de clave correcto.</string>
     <string name="space_on_other_server">Ya tienes este espacio en otro servidor. Quita antes ese perfil si de verdad quieres moverlo.</string>
     <string name="whatsnew_360_spaces">Espacios compartidos: encuentra tus notas privadas en Mis notas e invita a otras personas a un espacio con un enlace o un QR.</string>
+    <string name="sync_rejoin_button">Volver a unirse</string>
+    <string name="sync_rejoin_title">Volver a unirse al espacio</string>
+    <string name="sync_rejoin_hint">Ya no tienes sitio en este espacio. Pega un enlace de invitación nuevo: la clave se queda en este móvil y tus notas se conservan.</string>
+    <string name="sync_rejoin_link_label">Enlace de invitación</string>
+    <string name="sync_rejoin_wrong">Ese enlace no es de este espacio. No se ha gastado nada.</string>
+    <string name="sync_rejoin_broken">Eso no es un enlace para unirse.</string>
+    <string name="sync_disconnect_space_note">También sales del espacio compartido en el servidor: para volver necesitarás una invitación nueva.</string>
 </resources>

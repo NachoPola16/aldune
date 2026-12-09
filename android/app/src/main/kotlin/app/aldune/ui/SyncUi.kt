@@ -84,6 +84,7 @@ import app.aldune.syncclient.parseProfileInput
 import app.aldune.syncclient.validateCredentials
 import app.aldune.syncing.ConnectRequest
 import app.aldune.syncing.ConnectResult
+import app.aldune.syncing.RejoinResult
 import app.aldune.syncing.SyncController
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
@@ -625,6 +626,10 @@ private fun ConnectedPanel(controller: SyncController, profile: SyncProfile) {
     val line = formatStatus(status, now)
     var confirming by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
+    var rejoining by remember { mutableStateOf(false) }
+    // A space profile (a dedicated tag of the server) whose membership is gone: the key is still here, so a fresh link is all it takes.
+    val isSpace = profile.transport == SyncTransportKind.SERVER && (profile.scope as? SyncScope.Tag)?.tag.let { app.aldune.sync.Invitations.isManagedSpaceTag(it) }
+    val membershipGone = isSpace && !unreadable && line.failure?.kind == SyncFailureKind.UNAUTHORIZED
     // Saveable (a plain Boolean) so the dialog, and the invitation held by its ViewModel, survive a rotation.
     var inviting by rememberSaveable { mutableStateOf(false) }
 
@@ -664,6 +669,7 @@ private fun ConnectedPanel(controller: SyncController, profile: SyncProfile) {
         androidx.compose.foundation.layout.FlowRow(
             Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (membershipGone) Button(onClick = { rejoining = true }) { Text(stringResource(R.string.sync_rejoin_button)) }
             if (!unreadable) OutlinedButton(onClick = { editing = true }) { Text(stringResource(R.string.sync_edit_server)) }
             if (profile.transport == SyncTransportKind.SERVER && !unreadable) {
                 OutlinedButton(onClick = { inviting = true }) { Text(stringResource(R.string.invite_create_button)) }
@@ -674,13 +680,19 @@ private fun ConnectedPanel(controller: SyncController, profile: SyncProfile) {
     }
 
     if (editing) EditServerDialog(controller, profile, onDone = { editing = false })
+    if (rejoining) RejoinDialog(controller, profile, onDone = { rejoining = false })
     if (inviting) InviteDialog(controller, profile, onDone = { inviting = false })
 
     if (confirming) {
         AlertDialog(
             onDismissRequest = { confirming = false },
             title = { Text(stringResource(R.string.sync_disconnect_title), Modifier.semantics { heading() }) },
-            text = { Text(stringResource(R.string.sync_disconnect_body)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.sync_disconnect_body))
+                    if (isSpace) Text(stringResource(R.string.sync_disconnect_space_note))
+                }
+            },
             confirmButton = { TextButton(onClick = { confirming = false; scope.launch { controller.disconnect(profile.id) } }) { Text(stringResource(R.string.sync_disconnect)) } },
             dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) } },
         )
@@ -692,6 +704,47 @@ private fun scopeText(scope: SyncScope): String = when (scope) {
     SyncScope.All -> stringResource(R.string.sync_scope_all)
     is SyncScope.SelectedNotes -> stringResource(R.string.sync_scope_chosen, scope.noteIds.size)
     is SyncScope.Tag -> if (scope.tag.isNullOrBlank()) stringResource(R.string.sync_scope_all) else stringResource(R.string.sync_scope_tag, scope.tag!!)
+}
+
+/** Joins a space again after the membership was lost: the key stays on the phone, so only a fresh invitation link is asked for. */
+@Composable
+private fun RejoinDialog(controller: SyncController, profile: SyncProfile, onDone: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var link by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var errorText by remember { mutableStateOf<Int?>(null) }
+    var failureKind by remember { mutableStateOf<SyncFailureKind?>(null) }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDone() },
+        title = { Text(stringResource(R.string.sync_rejoin_title), Modifier.semantics { heading() }) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.sync_rejoin_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(
+                    value = link, onValueChange = { link = it; errorText = null; failureKind = null }, modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.sync_rejoin_link_label)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                )
+                errorText?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                failureKind?.let { Text(failureText(it), color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !busy && link.isNotBlank(), onClick = {
+                busy = true; errorText = null; failureKind = null
+                scope.launch {
+                    when (val result = controller.rejoin(profile.id, link)) {
+                        RejoinResult.Done -> onDone()
+                        RejoinResult.WrongSpace -> errorText = R.string.sync_rejoin_wrong
+                        RejoinResult.Broken -> errorText = R.string.sync_rejoin_broken
+                        is RejoinResult.InviteFailed -> errorText = inviteErrorText(result.failure)
+                        is RejoinResult.Failed -> failureKind = result.failure.kind
+                    }
+                    busy = false
+                }
+            }) { Text(stringResource(if (busy) R.string.sync_connecting else R.string.sync_rejoin_button)) }
+        },
+        dismissButton = { TextButton(enabled = !busy, onClick = onDone) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /**

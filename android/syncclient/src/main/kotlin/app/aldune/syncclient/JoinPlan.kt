@@ -146,3 +146,24 @@ fun isSpaceHeldHere(tag: String, serverUrl: String, existing: List<Pair<String, 
     val origin = Invitations.spaceOrigin(serverUrl)
     return existing.any { (otherTag, otherUrl) -> otherTag.equals(tag, ignoreCase = true) && Invitations.spaceOrigin(otherUrl) == origin }
 }
+
+/** What a link pasted to join a space again (the old membership is gone, the key is still here) asks for. */
+sealed interface RejoinPlan {
+    /** Redeem [invitation]: its check of the key and its server agree with the profile. */
+    data class Redeem(val invitation: Invitation) : RejoinPlan
+    /** A link of another space or server, or one without the check of the key: decided BEFORE redeeming a one-use invitation. */
+    data object WrongSpace : RejoinPlan
+    /** The text holds no join link. */
+    data object Broken : RejoinPlan
+}
+
+/** Joins a space this device already holds the key of: only a fresh link is needed, the key never travels again. */
+fun planRejoin(text: String, key: ByteArray, tag: String, profileUrl: String): RejoinPlan {
+    val link = JoinLink.find(text) ?: return RejoinPlan.Broken
+    val invitation = link.invitation?.let(Invitations::parse) ?: return RejoinPlan.Broken
+    val server = Invitations.spaceOrigin(invitation.serverUrl) ?: return RejoinPlan.Broken
+    if (server != Invitations.spaceOrigin(profileUrl)) return RejoinPlan.WrongSpace
+    if (link.check == null || !SpaceKeyCheck.matches(key, tag, link.check)) return RejoinPlan.WrongSpace
+    return RejoinPlan.Redeem(invitation.copy(serverUrl = "$server/"))
+}
+

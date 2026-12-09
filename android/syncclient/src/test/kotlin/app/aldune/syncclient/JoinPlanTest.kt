@@ -211,3 +211,31 @@ class SpaceOnAnotherServerTest {
         assertEquals(false, isSpaceHeldHere("space-u-abcd1234", "https://sync.example.com/", emptyList()))
     }
 }
+
+class RejoinPlanTest {
+    private val key = ByteArray(32) { it.toByte() }
+    private val invitation = Invitations.format("https://sync.example.com/", "one-use")
+
+    private val rejoinTag = "space-u-abcd1234"
+    private val rejoinCheck = SpaceKeyCheck.compute(key, rejoinTag)
+
+    @Test fun `a fresh link of the same space is accepted to join again`() {
+        val plan = planRejoin(JoinLink.build(null, invitation, check = rejoinCheck), key, rejoinTag, "https://sync.example.com")
+        assertEquals(RejoinPlan.Redeem(Invitation("https://sync.example.com/", "one-use")), plan)
+    }
+
+    @Test fun `joining again refuses a link of another space before redeeming`() {
+        val other = SpaceKeyCheck.compute(ByteArray(32) { 9 }, rejoinTag)
+        assertEquals(RejoinPlan.WrongSpace, planRejoin(JoinLink.build(null, invitation, check = other), key, rejoinTag, "https://sync.example.com"))
+    }
+
+    @Test fun `joining again refuses a link without the check, or for another server`() {
+        assertEquals(RejoinPlan.WrongSpace, planRejoin(JoinLink.build(null, invitation), key, rejoinTag, "https://sync.example.com"))
+        assertEquals(RejoinPlan.WrongSpace, planRejoin(JoinLink.build(null, invitation, check = rejoinCheck), key, rejoinTag, "https://evil.example.org"))
+    }
+
+    @Test fun `joining again with text that is no link does nothing`() {
+        assertEquals(RejoinPlan.Broken, planRejoin("hola", key, rejoinTag, "https://sync.example.com"))
+        assertEquals(RejoinPlan.Broken, planRejoin("", key, rejoinTag, "https://sync.example.com"))
+    }
+}
