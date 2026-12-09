@@ -1,4 +1,4 @@
-﻿using Aldune.Core;
+using Aldune.Core;
 
 namespace Aldune.Core.Tests;
 
@@ -91,6 +91,26 @@ public sealed class SyncJoinWithInvitationTests : IDisposable
         var settings = new AppSettings();
         var repository = new NotesRepository(new NotesDatabase(Path.Combine(_root, "notes.db")), new ContentCipher(new byte[32]));
         return (new SyncService(repository, settings, settingsService), settings);
+    }
+
+    [Fact]
+    public void AJoinThatFailsHalfwayLeavesNoProfileBehind()
+    {
+        // A settings path under a plain file cannot be written: saving the token fails after the profile was created.
+        var blocker = Path.Combine(_root, "blocker");
+        File.WriteAllText(blocker, "x");
+        var settings = new AppSettings();
+        var repository = new NotesRepository(new NotesDatabase(Path.Combine(_root, "notes2.db")), new ContentCipher(new byte[32]));
+        var sync = new SyncService(repository, settings, new SettingsService(Path.Combine(blocker, "settings.json")));
+        SyncProfileStore.Ensure(settings);
+        var before = settings.SyncProfiles.Select(p => p.Id).ToList();
+        var active = settings.ActiveSyncProfileId;
+
+        Assert.ThrowsAny<Exception>(() => sync.JoinWithInvitation("Familia", "https://aldune.example.com/", "the-token-from-the-invitation-long", "space-u-abcd1234"));
+
+        Assert.Equal(before, settings.SyncProfiles.Select(p => p.Id).ToList());
+        Assert.Equal(active, settings.ActiveSyncProfileId);
+        Assert.False(settings.SyncEnabled);
     }
 
     [Fact]
@@ -200,5 +220,48 @@ public sealed class SyncJoinWithInvitationTests : IDisposable
         sync.JoinWithInvitation("Otro", "https://aldune.example.com/", "the-token-from-the-invitation-long");
 
         Assert.Equal("https://mine.example.com/", first.SyncServerUrl);
+    }
+
+    [Theory]
+    [InlineData("https://aldune.example.com/", false)]
+    [InlineData("https://ALDUNE.example.com:443", false)]
+    [InlineData("https://other.example.com/", true)]
+    [InlineData("http://aldune.example.com/", true)]
+    [InlineData("https://aldune.example.com:8443/", true)]
+    public void ASpaceHeldOnOneServerIsRefusedOnAnyOtherOrigin(string joinUrl, bool refused)
+    {
+        var (sync, settings) = Create();
+        SyncProfileStore.Ensure(settings);
+        sync.JoinWithInvitation("Familia", "https://aldune.example.com/", "the-token-from-the-invitation-long", "space-u-abcd1234");
+
+        Assert.Equal(refused, sync.HoldsSpaceOnAnotherServer("SPACE-U-ABCD1234", joinUrl));
+        Assert.False(sync.HoldsSpaceOnAnotherServer("space-u-99999999", joinUrl));
+    }
+
+    [Fact]
+    public void ASpaceIsNotHeldWhenNoProfileUsesItsTag()
+    {
+        var (sync, settings) = Create();
+        SyncProfileStore.Ensure(settings);
+        Assert.False(sync.HoldsSpaceOnAnotherServer("space-u-abcd1234", "https://aldune.example.com/"));
+    }
+
+    [Fact]
+    public void CountingTheNotesOfASpaceIncludesArchivedOnesAndNoOthers()
+    {
+        var root = Path.Combine(_root, "count");
+        Directory.CreateDirectory(root);
+        var repository = new NotesRepository(new NotesDatabase(Path.Combine(root, "notes.db")), new ContentCipher(new byte[32]));
+        var sync = new SyncService(repository, new AppSettings(), new SettingsService(Path.Combine(root, "settings.json")));
+        var tagged = repository.Create("one", "#FFDDD4", "0");
+        var archived = repository.Create("two", "#FFDDD4", "0");
+        var other = repository.Create("three", "#FFDDD4", "0");
+        repository.SetTags(tagged.Id, ["space-u-abcd1234"]);
+        repository.SetTags(archived.Id, ["space-u-abcd1234"]);
+        repository.SetTags(other.Id, ["Trabajo"]);
+        repository.SetState(archived.Id, NoteState.Archived);
+
+        Assert.Equal(2, sync.CountNotesOfSpace("space-u-abcd1234"));
+        Assert.Equal(0, sync.CountNotesOfSpace("space-u-00000000"));
     }
 }
