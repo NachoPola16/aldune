@@ -22,6 +22,8 @@
     <string name="delete_forever">Supprimer définitivement</string>
     <string name="delete_forever_title">Supprimer cette note définitivement ?</string>
     <string name="delete_forever_body">Elle ne pourra pas être récupérée sur cet appareil.</string>
+    <string name="empty_trash_action">Vider la corbeille</string>
+    <string name="delete_forever_many_title">Supprimer %1$d notes définitivement ?</string>
     <string name="cancel">Annuler</string>
     <string name="empty_active">Aucune note pour l’instant. Touchez + pour écrire la première.</string>
     <string name="empty_archived">Rien d’archivé.</string>

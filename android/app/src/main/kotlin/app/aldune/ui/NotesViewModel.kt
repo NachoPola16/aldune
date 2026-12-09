@@ -1345,6 +1345,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteForever(id: String) = change { it.deleteForever(id) }.also { sounds.play(SoundEvent.NOTE_DELETED) }
 
+    /** Bulk «delete forever» (selection in the trash, «Empty trash»): the same per-note deletion, one change, one sound. */
+    fun deleteForever(ids: Collection<String>) = change { repo -> ids.forEach(repo::deleteForever) }.also { sounds.play(SoundEvent.NOTE_DELETED) }
+
     private fun newNoteColors() = NewNoteColorSettings(
         theme = NoteThemes.resolve(_settings.value.noteThemeId, null),
         tone = if (_settings.value.darkNotes) NoteTone.Dark else NoteTone.Light,

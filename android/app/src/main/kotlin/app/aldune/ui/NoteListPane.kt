@@ -182,6 +182,8 @@ fun NoteListPane(
         keyboard?.hide()
     }
     var deleting by remember { mutableStateOf<NoteListItem?>(null) }
+    // Ids waiting for the «delete forever» confirmation of a bulk action (the selection, or the whole trash for «Empty trash»).
+    var deletingPicked by remember { mutableStateOf<Set<String>?>(null) }
     val controller by viewModel.sync.collectAsStateWithLifecycle()
     val hasProfile = controller?.profiles?.collectAsStateWithLifecycle()?.value?.isNotEmpty() == true
     val status = controller?.status?.collectAsStateWithLifecycle()?.value
@@ -203,8 +205,8 @@ fun NoteListPane(
     // Reordering (by dragging, or with Move up / Move down): in the plain list, in the view of one tag (the neighbours that are shown are what
     // decides: the note is placed between them, and the order of the others is untouched), and inside each group of the grouped list. Not with
     // a search: its results are not a list the user arranged.
-    val groupedReorder = !state.myNotesOnly && state.query.isBlank() && state.tag == null && state.items.size > 1 && settingsNow.listOrder == 0 && settingsNow.groupByTag
-    val reorderable = !state.myNotesOnly && state.query.isBlank() && state.items.size > 1 && settingsNow.listOrder == 0 && (state.tag != null || !settingsNow.groupByTag)
+    val groupedReorder = !state.myNotesOnly && state.query.isBlank() && state.tag == null && state.items.size > 1 && settingsNow.listOrder == 0 && settingsNow.groupByTag && state.filter != NoteState.TRASHED
+    val reorderable = !state.myNotesOnly && state.query.isBlank() && state.items.size > 1 && settingsNow.listOrder == 0 && state.filter != NoteState.TRASHED && (state.tag != null || !settingsNow.groupByTag)
     val context = androidx.compose.ui.platform.LocalContext.current
 
     // Template read configuration-aware here and formatted when the note moves.
@@ -310,6 +312,7 @@ fun NoteListPane(
             if (picked.isNotEmpty()) SelectionBar(
                 count = picked.size, filter = state.filter,
                 onAll = { picked = state.items.map { it.id }.toSet() }, onExit = { picked = emptySet() },
+                onDelete = { deletingPicked = picked },
                 onArchive = { val ids = picked; val before = state.items.filter { it.id in ids }.associate { it.id to it.state }; ids.forEach(viewModel::archive); picked = emptySet(); announce(if (ids.size == 1) archivedMsg else String.format(archivedManyTpl, ids.size)) { before.forEach { (id, was) -> viewModel.setState(id, was) } } },
                 onTrash = { val ids = picked; val before = state.items.filter { it.id in ids }.associate { it.id to it.state }; ids.forEach(viewModel::trash); picked = emptySet(); announce(if (ids.size == 1) trashedMsg else String.format(trashedManyTpl, ids.size)) { before.forEach { (id, was) -> viewModel.setState(id, was) } } },
                 onRestore = { val ids = picked; val before = state.items.filter { it.id in ids }.associate { it.id to it.state }; ids.forEach(viewModel::restore); picked = emptySet(); announce(if (ids.size == 1) restoredMsg else String.format(restoredManyTpl, ids.size)) { before.forEach { (id, was) -> viewModel.setState(id, was) } } },
@@ -320,6 +323,9 @@ fun NoteListPane(
                     val line = formatStatus(status, rememberNow())
                     IconButton(onClick = { showSyncDetail = true }, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { SyncIcon(line.icon, stringResource(R.string.sync_status_cd)) }
                 }
+            }
+            if (state.filter == NoteState.TRASHED && picked.isEmpty() && state.items.isNotEmpty() && state.query.isBlank() && state.tag == null) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { deletingPicked = state.items.map { it.id }.toSet() }) { Text(stringResource(R.string.empty_trash_action), color = MaterialTheme.colorScheme.error) }
             }
             if (!tight && (state.allTags.isNotEmpty() || spaces.isNotEmpty() || state.myNotesOnly)) TagRow(
                 state, settingsNow.showTagHash, { tag -> calmUntil = System.currentTimeMillis() + MENU_CALM_MS; viewModel.setTag(tag) }, onMoveTag = viewModel::moveTag,
@@ -443,7 +449,8 @@ fun NoteListPane(
                 // bajo cada una (por eso su clave lleva la sección). Con búsqueda o con una etiqueta elegida se enseña la lista de siempre.
                 // By what the items really are (see UiState.Ready.itemsTag), not by the view just asked for: for a moment after going back to «All» the
                 // items are still those of the tag, and grouping them put the headers in a wrong order that then animated into the right one.
-                val grouped = !state.myNotesOnly && settingsNow.groupByTag && state.itemsTag == null && state.itemsQuery.isBlank()
+                // The trash is always a flat list: a tag group (and its rename/remove menu) acts on the tag everywhere, not on what is in the trash.
+                val grouped = !state.myNotesOnly && state.filter != NoteState.TRASHED && settingsNow.groupByTag && state.itemsTag == null && state.itemsQuery.isBlank()
                 // Kept in the settings, not just in the saved state of the screen: it has to survive closing the app, not only turning the phone.
                 val collapsed = remember(settingsNow.collapsedGroups) { CollapsedGroups.decode(settingsNow.collapsedGroups) }
                 val untaggedLabel = stringResource(R.string.group_untagged)
@@ -504,7 +511,10 @@ fun NoteListPane(
                 // surface the options of a note the user cannot see.
                 fun openMenuIfShown(item: NoteListItem) {
                     if (System.currentTimeMillis() < calmUntil) return
-                    if (listState.layoutInfo.visibleItemsInfo.any { RowKeys.shows(it.key, item.id) }) menuFor = item
+                    if (listState.layoutInfo.visibleItemsInfo.any { RowKeys.shows(it.key, item.id) }) {
+                        // In the trash a long press starts the selection (restore / delete forever in bulk); the sheet has nothing else to offer there.
+                        if (state.filter == NoteState.TRASHED) picked = picked + item.id else menuFor = item
+                    }
                 }
 
                 fun dragStart(id: String, rowKey: String) {
@@ -924,6 +934,7 @@ fun NoteListPane(
             onTrash = { val before = item.state; viewModel.trash(item.id); announce(trashedMsg) { viewModel.setState(item.id, before) } },
             onRestore = { val before = item.state; viewModel.restore(item.id); announce(restoredMsg) { viewModel.setState(item.id, before) } },
             onSelect = { picked = setOf(item.id) },
+            onDeleteForever = { deleting = item },
         )
     }
 
@@ -935,6 +946,18 @@ fun NoteListPane(
         },
         onDismiss = { taggingPicked = false },
     )
+
+    deletingPicked?.let { ids ->
+        AlertDialog(
+            onDismissRequest = { deletingPicked = null },
+            title = { Text(stringResource(R.string.delete_forever_many_title, ids.size), Modifier.semantics { heading() }) },
+            text = { Text(stringResource(R.string.delete_forever_body)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.deleteForever(ids); deletingPicked = null; picked = emptySet() }) { Text(stringResource(R.string.delete_forever), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deletingPicked = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 
     deleting?.let { item ->
         AlertDialog(
@@ -1455,7 +1478,7 @@ private fun NoBackupNotice(message: Int, onSettings: () -> Unit, onDismiss: () -
 @Composable
 private fun SelectionBar(
     count: Int, filter: NoteState, onAll: () -> Unit, onExit: () -> Unit,
-    onArchive: () -> Unit, onTrash: () -> Unit, onRestore: () -> Unit, onTag: () -> Unit,
+    onArchive: () -> Unit, onTrash: () -> Unit, onRestore: () -> Unit, onTag: () -> Unit, onDelete: () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         val exit = stringResource(R.string.selection_exit)
@@ -1469,6 +1492,7 @@ private fun SelectionBar(
         if (filter == NoteState.ACTIVE) TextButton(onClick = onArchive) { Text(stringResource(R.string.archive)) } else TextButton(onClick = onRestore) { Text(stringResource(R.string.restore)) }
         if (filter != NoteState.TRASHED) TextButton(onClick = onTrash) { Text(stringResource(R.string.move_to_trash)) }
         if (filter != NoteState.TRASHED) TextButton(onClick = onTag) { Text(stringResource(R.string.selection_tag)) }
+        if (filter == NoteState.TRASHED) TextButton(onClick = onDelete) { Text(stringResource(R.string.delete_forever), color = MaterialTheme.colorScheme.error) }
     }
 }
 

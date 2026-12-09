@@ -22,6 +22,8 @@
     <string name="delete_forever">永久删除</string>
     <string name="delete_forever_title">永久删除这条笔记？</string>
     <string name="delete_forever_body">在此设备上将无法恢复。</string>
+    <string name="empty_trash_action">清空回收站</string>
+    <string name="delete_forever_many_title">永久删除 %1$d 条笔记？</string>
     <string name="cancel">取消</string>
     <string name="empty_active">还没有笔记。点按 + 写下第一条。</string>
     <string name="empty_archived">没有已归档的内容。</string>

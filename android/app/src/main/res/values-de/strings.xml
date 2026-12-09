@@ -22,6 +22,8 @@
     <string name="delete_forever">Endgültig löschen</string>
     <string name="delete_forever_title">Diese Notiz endgültig löschen?</string>
     <string name="delete_forever_body">Sie kann auf diesem Gerät nicht wiederhergestellt werden.</string>
+    <string name="empty_trash_action">Papierkorb leeren</string>
+    <string name="delete_forever_many_title">%1$d Notizen endgültig löschen?</string>
     <string name="cancel">Abbrechen</string>
     <string name="empty_active">Noch keine Notizen. Tippe auf +, um die erste zu schreiben.</string>
     <string name="empty_archived">Nichts archiviert.</string>
