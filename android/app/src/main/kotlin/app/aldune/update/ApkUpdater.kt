@@ -53,6 +53,7 @@ object ApkUpdater {
         try {
             download(context, update, expected, file, onProgress)
             verifyApk(context, file)
+            expectedHash[file.path] = expected
             return file
         } catch (e: Throwable) {
             file.delete()
@@ -132,8 +133,12 @@ object ApkUpdater {
         }
     }
 
+    // The checksum each verified file must still have when it is copied into the installer session (see [install]).
+    private val expectedHash = java.util.concurrent.ConcurrentHashMap<String, String>()
+
     /** Hands the verified [file] to the system installer; the result arrives at [UpdateInstallReceiver]. */
     fun install(context: Context, file: File) {
+        val expected = expectedHash.remove(file.path) ?: throw UpdateException(UpdateFailure.Install)
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
@@ -142,12 +147,29 @@ object ApkUpdater {
         val id = try { installer.createSession(params) } catch (e: IOException) { throw UpdateException(UpdateFailure.Install, e) }
         try {
             installer.openSession(id).use { session ->
-                file.inputStream().use { input -> session.openWrite("aldune.apk", 0, file.length()).use { out -> input.copyTo(out); session.fsync(out) } }
+                // Hashed again while it is copied: the file is checked once at download and must not have changed on its way to the installer.
+                val digest = MessageDigest.getInstance("SHA-256")
+                file.inputStream().use { input ->
+                    session.openWrite("aldune.apk", 0, file.length()).use { out ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            digest.update(buffer, 0, n)
+                            out.write(buffer, 0, n)
+                        }
+                        session.fsync(out)
+                    }
+                }
+                if (digest.digest().joinToString("") { "%02x".format(it) } != expected) throw UpdateException(UpdateFailure.BadChecksum)
                 val intent = Intent(context, UpdateInstallReceiver::class.java).setAction(ACTION_RESULT).setPackage(context.packageName)
                 // MUTABLE: the system adds the status extras to this intent.
                 val pending = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
                 session.commit(pending.intentSender)
             }
+        } catch (e: UpdateException) {
+            runCatching { installer.abandonSession(id) }
+            throw e
         } catch (e: Exception) {
             runCatching { installer.abandonSession(id) }
             throw UpdateException(UpdateFailure.Install, e)
