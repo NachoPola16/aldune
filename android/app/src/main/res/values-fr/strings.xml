@@ -730,6 +730,7 @@
     <string name="sync_join_key_mismatch">Ce code de clé ne correspond pas à cette invitation. Rien n’a été utilisé : demandez le bon code de clé.</string>
     <string name="space_on_other_server">Vous avez déjà cet espace sur un autre serveur. Supprimez d’abord ce profil si vous voulez vraiment le déplacer.</string>
     <string name="whatsnew_360_spaces">Espaces partagés : retrouvez vos notes privées dans Mes notes et invitez d’autres personnes par lien ou code QR.</string>
+    <string name="whatsnew_361_trash">La corbeille est maintenant une liste simple : appuyez longuement pour sélectionner plusieurs notes, les supprimer définitivement ou vider la corbeille.</string>
     <string name="sync_rejoin_button">Rejoindre à nouveau</string>
     <string name="sync_rejoin_title">Rejoindre à nouveau l\'espace</string>
     <string name="sync_rejoin_hint">Votre place dans cet espace n\'existe plus. Collez un nouveau lien d\'invitation : la clé reste sur ce téléphone et vos notes sont conservées.</string>

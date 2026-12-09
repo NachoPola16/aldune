@@ -40,6 +40,7 @@ internal object WhatsNew {
         Entry(28, "3.5.0", listOf(R.string.whatsnew_400_merge, R.string.whatsnew_350_polish)),
         Entry(29, "3.5.1", listOf(R.string.whatsnew_351_rule, R.string.whatsnew_351_tasks)),
         Entry(30, "3.6.0", listOf(R.string.whatsnew_360_spaces)),
+        Entry(31, "3.6.1", listOf(R.string.whatsnew_361_trash)),
     )
 
     val codes: List<Int> get() = entries.map { it.versionCode }

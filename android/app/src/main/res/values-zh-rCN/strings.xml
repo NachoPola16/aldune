@@ -730,6 +730,7 @@
     <string name="sync_join_key_mismatch">该密钥码与此邀请不匹配。没有消耗任何内容：请向对方索取正确的密钥码。</string>
     <string name="space_on_other_server">你已在另一台服务器上拥有此空间。如果确实要移动，请先删除那个配置。</string>
     <string name="whatsnew_360_spaces">共享空间：在“我的便笺”中查看私人便笺，并通过链接或二维码邀请他人。</string>
+    <string name="whatsnew_361_trash">回收站现在是平铺列表：长按可选择多条笔记，将其永久删除或清空回收站。</string>
     <string name="sync_rejoin_button">重新加入</string>
     <string name="sync_rejoin_title">重新加入空间</string>
     <string name="sync_rejoin_hint">你在此空间中的位置已失效。请粘贴新的邀请链接：密钥保留在本手机上，笔记也会保留。</string>

@@ -730,6 +730,7 @@
     <string name="sync_join_key_mismatch">Esse código da chave não corresponde a este convite. Nada foi gasto: peça o código da chave correto.</string>
     <string name="space_on_other_server">Você já tem este espaço em outro servidor. Remova antes esse perfil se realmente quiser movê-lo.</string>
     <string name="whatsnew_360_spaces">Espaços compartilhados: encontre suas notas privadas em Minhas notas e convide outras pessoas por link ou código QR.</string>
+    <string name="whatsnew_361_trash">A lixeira agora é uma lista simples: toque e segure para selecionar várias notas, excluí-las definitivamente ou esvaziar a lixeira.</string>
     <string name="sync_rejoin_button">Entrar de novo</string>
     <string name="sync_rejoin_title">Entrar de novo no espaço</string>
     <string name="sync_rejoin_hint">O teu lugar neste espaço já não existe. Cola um novo link de convite: a chave fica neste telemóvel e as tuas notas mantêm-se.</string>

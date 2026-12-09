@@ -730,6 +730,7 @@
     <string name="sync_join_key_mismatch">Questo codice della chiave non corrisponde a questo invito. Non è stato consumato nulla: chiedi il codice corretto.</string>
     <string name="space_on_other_server">Hai già questo spazio su un altro server. Rimuovi prima quel profilo se vuoi davvero spostarlo.</string>
     <string name="whatsnew_360_spaces">Spazi condivisi: trova le note private in Le mie note e invita altre persone tramite link o codice QR.</string>
+    <string name="whatsnew_361_trash">Il cestino ora è un elenco semplice: tieni premuto per selezionare più note, eliminarle per sempre o svuotare il cestino.</string>
     <string name="sync_rejoin_button">Unisciti di nuovo</string>
     <string name="sync_rejoin_title">Unisciti di nuovo allo spazio</string>
     <string name="sync_rejoin_hint">Il tuo posto in questo spazio non c\'è più. Incolla un nuovo link di invito: la chiave resta su questo telefono e le note vengono conservate.</string>

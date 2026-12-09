@@ -730,6 +730,7 @@
     <string name="sync_join_key_mismatch">That key code does not belong to this invitation. Nothing was used up: ask for the right key code.</string>
     <string name="space_on_other_server">You already have this space on another server. Remove that profile first if you really want to move it.</string>
     <string name="whatsnew_360_spaces">Shared spaces: keep your own notes in My notes and invite others to a space with a link or QR code.</string>
+    <string name="whatsnew_361_trash">The trash is now a flat list: long-press to select several notes, delete them forever or empty the trash.</string>
     <string name="sync_rejoin_button">Join again</string>
     <string name="sync_rejoin_title">Join the space again</string>
     <string name="sync_rejoin_hint">Your place in this space is gone. Paste a new invitation link for it: the key stays on this phone and your notes are kept.</string>

@@ -730,6 +730,7 @@
     <string name="sync_join_key_mismatch">Dieser Schlüsselcode gehört nicht zu dieser Einladung. Es wurde nichts verbraucht: Bitte um den richtigen Schlüsselcode.</string>
     <string name="space_on_other_server">Du hast diesen Bereich bereits auf einem anderen Server. Entferne zuerst dieses Profil, wenn du ihn wirklich verschieben möchtest.</string>
     <string name="whatsnew_360_spaces">Gemeinsame Bereiche: Deine privaten Notizen stehen unter Meine Notizen. Lade andere per Link oder QR-Code ein.</string>
+    <string name="whatsnew_361_trash">Der Papierkorb ist jetzt eine flache Liste: Lange drücken wählt mehrere Notizen aus, die sich endgültig löschen lassen, oder leere den Papierkorb.</string>
     <string name="sync_rejoin_button">Erneut beitreten</string>
     <string name="sync_rejoin_title">Dem Bereich erneut beitreten</string>
     <string name="sync_rejoin_hint">Dein Platz in diesem Bereich ist weg. Füge einen neuen Einladungslink ein: Der Schlüssel bleibt auf diesem Handy und deine Notizen bleiben erhalten.</string>
