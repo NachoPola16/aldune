@@ -145,6 +145,11 @@ Windows release. While the version is `0.1.0-rcN`, besides, “pre-release” is
 stable version there are two ways out: publish it with `gh release create … --latest=false` (it is not marked as latest) or make the
 checker look at the list of releases and only the `v*` tags (that requires a Windows version).
 
+**Update from inside the app (4.0.0).** The notice's **Update** button installs the APK itself (design and trust model:
+`docs/specs/2026-12-09-android-in-app-update-design.md`). For that the release must carry an asset named exactly `aldune-<version>.apk`
+(GitHub then adds its SHA-256 `digest`, which the app compares); a differently named file only gets the release page. The publishing
+script must never be run with `-PupdateTestBase` / `-PupdateTestApi`.
+
 Pitfalls: the keystore path has to be the real one (an example `C:\PATH\...` fails in `validateSigningRelease`); the APK is
 kept out of git (`.gitignore` ignores `android/*.apk`); and an Android-only version does not need to update the sync
 server, which only changes with the Windows ones and the server.

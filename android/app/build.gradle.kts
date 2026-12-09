@@ -45,6 +45,15 @@ android {
     // releases from. Empty unless passed on the command line; a published build must never carry them (the publish script checks).
     val updateTestBase = (project.findProperty("updateTestBase") as String?) ?: ""
     val updateTestApi = (project.findProperty("updateTestApi") as String?) ?: ""
+    // They drop the https requirement of the update download, so a release build refuses to be assembled with them unless that is asked for
+    // explicitly (the local test of the in-app update, which needs a release-signed build) and the result must never be published.
+    if ((updateTestBase.isNotEmpty() || updateTestApi.isNotEmpty()) && project.findProperty("allowUnsafeUpdateTest") != "true") {
+        gradle.taskGraph.whenReady {
+            if (allTasks.any { it.name.contains("Release") && (it.name.startsWith("assemble") || it.name.startsWith("bundle")) }) {
+                throw GradleException("updateTestBase/updateTestApi make a build that must not be published: add -PallowUnsafeUpdateTest=true to build it for a local test.")
+            }
+        }
+    }
     defaultConfig {
         resValue("string", "update_test_base", updateTestBase)
         resValue("string", "update_test_api", updateTestApi)
