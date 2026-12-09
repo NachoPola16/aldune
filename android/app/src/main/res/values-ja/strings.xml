@@ -22,6 +22,8 @@
     <string name="delete_forever">完全に削除</string>
     <string name="delete_forever_title">このノートを完全に削除しますか？</string>
     <string name="delete_forever_body">このデバイスでは復元できません。</string>
+    <string name="empty_trash_action">ごみ箱を空にする</string>
+    <string name="delete_forever_many_title">%1$d 件のノートを完全に削除しますか？</string>
     <string name="cancel">キャンセル</string>
     <string name="empty_active">ノートはまだありません。+ をタップして最初の 1 件を書きましょう。</string>
     <string name="empty_archived">アーカイブはありません。</string>

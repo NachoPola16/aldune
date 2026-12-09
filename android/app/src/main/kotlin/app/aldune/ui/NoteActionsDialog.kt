@@ -47,7 +47,7 @@ fun NoteActionsDialog(
     moves: Set<ReorderPlan.Direction> = emptySet(), onMove: (Int) -> Unit = {},
     // Lo que el deslizamiento hace (archivar, papelera, restaurar), también aquí: quien no sabe que se desliza lo encuentra en el menú.
     onArchive: (() -> Unit)? = null, onTrash: (() -> Unit)? = null, onRestore: (() -> Unit)? = null,
-    onSelect: (() -> Unit)? = null,
+    onSelect: (() -> Unit)? = null, onDeleteForever: (() -> Unit)? = null,
 ) {
     var options by remember { mutableStateOf<NotesViewModel.NoteOptions?>(null) }
     var naming by remember { mutableStateOf(false) }
@@ -84,6 +84,7 @@ fun NoteActionsDialog(
                         onTrash?.let { Action(stringResource(R.string.move_to_trash)) { onClose(); it() } }
                     } else {
                         onRestore?.let { Action(stringResource(R.string.restore)) { onClose(); it() } }
+                        if (item.state == NoteState.TRASHED) onDeleteForever?.let { Action(stringResource(R.string.delete_forever)) { onClose(); it() } }
                     }
                     if (item.isProtected) {
                         Action(stringResource(R.string.visible_name_menu)) {

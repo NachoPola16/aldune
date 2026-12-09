@@ -22,6 +22,8 @@
     <string name="delete_forever">Borrar para siempre</string>
     <string name="delete_forever_title">¿Borrar esta nota para siempre?</string>
     <string name="delete_forever_body">No se podrá recuperar en este dispositivo.</string>
+    <string name="empty_trash_action">Vaciar papelera</string>
+    <string name="delete_forever_many_title">¿Borrar %1$d notas para siempre?</string>
     <string name="cancel">Cancelar</string>
     <string name="empty_active">Aún no hay notas. Toca + para escribir la primera.</string>
     <string name="empty_archived">No hay nada archivado.</string>

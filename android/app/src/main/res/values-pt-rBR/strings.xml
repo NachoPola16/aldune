@@ -22,6 +22,8 @@
     <string name="delete_forever">Excluir definitivamente</string>
     <string name="delete_forever_title">Excluir esta nota definitivamente?</string>
     <string name="delete_forever_body">Ela não poderá ser recuperada neste dispositivo.</string>
+    <string name="empty_trash_action">Esvaziar lixeira</string>
+    <string name="delete_forever_many_title">Excluir %1$d notas definitivamente?</string>
     <string name="cancel">Cancelar</string>
     <string name="empty_active">Ainda não há notas. Toque em + para escrever a primeira.</string>
     <string name="empty_archived">Nada arquivado.</string>
