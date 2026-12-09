@@ -328,7 +328,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
         alreadyName = null
         scope.launch {
             val result = try {
-                controller.connect(request, choice)
+                controller.connect(request, choice, onSaved = { redeemed = null })
             } catch (e: Throwable) {
                 giveBack()
                 busy = false
