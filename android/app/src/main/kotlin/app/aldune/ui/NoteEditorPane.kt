@@ -173,6 +173,8 @@ private const val CHECKBOX_SHIFT = 0.02f
 // The arrow of a bullet line in Roboto is a hairline at the height of the lowercase letters, below the middle of the capitals: heavier and a little raised it reads as a bullet centred on the text.
 private val BulletSpan = SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, baselineShift = androidx.compose.ui.text.style.BaselineShift(0.16f))
 private val LinkSpan = SpanStyle(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+/** Shown after the separators of a web address so it can wrap there (display only; see the output transformation of the editor). */
+private const val ZERO_WIDTH_SPACE = "​"
 
 // Live Markdown: how one stretch found by MarkdownLive is drawn. The syntax characters stay in the text, only dimmed.
 private fun markdownSpanStyle(style: Int): SpanStyle? {
@@ -554,6 +556,11 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
             if (liveMarkdown && shown.length <= MarkdownLive.MAX_NOTE_LENGTH) {
                 for (span in MarkdownLive.parse(shown)) markdownSpanStyle(span.style)?.let { addStyle(it, span.start, span.end) }
             }
+            // A long address is one unbreakable word: it would jump whole to the next line and leave the task checkbox alone. A zero-width
+            // space after each separator lets it start on the same line and flow. Display only (this transformation never touches the stored
+            // text, copy included), and done last and from the end so no offset above moves.
+            val breaks = LinkText.findAll(shown).flatMap { LinkText.breakPoints(shown, it) }
+            for (at in breaks.asReversed()) replace(at, at, ZERO_WIDTH_SPACE)
         }
     }
 
