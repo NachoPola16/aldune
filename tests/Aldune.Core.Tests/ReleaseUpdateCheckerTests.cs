@@ -34,6 +34,7 @@ public class ReleaseUpdateCheckerTests
         var update = await new ReleaseUpdateChecker(client).CheckAsync("0.8.1");
         Assert.NotNull(update);
         Assert.Equal("https://github.com/NachoPola16/aldune/releases/tag/v1.2.3", update.DownloadUri.AbsoluteUri);
+        Assert.Equal("v1.2.3", update.Tag);
     }
 
     [Theory]

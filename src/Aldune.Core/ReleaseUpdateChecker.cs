@@ -3,10 +3,11 @@ using System.Text.Json;
 
 namespace Aldune.Core;
 
-public sealed record ReleaseUpdate(Version Version, Uri DownloadUri);
+/// <param name="Tag">The release tag exactly as published (validated as a plain version), used to build download URLs.</param>
+public sealed record ReleaseUpdate(Version Version, Uri DownloadUri, string Tag);
 
 /// <summary>Consulta solo versiones estables. El llamador posee el HttpClient y decide el timeout.</summary>
-public sealed class ReleaseUpdateChecker(HttpClient client)
+public sealed class ReleaseUpdateChecker(HttpClient client, string latestReleaseApi = ReleaseUpdateChecker.LatestReleaseApi)
 {
     public const string LatestReleaseApi = "https://api.github.com/repos/NachoPola16/aldune/releases/latest";
     private const string ReleasePage = "https://github.com/NachoPola16/aldune/releases/tag/";
@@ -16,7 +17,7 @@ public sealed class ReleaseUpdateChecker(HttpClient client)
         if (!TryParseVersion(currentVersion, out var current))
             throw new ArgumentException("Invalid current version.", nameof(currentVersion));
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseApi);
+        using var request = new HttpRequestMessage(HttpMethod.Get, latestReleaseApi);
         request.Headers.UserAgent.ParseAdd("Aldune/" + current.ToString(3));
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
@@ -39,7 +40,7 @@ public sealed class ReleaseUpdateChecker(HttpClient client)
         if (latest <= current) return null;
 
         // Nunca abrir html_url ni assets del JSON: solo nuestra página HTTPS con un tag numérico validado.
-        return new ReleaseUpdate(latest, new Uri(ReleasePage + tag));
+        return new ReleaseUpdate(latest, new Uri(ReleasePage + tag), tag!);
     }
 
     /// <summary>Normaliza componentes omitidos a cero; nunca acepta sufijos beta/rc ni rutas.</summary>

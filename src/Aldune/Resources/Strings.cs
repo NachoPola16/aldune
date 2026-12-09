@@ -445,6 +445,33 @@ public static class Strings
         "Update verfügbar", "Mise à jour disponible", "Atualização disponível", "Aggiornamento disponibile", "アップデートがあります", "有可用更新");
     public static string UpdateDownload => T("Download", "Descargar",
         "Herunterladen", "Télécharger", "Baixar", "Scarica", "ダウンロード", "下载");
+    public static string UpdateInstall => T("Update", "Actualizar",
+        "Aktualisieren", "Mettre à jour", "Atualizar", "Aggiorna", "アップデート", "更新");
+    public static string UpdateOpenPage => T("Open the page", "Abrir la página",
+        "Seite öffnen", "Ouvrir la page", "Abrir a página", "Apri la pagina", "ページを開く", "打开页面");
+    public static string UpdateDownloadingMessage(int percent) =>
+        T($"Downloading the update… {percent} %", $"Descargando la actualización… {percent} %",
+            $"Update wird heruntergeladen… {percent} %", $"Téléchargement de la mise à jour… {percent} %",
+            $"Baixando a atualização… {percent} %", $"Download dell'aggiornamento… {percent} %",
+            $"アップデートをダウンロードしています… {percent} %", $"正在下载更新… {percent} %");
+    public static string UpdateInstallingMessage => T(
+        "Installing. Aldune will close and open again by itself.",
+        "Instalando. Aldune se cerrará y se abrirá sola otra vez.",
+        "Wird installiert. Aldune schließt sich und startet von selbst neu.",
+        "Installation en cours. Aldune va se fermer puis se rouvrir toute seule.",
+        "Instalando. O Aldune vai fechar e abrir de novo sozinho.",
+        "Installazione in corso. Aldune si chiuderà e si riaprirà da sola.",
+        "インストール中です。Aldune は自動的に閉じて、もう一度起動します。",
+        "正在安装。Aldune 将自动关闭并重新打开。");
+    public static string UpdateInstallFailedMessage => T(
+        "The update couldn't be installed from here. Nothing was changed; you can download it from the page.",
+        "No se ha podido instalar la actualización desde aquí. No se ha cambiado nada; puedes descargarla desde la página.",
+        "Das Update konnte hier nicht installiert werden. Es wurde nichts geändert; du kannst es auf der Seite herunterladen.",
+        "La mise à jour n'a pas pu être installée d'ici. Rien n'a été modifié ; vous pouvez la télécharger depuis la page.",
+        "Não foi possível instalar a atualização por aqui. Nada foi alterado; você pode baixá-la pela página.",
+        "Non è stato possibile installare l'aggiornamento da qui. Non è stato modificato nulla; puoi scaricarlo dalla pagina.",
+        "ここからはアップデートをインストールできませんでした。何も変更されていません。ページからダウンロードできます。",
+        "无法从这里安装更新。未做任何更改；你可以从页面下载。");
     public static string UpdateLater => T("Later", "Más tarde",
         "Später", "Plus tard", "Mais tarde", "Più tardi", "後で", "稍后");
     public static string UpdateWindowTitle => T("Aldune update", "Actualización de Aldune",
@@ -1149,6 +1176,16 @@ public static class Strings
         "Vedi quali impostazioni del dispositivo si applicano alle attività completate di ogni nota.",
         "ノートの完了済みタスクに適用される端末設定を確認できます。",
         "查看便笺的已完成任务所用的设备设置。");
+
+    public static string WhatsNew360Update => T(
+        "Update Aldune from the notice itself: one button downloads, checks and installs the new version.",
+        "Actualiza Aldune desde el propio aviso: un botón descarga, comprueba e instala la versión nueva.",
+        "Aktualisiere Aldune direkt im Hinweis: Eine Schaltfläche lädt die neue Version herunter, prüft und installiert sie.",
+        "Mettez Aldune à jour depuis l’avis lui-même : un bouton télécharge, vérifie et installe la nouvelle version.",
+        "Atualize o Aldune pelo próprio aviso: um botão baixa, verifica e instala a nova versão.",
+        "Aggiorna Aldune dall’avviso stesso: un pulsante scarica, verifica e installa la nuova versione.",
+        "通知から直接 Aldune を更新できます。ボタン 1 つで新しいバージョンをダウンロード、検証、インストールします。",
+        "直接在提示中更新 Aldune：一个按钮即可下载、校验并安装新版本。");
 
     public static string WhatsNew351Fix => T(
         "Fix: Aldune no longer closes by itself now and then, most often after a monitor change or a remote session.",
