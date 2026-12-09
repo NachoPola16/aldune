@@ -61,6 +61,20 @@ object LinkText {
         return spans
     }
 
+    /**
+     * Offsets inside [link] of [text] where a line may break: right after a separator (`/ . - _ ? & = # %`), never inside the scheme (`https://`)
+     * nor after the last character. A long address is otherwise one unbreakable word: it jumps whole to the next line, leaving its task
+     * checkbox alone on the line above. The editor inserts a zero-width space at each offset for display only; the stored text never changes.
+     */
+    fun breakPoints(text: String, link: Span): List<Int> {
+        val schemeEnd = text.indexOf("://", link.start).let { if (it < 0 || it >= link.end) link.start else it + 3 }
+        val cuts = ArrayList<Int>()
+        for (i in maxOf(schemeEnd, link.start) until link.end - 1) {
+            if (text[i] in "/.-_?&=#%") cuts.add(i + 1)
+        }
+        return cuts
+    }
+
     /** The address to open for [candidate]: absolute http(s), no user info, short enough; null otherwise. This is the only thing the app opens. */
     fun toUri(candidate: String): String? {
         if (candidate.length > MAX_LENGTH) return null

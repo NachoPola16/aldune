@@ -61,4 +61,18 @@ class LinkTextTest {
         assertNull(LinkText.hostOf("file:///etc/passwd"))
         assertNotNull(LinkText.toUri("https://example.com/a"))
     }
+
+    @Test fun `una direccion larga ofrece puntos de corte tras sus separadores y no dentro del esquema`() {
+        val text = "- https://github.com/fluyeporlaweb/gh500index."
+        val link = LinkText.findAll(text).single()
+        val cuts = LinkText.breakPoints(text, link)
+        // After the "." of the host and after each "/"; never inside or right after "https://", nor after the last character.
+        val pieces = (listOf(link.start) + cuts + link.end).zipWithNext { a, b -> text.substring(a, b) }
+        assertEquals(listOf("https://github.", "com/", "fluyeporlaweb/", "gh500index"), pieces)
+    }
+
+    @Test fun `una direccion corta o sin separadores no tiene puntos de corte`() {
+        val text = "https://abc"
+        assertEquals(emptyList<Int>(), LinkText.breakPoints(text, LinkText.findAll(text).single()))
+    }
 }
