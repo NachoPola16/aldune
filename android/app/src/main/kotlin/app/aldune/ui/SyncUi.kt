@@ -168,7 +168,7 @@ fun SyncSection(viewModel: NotesViewModel) {
     )
     var adding by remember { mutableStateOf(false) }
     var creatingSpace by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { creatingSpace = true }, modifier = Modifier.padding(horizontal = SYNC_PANEL_INSET)) {
+    OutlinedButton(onClick = { creatingSpace = true }, modifier = Modifier.padding(start = SYNC_PANEL_INSET, end = SYNC_PANEL_INSET, top = 8.dp, bottom = 14.dp)) {
         Text(stringResource(R.string.space_create))
     }
     if (creatingSpace) {
