@@ -166,6 +166,7 @@ fun NoteListPane(
     onSearchFocus: (Boolean) -> Unit = {},
 ) {
     val spaces by viewModel.spaces.collectAsStateWithLifecycle()
+    val profileSources by viewModel.profileSources.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val rest = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -864,7 +865,8 @@ fun NoteListPane(
                             onOpen = { if (System.currentTimeMillis() < rowsMovingUntil || hold.active) Unit else if (picked.isNotEmpty()) picked = if (item.id in picked) picked - item.id else picked + item.id else onOpen(item.id) }, onMenu = { menuFor = item },
                             moves = moveOptions[item.id] ?: emptySet(), onMove = { delta -> moveBy(item.id, delta) },
                             channel = order.indexOfFirst { it.id == item.id },
-                            signal = if (look.syncSignal) NoteSyncSignal.of(hasProfile, item.id in conflicted, bases[item.id], item.updatedAt) else NoteSyncSignal.State.HIDDEN,
+                            // A note no profile covers (a one-tag or chosen-notes profile that leaves it out) never syncs: no signal, not an eternal «pending».
+                            signal = if (look.syncSignal) NoteSyncSignal.of(hasProfile && SharedSpaces.locationOf(runCatching { java.util.UUID.fromString(item.id) }.getOrNull() ?: java.util.UUID(0, 0), item.tags, profileSources).isSynced, item.id in conflicted, bases[item.id], item.updatedAt) else NoteSyncSignal.State.HIDDEN,
                             onArchive = { val before = item.state; viewModel.archive(item.id); announce(archivedMsg) { viewModel.setState(item.id, before) } },
                             onTrash = { val before = item.state; viewModel.trash(item.id); announce(trashedMsg) { viewModel.setState(item.id, before) } },
                             onRestore = { val before = item.state; viewModel.restore(item.id); announce(restoredMsg) { viewModel.setState(item.id, before) } },

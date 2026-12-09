@@ -146,14 +146,19 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     /** La sync, cuando la base ya está abierta (hasta entonces `null`). La pantalla de Ajustes y la lista leen su estado de aquí. */
     val sync: StateFlow<SyncController?> = _sync.asStateFlow()
 
+    /** What each sync profile syncs, as the screens need it to tell where a note lives (see [SharedSpaces.locationOf]). */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val profileSources: StateFlow<List<SpaceSource>> = _sync
+        .flatMapLatest { controller -> controller?.profiles ?: flowOf(emptyList()) }
+        .map { profiles -> profiles.map { SpaceSource(it.id, it.profileName, it.scope) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     /**
      * The shared spaces (the tag profiles, as «Familia»), for the screens that offer sharing a note and the list that tells «My notes» from
      * what is shared. Empty until the sync is up or while no profile syncs a tag. See [SharedSpaces].
      */
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val spaces: StateFlow<List<SharedSpace>> = _sync
-        .flatMapLatest { controller -> controller?.profiles ?: flowOf(emptyList()) }
-        .map { profiles -> SharedSpaces.of(profiles.map { SpaceSource(it.id, it.profileName, it.scope) }) }
+    val spaces: StateFlow<List<SharedSpace>> = profileSources
+        .map { sources -> SharedSpaces.of(sources) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _externalEdits = MutableSharedFlow<String>(extraBufferCapacity = 16)

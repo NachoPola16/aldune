@@ -69,6 +69,7 @@ import app.aldune.R
 import app.aldune.domain.CompletedTasksPolicy
 import app.aldune.domain.NoteService
 import app.aldune.syncclient.SharedSpaces
+import app.aldune.syncclient.NoteLocation
 import app.aldune.syncclient.SharedSpace
 import app.aldune.text.MarkdownExport
 import app.aldune.text.NoteColorChoices
@@ -153,6 +154,23 @@ fun NoteOptionsDialog(
                 // Sharing is the first thing offered when there is a space: one tap, no tags, codes or tokens to know about. It is the space's tag
                 // underneath, so the same note shows it in the tags too (hidden there, see SharedSpaces.visibleTags).
                 val spaces by viewModel.spaces.collectAsState()
+                val profileSources by viewModel.profileSources.collectAsState()
+                // Where the note lives, in words: an icon alone cannot tell «only here» from «synced».
+                val location = SharedSpaces.locationOf(runCatching { java.util.UUID.fromString(initial.noteId) }.getOrNull() ?: java.util.UUID(0, 0), tags, profileSources)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (location is NoteLocation.InSpaces) Icon(SharedPeopleIcon, contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        when (location) {
+                            NoteLocation.LocalOnly -> stringResource(R.string.loc_local)
+                            NoteLocation.MyDevices -> stringResource(R.string.loc_devices)
+                            is NoteLocation.InSpaces -> stringResource(R.string.loc_space, location.names.joinToString(", "))
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (location is NoteLocation.LocalOnly && profileSources.isNotEmpty()) {
+                    Text(stringResource(R.string.loc_local_profile_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (spaces.isNotEmpty()) {
                     Text(stringResource(R.string.share_with), style = MaterialTheme.typography.labelLarge)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

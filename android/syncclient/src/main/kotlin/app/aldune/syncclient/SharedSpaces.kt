@@ -1,9 +1,28 @@
 package app.aldune.syncclient
 
 import app.aldune.sync.SyncScope
+import java.util.UUID
 
 /** What the spaces are made from: a sync profile's id, its name (may be absent) and what it syncs. */
 data class SpaceSource(val profileId: String, val name: String?, val scope: SyncScope)
+
+/**
+ * Where a note lives, as the person understands it: only on this phone, on their own devices, or in one or more shared spaces. It is read
+ * from the sync profiles, so it says nothing about how many people are in a space (a client cannot know that).
+ */
+sealed interface NoteLocation {
+    /** No profile covers the note, so it never leaves this phone (also the case of a note outside a one-tag or chosen-notes profile). */
+    data object LocalOnly : NoteLocation
+
+    /** Covered by an «all notes» or «chosen notes» profile: synced, but only with the person's own devices. */
+    data object MyDevices : NoteLocation
+
+    /** Carries the tag of these spaces (their names, in profile order). */
+    data class InSpaces(val names: List<String>) : NoteLocation
+
+    /** Whether some profile syncs the note: only then does its sync signal (synced / pending / conflict) mean anything. */
+    val isSynced: Boolean get() = this !is LocalOnly
+}
 
 /** A shared space, as the person sees it: «Familia». Underneath it is a profile that syncs the notes carrying [tag]. */
 data class SharedSpace(val profileId: String, val name: String, val tag: String)
@@ -23,6 +42,23 @@ object SharedSpaces {
     /** The spaces a note with these [tags] is in (a tag matches without regard to case, as in the sync scope). */
     fun spacesOf(tags: List<String>, spaces: List<SharedSpace>): List<SharedSpace> =
         spaces.filter { space -> tags.any { it.equals(space.tag, ignoreCase = true) } }
+
+    /**
+     * Where the note [noteId] with [tags] lives given the [profiles]. A space wins over «my devices» when both cover the note, because that is
+     * the fact worth telling: other people may see it.
+     */
+    fun locationOf(noteId: UUID, tags: List<String>, profiles: List<SpaceSource>): NoteLocation {
+        val inSpaces = spacesOf(tags, of(profiles))
+        if (inSpaces.isNotEmpty()) return NoteLocation.InSpaces(inSpaces.map { it.name })
+        val covered = profiles.any { source ->
+            when (val scope = source.scope) {
+                is SyncScope.All -> true
+                is SyncScope.SelectedNotes -> noteId in scope.noteIds
+                is SyncScope.Tag -> scope.tag.isNullOrBlank()   // a blank tag syncs everything, as in SyncScopeFilter
+            }
+        }
+        return if (covered) NoteLocation.MyDevices else NoteLocation.LocalOnly
+    }
 
     /** «My notes»: in no space. */
     fun isPrivate(tags: List<String>, spaces: List<SharedSpace>): Boolean = spacesOf(tags, spaces).isEmpty()

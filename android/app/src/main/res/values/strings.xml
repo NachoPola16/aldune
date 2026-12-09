@@ -525,7 +525,7 @@
     <string name="share_with">Share with</string>
     <string name="share_hint_private">Turn on a space to share this note with its members.</string>
     <string name="my_notes_chip">My notes</string>
-    <string name="empty_my_notes">No personal notes in this view.</string>
+    <string name="empty_my_notes">No notes outside the shared spaces in this view. “My notes” are the notes in no shared space.</string>
     <string name="shared_note_cd">Shared note</string>
     <string name="unshare_note">Stop sharing</string>
     <string name="unshare_note_detail">Changes you make here will stop syncing with %1$s. Members can still see the last version shared there. If a member edits that copy, the note may appear in the space on this device again.</string>
@@ -738,4 +738,9 @@
     <string name="sync_rejoin_wrong">That link is not for this space. Nothing was used up.</string>
     <string name="sync_rejoin_broken">That is not a join link.</string>
     <string name="sync_disconnect_space_note">You also leave the shared space on the server: to come back you will need a new invitation.</string>
+    <string name="loc_local">Only on this phone</string>
+    <string name="loc_devices">Synced with your devices</string>
+    <string name="loc_space">In the shared space “%1$s”</string>
+    <string name="loc_local_profile_hint">No sync profile includes this note, so it never leaves this phone.</string>
+    <string name="whatsnew_361_where">Each note now says where it lives: only on this phone, synced with your devices, or in a shared space. “My notes” means the notes that are in no shared space.</string>
 </resources>

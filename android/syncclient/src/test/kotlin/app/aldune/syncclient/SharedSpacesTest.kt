@@ -65,4 +65,45 @@ class SharedSpacesTest {
         assertNull(SharedSpaces.forTag("otra", spaces))
         assertNull(SharedSpaces.forTag(null, spaces))
     }
+
+    // ---- Where a note lives ----
+    private val noteId = UUID.randomUUID()
+
+    @Test fun `without profiles a note only lives on this phone`() {
+        assertEquals(NoteLocation.LocalOnly, SharedSpaces.locationOf(noteId, listOf("familia"), emptyList()))
+    }
+
+    @Test fun `an all-notes profile puts every note on my devices`() {
+        assertEquals(NoteLocation.MyDevices, SharedSpaces.locationOf(noteId, emptyList(), listOf(personal)))
+    }
+
+    @Test fun `a chosen-notes profile covers only the notes it lists`() {
+        val mine = SpaceSource("p5", "Elegidas", SyncScope.SelectedNotes(setOf(noteId)))
+        assertEquals(NoteLocation.MyDevices, SharedSpaces.locationOf(noteId, emptyList(), listOf(mine)))
+        assertEquals(NoteLocation.LocalOnly, SharedSpaces.locationOf(UUID.randomUUID(), emptyList(), listOf(mine)))
+    }
+
+    @Test fun `a tag profile covers a note only if it carries the tag, and then it is the space`() {
+        assertEquals(NoteLocation.InSpaces(listOf("Familia")), SharedSpaces.locationOf(noteId, listOf("FAMILIA"), listOf(family)))
+        // A profile that syncs one tag leaves the notes without it on the phone: this is what used to show as «pending» forever.
+        assertEquals(NoteLocation.LocalOnly, SharedSpaces.locationOf(noteId, listOf("otra"), listOf(family)))
+    }
+
+    @Test fun `a tag profile with a blank tag syncs everything, so it is not a space`() {
+        assertEquals(NoteLocation.MyDevices, SharedSpaces.locationOf(noteId, listOf("x"), listOf(blank)))
+    }
+
+    @Test fun `the space wins when an all-notes profile also covers the note`() {
+        assertEquals(NoteLocation.InSpaces(listOf("Familia")), SharedSpaces.locationOf(noteId, listOf("familia"), listOf(personal, family)))
+    }
+
+    @Test fun `a note in two spaces names both, in profile order`() {
+        assertEquals(NoteLocation.InSpaces(listOf("Familia", "Viaje")), SharedSpaces.locationOf(noteId, listOf("viaje", "familia"), listOf(family, trip)))
+    }
+
+    @Test fun `only a covered note has a sync signal`() {
+        assertTrue(NoteLocation.MyDevices.isSynced)
+        assertTrue(NoteLocation.InSpaces(listOf("Familia")).isSynced)
+        assertFalse(NoteLocation.LocalOnly.isSynced)
+    }
 }
