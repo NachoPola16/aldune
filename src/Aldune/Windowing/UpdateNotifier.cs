@@ -49,7 +49,7 @@ internal sealed class UpdateNotifier : IDisposable
             UpdateInstaller.LatestReleaseApiOverride() ?? ReleaseUpdateChecker.LatestReleaseApi).CheckAsync(version, token));
         _open = open ?? (uri => Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }));
         _canInstall = canInstall ?? UpdateInstaller.CanUpdateInPlace;
-        _install = install ?? UpdateInstaller.RunAsync;
+        _install = install ?? ((update, progress, token) => UpdateInstaller.RunAsync(update, progress, token, () => AnnounceRestartAsync(update)));
         _timer.Tick += OnTick;
         _timer.Start();
     }
@@ -151,7 +151,7 @@ internal sealed class UpdateNotifier : IDisposable
         {
             ShowMessage(new ToastContent(Strings.UpdateAvailableTitle, Strings.UpdateDownloadingMessage(0)));
             await _install(update, progress, _shutdown.Token);
-            if (!_disposed) ShowMessage(new ToastContent(Strings.UpdateAvailableTitle, Strings.UpdateInstallingMessage));
+            if (!_disposed) ShowMessage(new ToastContent(Strings.UpdateAvailableTitle, Strings.UpdateRestartingMessage(update.Version.ToString(3))));
         }
         catch (OperationCanceledException) when (_disposed)
         {
@@ -170,6 +170,17 @@ internal sealed class UpdateNotifier : IDisposable
             ]);
             ShowMessage(content);
         }
+    }
+
+    /// <summary>
+    /// The download is checked and the setup is about to start: it closes Aldune within a second and the new one opens by itself a few
+    /// seconds later, so say so now, and give the toast a moment to be drawn before the window goes away.
+    /// </summary>
+    private async Task AnnounceRestartAsync(ReleaseUpdate update)
+    {
+        if (_disposed) return;
+        ShowMessage(new ToastContent(Strings.UpdateAvailableTitle, Strings.UpdateRestartingMessage(update.Version.ToString(3))));
+        await Task.Delay(TimeSpan.FromMilliseconds(1500));
     }
 
     /// <summary>

@@ -454,6 +454,19 @@ public static class Strings
             $"Update wird heruntergeladen… {percent} %", $"Téléchargement de la mise à jour… {percent} %",
             $"Baixando a atualização… {percent} %", $"Download dell'aggiornamento… {percent} %",
             $"アップデートをダウンロードしています… {percent} %", $"正在下载更新… {percent} %");
+    public static string UpdateRestartingMessage(string version) =>
+        T($"Restarting Aldune to install {version}. It will open again by itself in a few seconds.",
+            $"Reiniciando Aldune para instalar la {version}. Se volverá a abrir sola en unos segundos.",
+            $"Aldune wird neu gestartet, um {version} zu installieren. Es öffnet sich in wenigen Sekunden von selbst wieder.",
+            $"Redémarrage d’Aldune pour installer la {version}. Elle se rouvrira toute seule dans quelques secondes.",
+            $"Reiniciando o Aldune para instalar a {version}. Ele vai abrir de novo sozinho em alguns segundos.",
+            $"Riavvio di Aldune per installare la {version}. Si riaprirà da sola tra pochi secondi.",
+            $"{version} をインストールするため Aldune を再起動します。数秒後に自動で再び開きます。",
+            $"正在重新启动 Aldune 以安装 {version}，几秒后会自动重新打开。");
+    public static string UpdatedMessage(string version) =>
+        T($"Aldune was updated to {version}.", $"Aldune se actualizó a la {version}.", $"Aldune wurde auf {version} aktualisiert.",
+            $"Aldune a été mise à jour vers la {version}.", $"O Aldune foi atualizado para a {version}.", $"Aldune è stato aggiornato alla {version}.",
+            $"Aldune を {version} に更新しました。", $"Aldune 已更新到 {version}。");
     public static string UpdateInstallingMessage => T(
         "Installing. Aldune will close and open again by itself.",
         "Instalando. Aldune se cerrará y se abrirá sola otra vez.",

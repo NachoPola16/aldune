@@ -543,6 +543,8 @@ public partial class App : Application
     private void ShowWhatsNewIfUpdated(AppSettings settings, SettingsService settingsService)
     {
         var current = Version.Parse(AppInfo.Version);
+        // Updated from an earlier version (not a fresh install, not the same version reopened): the person saw «Restarting…» and then nothing.
+        var updated = !_firstRun && !string.IsNullOrEmpty(settings.LastSeenVersion) && settings.LastSeenVersion != AppInfo.Version;
         var versions = WhatsNewPlan.ToShow(settings.LastSeenVersion, _firstRun, current, WhatsNew.Versions, WhatsNewPlan.OldestListed);
         // Remembered before showing: if anything fails below, the next start must not try again forever.
         if (settings.LastSeenVersion != AppInfo.Version)
@@ -551,7 +553,11 @@ public partial class App : Application
             settingsService.Save(settings);
         }
 
-        if (versions.Count == 0) return;
+        if (versions.Count == 0)
+        {
+            if (updated) _toastCenter?.Show(new ToastContent(Strings.UpdateWindowTitle, Strings.UpdatedMessage(AppInfo.Version)));
+            return;
+        }
         AppDialog.Show(WhatsNew.Compose(versions), Strings.WhatsNewTitle(AppInfo.Version), MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
