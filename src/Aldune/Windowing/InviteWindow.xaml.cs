@@ -313,8 +313,9 @@ internal partial class InviteWindow : Window
                     ShowStatus(Strings.InviteErrPaste, error: true);
                     return;
                 }
-                // Before anything is spent or asked of the server: the key code must be the one of this invitation.
-                if (check is not null && !SpaceKeyCheck.Matches(share.Key, share.Tag, check))
+                // Before anything is spent or asked of the server: the key code must be the one of this invitation. A link without the check is
+                // refused as well: an empty space cannot prove the key later, so a forged link would only have to leave the check out.
+                if (check is null || !SpaceKeyCheck.Matches(share.Key, share.Tag, check))
                 {
                     ForgetPendingKey();
                     ShowStatus(Strings.SharedSpaceKeyMismatch, error: true);
