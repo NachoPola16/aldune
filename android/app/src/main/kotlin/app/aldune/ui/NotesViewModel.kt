@@ -1358,7 +1358,14 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         _installState.value = UpdateInstallState.Downloading(0)
         updateJob = viewModelScope.launch(Dispatchers.IO) {
             try {
-                val file = app.aldune.update.ApkUpdater.downloadAndVerify(ctx, found) { percent ->
+                // The notice may come from a check made hours ago and kept as just a tag (no checksum): ask GitHub again, right now, for the
+                // checksum of that very version before downloading anything.
+                val fresh = if (found.apkSha256 != null) found else {
+                    val current = ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty()
+                    val latest = runCatching { AndroidReleaseUpdate.latest(fetchReleases(), current) }.getOrNull()
+                    latest?.takeIf { it.tag == found.tag } ?: throw app.aldune.update.UpdateException(app.aldune.update.UpdateFailure.NoChecksum)
+                }
+                val file = app.aldune.update.ApkUpdater.downloadAndVerify(ctx, fresh) { percent ->
                     _installState.value = if (percent >= 100) UpdateInstallState.Verifying else UpdateInstallState.Downloading(percent)
                 }
                 _installState.value = UpdateInstallState.Installing
