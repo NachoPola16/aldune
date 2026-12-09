@@ -861,7 +861,8 @@ fun NoteListPane(
                                 ),
                             item = item, selected = item.id == selectedId || item.id == highlight || item.id in picked, swipeEnabled = picked.isEmpty(), conflicted = item.id in conflicted, reminder = state.reminders[item.id],
                             shared = !SharedSpaces.isPrivate(item.tags, spaces),
-                            onOpen = { if (System.currentTimeMillis() < rowsMovingUntil) Unit else if (picked.isNotEmpty()) picked = if (item.id in picked) picked - item.id else picked + item.id else if (!hold.active) onOpen(item.id) }, onMenu = { menuFor = item },
+                            // The finger lifting after a long press must not count as a tap (it would toggle off the note the long press just picked).
+                            onOpen = { if (System.currentTimeMillis() < rowsMovingUntil || hold.active) Unit else if (picked.isNotEmpty()) picked = if (item.id in picked) picked - item.id else picked + item.id else onOpen(item.id) }, onMenu = { menuFor = item },
                             moves = moveOptions[item.id] ?: emptySet(), onMove = { delta -> moveBy(item.id, delta) },
                             channel = order.indexOfFirst { it.id == item.id },
                             signal = if (look.syncSignal) NoteSyncSignal.of(hasProfile, item.id in conflicted, bases[item.id], item.updatedAt) else NoteSyncSignal.State.HIDDEN,
