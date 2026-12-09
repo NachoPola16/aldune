@@ -30,6 +30,12 @@ interface LocalSyncStore {
     fun discardAllLocal()
 
     /**
+     * Primera conexión de un perfil con alcance → «descartar»: borra solo las notas de [noteIds] (las del alcance) y, como
+     * [discardAllLocal], las lápidas, bases y conflictos, SIN crear lápidas. Las demás notas se quedan: no son de este perfil.
+     */
+    fun discardLocalNotes(noteIds: Set<String>)
+
+    /**
      * Primera conexión sin notas pero con lápidas: borra las lápidas y las bases y conflictos, y **deja las notas**. Si se usara
      * [discardAllLocal], una nota escrita mientras se guardaba el perfil (entre la foto y este paso) se perdería.
      */

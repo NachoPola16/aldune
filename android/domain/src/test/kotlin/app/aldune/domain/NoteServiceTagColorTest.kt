@@ -32,6 +32,25 @@ class NoteServiceTagColorTest {
         assertEquals("#FFDDD4", f.stored("n1").color)
     }
 
+    @Test fun `una nota creada con etiquetas las lleva, recortadas y sin repetir`() {
+        val f = Fixture()
+        val created = (f.service.create("hola", tags = listOf(" Familia ", "familia", "")) as NoteResult.Ok).value
+        assertEquals(listOf("Familia"), created.tags)
+        assertEquals(listOf("Familia"), f.stored(created.id).tags)
+    }
+
+    @Test fun `una nota creada en una etiqueta con color toma ese color, salvo que se elija otro`() {
+        val f = Fixture()
+        f.service.tagColors = mapOf("familia" to "#A8E0B4")
+        assertEquals("#A8E0B4", (f.service.create("a", tags = listOf("Familia")) as NoteResult.Ok).value.color)
+        assertEquals("#9EC9F0", (f.service.create("b", color = "#9EC9F0", tags = listOf("Familia")) as NoteResult.Ok).value.color)
+    }
+
+    @Test fun `sin etiquetas la nota nace como siempre`() {
+        val f = Fixture()
+        assertEquals(emptyList(), (f.service.create("hola") as NoteResult.Ok).value.tags)
+    }
+
     @Test fun `aplicar el color de una etiqueta pinta activas y archivadas pero no la papelera`() {
         val f = Fixture()
         note(f, "a", tags = listOf("Casa"))

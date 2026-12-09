@@ -68,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import app.aldune.R
 import app.aldune.domain.CompletedTasksPolicy
 import app.aldune.domain.NoteService
+import app.aldune.syncclient.SharedSpaces
+import app.aldune.syncclient.SharedSpace
 import app.aldune.text.MarkdownExport
 import app.aldune.text.NoteColorChoices
 import app.aldune.text.NoteThemes
@@ -87,6 +89,7 @@ fun NoteOptionsDialog(
     if (historyOpen) VersionHistoryDialog(initial.noteId, viewModel, onDismiss = { historyOpen = false }, onRestored = onRestored)
     var color by remember { mutableStateOf(initial.color) }
     var tags by remember { mutableStateOf(initial.tags) }
+    var pendingUnshare by remember { mutableStateOf<SharedSpace?>(null) }
     var draft by remember { mutableStateOf("") }
 
     val settings by viewModel.settings.collectAsState()
@@ -147,9 +150,36 @@ fun NoteOptionsDialog(
                     Text(stringResource(R.string.color_uniform_notice), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 TextButton(onClick = { customOpen = true }, Modifier.alignWithHeadings()) { Text(stringResource(R.string.custom_color)) }
-                CollapsibleSection(stringResource(R.string.note_tags), startOpen = tags.isNotEmpty(), summary = tags.joinToString(", ")) {
+                // Sharing is the first thing offered when there is a space: one tap, no tags, codes or tokens to know about. It is the space's tag
+                // underneath, so the same note shows it in the tags too (hidden there, see SharedSpaces.visibleTags).
+                val spaces by viewModel.spaces.collectAsState()
+                if (spaces.isNotEmpty()) {
+                    Text(stringResource(R.string.share_with), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (space in spaces) {
+                            val shared = SharedSpaces.spacesOf(tags, listOf(space)).isNotEmpty()
+                            androidx.compose.material3.FilterChip(
+                                selected = shared,
+                                onClick = {
+                                    if (shared) pendingUnshare = space
+                                    else {
+                                        tags = SharedSpaces.withSharing(tags, space, shared = true)
+                                        viewModel.setNoteTags(initial.noteId, tags)
+                                    }
+                                },
+                                label = { Text(space.name) },
+                            )
+                        }
+                    }
+                    Text(
+                        stringResource(if (SharedSpaces.isPrivate(tags, spaces)) R.string.share_hint_private else R.string.share_hint_shared),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                val shownTags = SharedSpaces.visibleTags(tags, spaces)
+                CollapsibleSection(stringResource(R.string.note_tags), startOpen = shownTags.isNotEmpty(), summary = shownTags.joinToString(", ")) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (tag in tags) {
+                    for (tag in shownTags) {
                         InputChip(
                             selected = false, onClick = {
                                 tags = tags - tag
@@ -161,7 +191,7 @@ fun NoteOptionsDialog(
                     }
                 }
                 // Las etiquetas que ya existen en otras notas, a un toque: antes solo se podía escribir una nueva.
-                val known = (viewModel.state.collectAsState().value as? UiState.Ready)?.allTags.orEmpty()
+                val known = SharedSpaces.visibleTags((viewModel.state.collectAsState().value as? UiState.Ready)?.allTags.orEmpty(), spaces)
                     .filter { candidate -> tags.none { it.equals(candidate, ignoreCase = true) } }
                 if (known.isNotEmpty()) {
                     Text(stringResource(R.string.existing_tags), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -230,6 +260,24 @@ fun NoteOptionsDialog(
                     }
                 }
             }
+    }
+
+    pendingUnshare?.let { space ->
+        AlertDialog(
+            onDismissRequest = { pendingUnshare = null },
+            title = { Text(stringResource(R.string.unshare_note)) },
+            text = { Text(stringResource(R.string.unshare_note_detail, space.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    tags = SharedSpaces.withSharing(tags, space, shared = false)
+                    viewModel.setNoteTags(initial.noteId, tags)
+                    pendingUnshare = null
+                }) { Text(stringResource(R.string.unshare_note)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingUnshare = null }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 
     if (nameOpen) {

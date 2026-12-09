@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Warning
@@ -83,6 +84,8 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.aldune.syncclient.SharedSpace
+import app.aldune.syncclient.SharedSpaces
 import app.aldune.syncclient.StatusIcon
 import app.aldune.syncclient.SyncEvent
 import app.aldune.syncclient.formatStatus
@@ -163,6 +166,7 @@ fun NoteListPane(
     onOpenSettings: () -> Unit,
     onSearchFocus: (Boolean) -> Unit = {},
 ) {
+    val spaces by viewModel.spaces.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val rest = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -199,8 +203,8 @@ fun NoteListPane(
     // Reordering (by dragging, or with Move up / Move down): in the plain list, in the view of one tag (the neighbours that are shown are what
     // decides: the note is placed between them, and the order of the others is untouched), and inside each group of the grouped list. Not with
     // a search: its results are not a list the user arranged.
-    val groupedReorder = state.query.isBlank() && state.tag == null && state.items.size > 1 && settingsNow.listOrder == 0 && settingsNow.groupByTag
-    val reorderable = state.query.isBlank() && state.items.size > 1 && settingsNow.listOrder == 0 && (state.tag != null || !settingsNow.groupByTag)
+    val groupedReorder = !state.myNotesOnly && state.query.isBlank() && state.tag == null && state.items.size > 1 && settingsNow.listOrder == 0 && settingsNow.groupByTag
+    val reorderable = !state.myNotesOnly && state.query.isBlank() && state.items.size > 1 && settingsNow.listOrder == 0 && (state.tag != null || !settingsNow.groupByTag)
     val context = androidx.compose.ui.platform.LocalContext.current
 
     // Template read configuration-aware here and formatted when the note moves.
@@ -317,15 +321,17 @@ fun NoteListPane(
                     IconButton(onClick = { showSyncDetail = true }, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { SyncIcon(line.icon, stringResource(R.string.sync_status_cd)) }
                 }
             }
-            if (!tight && state.allTags.isNotEmpty()) TagRow(
+            if (!tight && (state.allTags.isNotEmpty() || spaces.isNotEmpty() || state.myNotesOnly)) TagRow(
                 state, settingsNow.showTagHash, { tag -> calmUntil = System.currentTimeMillis() + MENU_CALM_MS; viewModel.setTag(tag) }, onMoveTag = viewModel::moveTag,
+                onMyNotes = { calmUntil = System.currentTimeMillis() + MENU_CALM_MS; viewModel.showMyNotes() },
+                spaces = spaces,
                 tagColors = remember(settingsNow.tagColors) { TagColors.decode(settingsNow.tagColors) },
                 paletteColors = NoteThemes.resolve(settingsNow.noteThemeId, null).let { it.lightColors + it.darkColors },
                 onSetTagColor = viewModel::setTagColor,
                 uniformColorOn = settingsNow.uniformNoteColor != null,
-                groupOrder = remember(state.allTags, settingsNow.tagOrder) {
+                groupOrder = remember(state.allTags, settingsNow.tagOrder, spaces) {
                     val custom = TagOrder.decode(settingsNow.tagOrder)
-                    TagOrder.groupOrder(TagOrder.apply(state.allTags, custom), custom)
+                    SharedSpaces.visibleTags(TagOrder.groupOrder(TagOrder.apply(state.allTags, custom), custom), spaces)
                 },
             )
             if (state.orphans.isNotEmpty()) OrphanConflictsBanner(state.orphans.size) { showOrphans = true }
@@ -437,7 +443,7 @@ fun NoteListPane(
                 // bajo cada una (por eso su clave lleva la sección). Con búsqueda o con una etiqueta elegida se enseña la lista de siempre.
                 // By what the items really are (see UiState.Ready.itemsTag), not by the view just asked for: for a moment after going back to «All» the
                 // items are still those of the tag, and grouping them put the headers in a wrong order that then animated into the right one.
-                val grouped = settingsNow.groupByTag && state.itemsTag == null && state.itemsQuery.isBlank()
+                val grouped = !state.myNotesOnly && settingsNow.groupByTag && state.itemsTag == null && state.itemsQuery.isBlank()
                 // Kept in the settings, not just in the saved state of the screen: it has to survive closing the app, not only turning the phone.
                 val collapsed = remember(settingsNow.collapsedGroups) { CollapsedGroups.decode(settingsNow.collapsedGroups) }
                 val untaggedLabel = stringResource(R.string.group_untagged)
@@ -681,13 +687,13 @@ fun NoteListPane(
                 LazyColumn(
                     // The notes thin out over the last 20 dp instead of being cut in a straight line by the bar below (see fadeBottomEdge).
                     Modifier.fillMaxSize().fadeBottomEdge()
-                        .pointerInput(state.allTags, state.tag) {
+                        .pointerInput(state.allTags, state.tag, state.myNotesOnly) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
                             val info = listState.layoutInfo
                             val endOfNotes = info.visibleItemsInfo.lastOrNull()?.let { it.offset + it.size } ?: info.viewportStartOffset
                             val onEmptySpace = info.visibleItemsInfo.size == info.totalItemsCount && down.position.y > endOfNotes
-                            if (!onEmptySpace || state.allTags.isEmpty()) return@awaitEachGesture
+                            if (!onEmptySpace || state.allTags.isEmpty() || state.myNotesOnly) return@awaitEachGesture
                             var end = down.position
                             while (true) {
                                 val event = awaitPointerEvent()
@@ -844,6 +850,7 @@ fun NoteListPane(
                                     }
                                 ),
                             item = item, selected = item.id == selectedId || item.id == highlight || item.id in picked, swipeEnabled = picked.isEmpty(), conflicted = item.id in conflicted, reminder = state.reminders[item.id],
+                            shared = !SharedSpaces.isPrivate(item.tags, spaces),
                             onOpen = { if (System.currentTimeMillis() < rowsMovingUntil) Unit else if (picked.isNotEmpty()) picked = if (item.id in picked) picked - item.id else picked + item.id else if (!hold.active) onOpen(item.id) }, onMenu = { menuFor = item },
                             moves = moveOptions[item.id] ?: emptySet(), onMove = { delta -> moveBy(item.id, delta) },
                             channel = order.indexOfFirst { it.id == item.id },
@@ -1001,7 +1008,7 @@ private fun StateTabs(state: UiState.Ready, onSelect: (NoteState) -> Unit) {
 private fun TagRow(
     state: UiState.Ready, showHash: Boolean, onSelect: (String?) -> Unit, onMoveTag: (String, Int) -> Unit,
     tagColors: Map<String, String>, paletteColors: List<String>, onSetTagColor: (String, String?) -> Unit,
-    groupOrder: List<String>, uniformColorOn: Boolean,
+    groupOrder: List<String>, uniformColorOn: Boolean, spaces: List<SharedSpace>, onMyNotes: () -> Unit,
 ) {
     val listState = rememberLazyListState()
     var sheetOpen by remember { mutableStateOf(false) }
@@ -1018,12 +1025,30 @@ private fun TagRow(
         ) {
             // «Todas»: quitar el filtro de etiqueta sin tener que volver a pulsar la activa (y ver que no hay ninguna activa).
             item {
+                val selected = state.tag == null && !state.myNotesOnly
                 FilterChip(
-                    selected = state.tag == null, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.all_notes_chip)) },
-                    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = state.tag == null, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
+                    selected = selected, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.all_notes_chip)) },
+                    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
                 )
             }
-            items(state.allTags) { tag ->
+            if (spaces.isNotEmpty() || state.myNotesOnly) item {
+                FilterChip(
+                    selected = state.myNotesOnly, onClick = onMyNotes, label = { Text(stringResource(R.string.my_notes_chip)) },
+                    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = state.myNotesOnly, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
+                )
+            }
+            // The shared spaces come first, by the name people gave them and with a share mark: a space is where a note is shared, not a tag
+            // to learn about. Underneath, choosing one is choosing its tag, so a note typed there joins it.
+            items(spaces, key = { it.profileId }) { space ->
+                val selected = state.tag.equals(space.tag, ignoreCase = true)
+                FilterChip(
+                    selected = selected, onClick = { onSelect(if (selected) null else space.tag) },
+                    label = { Text(space.name) },
+                    leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null, Modifier.size(16.dp)) },
+                    border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
+                )
+            }
+            items(SharedSpaces.visibleTags(state.allTags, spaces)) { tag ->
                 val selected = state.tag.equals(tag, ignoreCase = true)
                 FilterChip(
                     selected = selected, onClick = { onSelect(if (selected) null else tag) },
@@ -1055,6 +1080,7 @@ private fun TagRow(
 private fun EmptyMessage(state: UiState.Ready) {
     val text = when {
         state.query.isNotBlank() || state.tag != null -> R.string.empty_search
+        state.myNotesOnly -> R.string.empty_my_notes
         state.filter == NoteState.ACTIVE -> R.string.empty_active
         state.filter == NoteState.ARCHIVED -> R.string.empty_archived
         else -> R.string.empty_trash
@@ -1076,6 +1102,7 @@ internal fun SwipeableRow(
     item: NoteListItem, selected: Boolean, swipeEnabled: Boolean = true, conflicted: Boolean, reminder: java.time.Instant?, onOpen: () -> Unit, signal: NoteSyncSignal.State, channel: Int,
     onMenu: () -> Unit, moves: Set<ReorderPlan.Direction>, onMove: (Int) -> Unit,
     onArchive: () -> Unit, onTrash: () -> Unit, onRestore: () -> Unit, onDelete: () -> Unit,
+    shared: Boolean = false,
 ) {
     // No rememberSaveable: that state was restored already "dismissed" (StartToEnd) when a note came back to the trash after being restored and
     // undone, and the row stopped swiping. It is created anew per note and per state, always at rest.
@@ -1164,12 +1191,12 @@ internal fun SwipeableRow(
             }
         },
     ) {
-        NoteRow(item, selected, conflicted, reminder, signal, channel, onOpen)
+        NoteRow(item, selected, conflicted, reminder, signal, channel, shared, onOpen)
     }
 }
 
 @Composable
-private fun NoteRow(item: NoteListItem, selected: Boolean, conflicted: Boolean, reminder: java.time.Instant?, signal: NoteSyncSignal.State, channel: Int, onOpen: () -> Unit) {
+private fun NoteRow(item: NoteListItem, selected: Boolean, conflicted: Boolean, reminder: java.time.Instant?, signal: NoteSyncSignal.State, channel: Int, shared: Boolean, onOpen: () -> Unit) {
     val look = LocalNoteLook.current
     // «Mismo color en todas las notas»: solo cambia lo que se ve, la nota conserva el suyo.
     val hex = NoteDisplayColor.resolve(item.color, look.uniformColor)
@@ -1240,6 +1267,9 @@ private fun NoteRow(item: NoteListItem, selected: Boolean, conflicted: Boolean, 
                 }
             }
             Row(Modifier.align(Alignment.CenterVertically).padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (shared) {
+                    Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.shared_note_cd), Modifier.padding(end = 6.dp).size(18.dp), tint = muted)
+                }
                 if (item.pinnedToTop) {
                     PinMark(muted, stringResource(R.string.pinned_mark_cd), Modifier.padding(end = 6.dp).size(18.dp))
                 }

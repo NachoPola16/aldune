@@ -2,6 +2,7 @@ package app.aldune.syncclient
 
 import app.aldune.core.ProfileCodes
 import app.aldune.core.SyncShareCodeData
+import app.aldune.domain.Note
 import app.aldune.sync.SyncScope
 import java.net.URI
 import java.net.URISyntaxException
@@ -164,8 +165,18 @@ sealed interface FirstConnectDecision {
      */
     data class Proceed(val dropLocalTombstones: Boolean) : FirstConnectDecision
 
-    /** Hay [noteCount] notas locales (en cualquier estado): «Subir estas N notas al perfil» o «Descartarlas y quedarme con las del perfil». */
-    data class AskUser(val noteCount: Int) : FirstConnectDecision
+    /**
+     * Hay [noteCount] notas locales del [scope] del perfil (en cualquier estado): «Subir estas N notas al perfil» o «Descartarlas y quedarme con
+     * las del perfil». Las notas fuera del alcance no cuentan ni se tocan: el perfil no las sincroniza.
+     */
+    data class AskUser(val noteCount: Int, val scope: SyncScope = SyncScope.All) : FirstConnectDecision
+}
+
+/** `SyncScopeFilter.Includes` de Core aplicado a una nota del dominio (una etiqueta en blanco incluye todas, sin distinguir mayúsculas). */
+fun SyncScope.includes(note: Note): Boolean = when (this) {
+    SyncScope.All -> true
+    is SyncScope.SelectedNotes -> noteIds.any { it.toString().equals(note.id, ignoreCase = true) }
+    is SyncScope.Tag -> tag.isNullOrBlank() || note.tags.any { it.equals(tag, ignoreCase = true) }
 }
 
 enum class FirstConnectChoice { UPLOAD, DISCARD }
@@ -177,10 +188,16 @@ enum class FirstConnectChoice { UPLOAD, DISCARD }
  * se sube lo que su alcance incluye y se baja lo que haya en su almacén. Tampoco descarta lápidas: son borrados que otros perfiles aún
  * pueden tener que firmar.
  */
-fun firstConnectDecision(snapshot: LocalSnapshot, isFirstProfile: Boolean = true): FirstConnectDecision = when {
-    !isFirstProfile -> FirstConnectDecision.Proceed(dropLocalTombstones = false)
-    snapshot.notes.isNotEmpty() -> FirstConnectDecision.AskUser(snapshot.notes.size)
-    else -> FirstConnectDecision.Proceed(dropLocalTombstones = snapshot.tombstones.isNotEmpty())
+fun firstConnectDecision(
+    snapshot: LocalSnapshot,
+    isFirstProfile: Boolean = true,
+    scope: SyncScope = SyncScope.All,
+): FirstConnectDecision {
+    if (!isFirstProfile) return FirstConnectDecision.Proceed(dropLocalTombstones = false)
+    // Solo cuentan las notas que el perfil va a sincronizar: preguntar por (y descartar) las de fuera del alcance asustaba y perdía notas.
+    val inScope = snapshot.notes.count { scope.includes(it) }
+    return if (inScope > 0) FirstConnectDecision.AskUser(inScope, scope)
+    else FirstConnectDecision.Proceed(dropLocalTombstones = snapshot.tombstones.isNotEmpty())
 }
 
 /**
@@ -196,7 +213,9 @@ fun completeFirstConnect(store: LocalSyncStore, decision: FirstConnectDecision, 
         is FirstConnectDecision.Proceed -> if (decision.dropLocalTombstones) store.discardTombstones() else store.forgetSyncState()
         is FirstConnectDecision.AskUser -> when (requireNotNull(choice) { "Hay notas locales: hace falta la elección del usuario" }) {
             FirstConnectChoice.UPLOAD -> store.forgetSyncState()
-            FirstConnectChoice.DISCARD -> store.discardAllLocal()
+            FirstConnectChoice.DISCARD ->
+                if (decision.scope == SyncScope.All) store.discardAllLocal()
+                else store.discardLocalNotes(store.snapshot().notes.filter { decision.scope.includes(it) }.map { it.id }.toSet())
         }
     }
 }

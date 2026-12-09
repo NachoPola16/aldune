@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">Diese Notiz wurde an zwei Orten gleichzeitig geändert</string>
     <string name="first_connect_discard_title">Die Notizen auf diesem Gerät verwerfen?</string>
     <string name="first_connect_discard_body">Notizen, die von diesem Gerät gelöscht werden: %1$d. Sie lassen sich nicht wiederherstellen. Du erhältst die Notizen des Profils.</string>
+    <string name="first_connect_body_tag">Notizen auf diesem Gerät mit dem Tag „%2$s“: %1$d. Zum Profil hochladen oder von diesem Gerät verwerfen und nur behalten, was das Profil hat? Verworfene Notizen lassen sich nicht wiederherstellen. Deine anderen Notizen bleiben unberührt.</string>
+    <string name="first_connect_discard_body_tag">Notizen mit dem Tag „%2$s“, die von diesem Gerät gelöscht werden: %1$d. Sie lassen sich nicht wiederherstellen. Du erhältst die Notizen des Profils. Deine anderen Notizen bleiben erhalten.</string>
     <string name="capture_section">Schnellerfassung</string>
     <string name="capture_notification">Benachrichtigung zum Erstellen von Notizen</string>
     <string name="capture_notification_hint">Eine stille Benachrichtigung mit Schaltfläche für eine neue Notiz</string>
@@ -517,6 +519,16 @@
     <string name="done_delay_weeks">%1$d Wochen</string>
     <string name="history_menu">Versionsverlauf…</string>
     <string name="history_title">Versionsverlauf</string>
+    <string name="history_count">Gespeicherte Versionen: %1$d</string>
+    <string name="share_with">Teilen mit</string>
+    <string name="share_hint_private">Aktiviere einen Bereich, um diese Notiz mit seinen Mitgliedern zu teilen.</string>
+    <string name="my_notes_chip">Meine Notizen</string>
+    <string name="empty_my_notes">Keine persönlichen Notizen in dieser Ansicht.</string>
+    <string name="shared_note_cd">Geteilte Notiz</string>
+    <string name="unshare_note">Freigabe beenden</string>
+    <string name="unshare_note_detail">Deine Änderungen hier werden nicht mehr mit %1$s synchronisiert. Die Mitglieder können die zuletzt geteilte Version weiterhin sehen. Bearbeitet ein Mitglied diese Kopie, kann die Notiz auf diesem Gerät wieder im Bereich erscheinen.</string>
+    <string name="share_hint_shared">Alle im Bereich sehen diese Notiz und können sie bearbeiten.</string>
+    <string name="sync_join_broken">Dieser Link ist beschädigt oder stammt aus einer neueren Version. Bitte um einen neuen.</string>
     <string name="history_hint">Bis zu 20 frühere Versionen, nur auf diesem Gerät gespeichert. Beim Wiederherstellen wird zuerst der aktuelle Text gesichert, sodass man es rückgängig machen kann.</string>
     <string name="history_empty">Noch keine früheren Versionen. Sie erscheinen beim Bearbeiten der Notiz.</string>
     <string name="history_restore">Wiederherstellen</string>
@@ -697,4 +709,10 @@
     <string name="done_rule_after">Nach</string>
     <string name="done_rule_delete_notice">Die erledigten Aufgaben dieser Notiz werden auf allen Geräten, die sie haben, nach %1$s gelöscht. Du kannst sie über den Versionsverlauf der Notiz wiederherstellen.</string>
     <string name="whatsnew_400_rule">Erledigte Aufgaben: Eine Notiz kann ihre erledigten Aufgaben jetzt nach einer eigenen Frist (1 Stunde bis 1 Jahr) selbst löschen, auf allen Geräten, die sie haben: ideal für eine geteilte Liste. Du wählst es im Menü der Notiz unter „Erledigte Aufgaben“. Alle, die die Notiz teilen, müssen aktualisieren.</string>
+    <string name="sync_join_confirm">„%1$s“ auf %3$s beitreten. Notizen mit dem Tag „%2$s“ werden mit diesem Bereich synchronisiert.</string>
+    <string name="first_connect_preserve_tag">%1$d Notizen mit dem Tag „%2$s“ hochladen? Der Bereich enthält keine Notizen, mit denen sich der Synchronisierungsschlüssel prüfen lässt. Die lokalen Notizen können deshalb nur behalten werden.</string>
+    <string name="space_create">Gemeinsamen Bereich erstellen</string>
+    <string name="space_name">Name des Bereichs</string>
+    <string name="space_invite_ready">Sende diesen Link privat. Er enthält den Schlüssel des Bereichs und eine 7 Tage gültige Einmaleinladung.</string>
+    <string name="whatsnew_360_spaces">Gemeinsame Bereiche: Deine privaten Notizen stehen unter Meine Notizen. Lade andere per Link oder QR-Code ein.</string>
 </resources>

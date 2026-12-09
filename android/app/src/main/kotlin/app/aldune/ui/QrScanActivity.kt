@@ -43,7 +43,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.aldune.R
+import app.aldune.core.JoinLink
 import app.aldune.core.ProfileCodes
+import app.aldune.sync.Invitations
 import app.aldune.data.SettingsStore
 import app.aldune.syncclient.QrDecoder
 import java.util.concurrent.Executors
@@ -169,7 +171,9 @@ private fun analyze(image: ImageProxy, done: AtomicBoolean, onCode: (String) -> 
         val buffer = plane.buffer
         val bytes = ByteArray(buffer.remaining()).also { buffer.get(it) }
         val text = QrDecoder.decodeText(bytes, plane.rowStride, image.width, image.height) ?: return
-        val code = ProfileCodes.findShareCode(text)
+        // El QR de «Invitar» de Android lleva una invitación, no un código de perfil: las dos van al mismo campo y «Continuar» distingue.
+        // A join link (profile + invitation in one QR) goes back whole; a plain profile code or invitation as before.
+        val code = JoinLink.find(text)?.let { JoinLink.build(it.profileCode, it.invitation) } ?: ProfileCodes.findShareCode(text) ?: Invitations.find(text)
         // `done` evita devolver dos veces si llegan dos fotogramas con el código antes de que se cierre la pantalla.
         if (code == null) onOther(text) else if (done.compareAndSet(false, true)) onCode(code)
     } finally {

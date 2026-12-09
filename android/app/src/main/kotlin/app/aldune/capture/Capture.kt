@@ -3,7 +3,9 @@ package app.aldune.capture
 import android.content.Context
 import android.content.Intent
 import app.aldune.MainActivity
+import app.aldune.core.JoinLink
 import app.aldune.core.ProfileCodes
+import app.aldune.sync.Invitations
 
 /** Lo que una puerta de captura (acceso directo, mosaico, notificación, widget) le pide a la interfaz. */
 sealed interface CaptureRequest {
@@ -41,14 +43,22 @@ object CaptureIntents {
             .putExtra(EXTRA_NOTE_ID, id)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
+    /** A join link (or a bare invitation) inside [text] as the request that opens «Add profile» with it; null when there is none. */
+    private fun joinRequest(text: String?): CaptureRequest? {
+        JoinLink.find(text)?.let { return CaptureRequest.ProfileCode(JoinLink.build(it.profileCode, it.invitation)) }
+        return Invitations.find(text)?.let(CaptureRequest::ProfileCode)
+    }
+
     /** Qué pide un intent que llegó a la actividad, o `null` si no es de captura. */
     fun requestOf(intent: Intent?): CaptureRequest? = when (intent?.action) {
         ACTION_NEW_NOTE -> CaptureRequest.NewNote
         ACTION_OPEN_NOTE -> intent.getStringExtra(EXTRA_NOTE_ID)?.let(CaptureRequest::OpenNote)
+        // Tapping an aldune://join link (a chat, a browser, the page of the server): same road as a shared code, with its confirmation.
+        Intent.ACTION_VIEW -> joinRequest(intent.dataString)
         Intent.ACTION_SEND ->
             if (intent.type?.startsWith("text/") == true) {
                 val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
-                ProfileCodes.findShareCode(text)?.let(CaptureRequest::ProfileCode)
+                joinRequest(text) ?: ProfileCodes.findShareCode(text)?.let(CaptureRequest::ProfileCode)
                     ?: CaptureRequest.SharedText(text, intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString())
             } else {
                 null

@@ -23,6 +23,21 @@ class InvitationsTest {
     }
 
     @Test
+    fun `find saca la invitacion de un mensaje con mas texto, como un QR o un chat`() {
+        assertEquals(fromCSharp, Invitations.find(fromCSharp))
+        assertEquals(fromCSharp, Invitations.find("Hola, únete con esto: $fromCSharp gracias"))
+        assertEquals(fromCSharp.replaceFirst("aldune-invite:", "ALDUNE-INVITE:"), Invitations.find(fromCSharp.replaceFirst("aldune-invite:", "ALDUNE-INVITE:")))
+    }
+
+    @Test
+    fun `find no acepta lo que parse rechazaria`() {
+        val file = "aldune-invite:" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("""{"U":"file:///c:/secret","C":"x"}""".toByteArray())
+        for (text in listOf(null, "", "comprar leche", "aldune-invite:", "aldune-invite:!!!", "aldune-invite:e30", file, "aldune-profile-v2:abc")) {
+            assertNull(Invitations.find(text), "debía rechazar: $text")
+        }
+    }
+
+    @Test
     fun `rechaza lo que no es una invitacion`() {
         for (text in listOf(null, "", "hola", "aldune-invite:", "aldune-invite:!!!", "aldune-invite:e30", "aldune-invite:" + "A".repeat(10_000))) {
             assertNull(Invitations.parse(text), "debía rechazar: $text")
@@ -45,6 +60,37 @@ class InvitationsTest {
             val request = server.takeRequest()
             assertEquals("/invites/v1/redeem", request.path)
             assertEquals("""{"code":"the-code"}""", request.body.readUtf8())
+        }
+    }
+
+    @Test
+    fun `a shared space uses the identity of the bearer before creating an invitation`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"space":"u-abcd1234"}"""))
+            server.enqueue(MockResponse().setBody("""{"code":"fresh-code"}"""))
+            val url = server.url("/").toString()
+            val space = Invitations.currentSpace(url, "space-token")
+            assertEquals("space-u-abcd1234", Invitations.managedSpaceTag(space))
+            assertNull(Invitations.managedSpaceTag("invalid-space"))
+            val invite = Invitations.createForSpace(url, "admin-token", space, "Familia")
+            assertEquals("fresh-code", Invitations.parse(invite)?.code)
+            val identityRequest = server.takeRequest()
+            assertEquals("/api/v1/space", identityRequest.path)
+            assertEquals("Bearer space-token", identityRequest.getHeader("Authorization"))
+            val inviteRequest = server.takeRequest()
+            assertEquals("/admin/v1/spaces/u-abcd1234/invites", inviteRequest.path)
+            assertEquals("Bearer admin-token", inviteRequest.getHeader("Authorization"))
+        }
+    }
+
+    @Test
+    fun `an unexpected redeem response is reported as a server error`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("<html>Unexpected response</html>"))
+            val error = assertThrows(InviteException::class.java) {
+                Invitations.redeem(Invitation(server.url("/").toString(), "code"))
+            }
+            assertEquals(InviteFailure.SERVER, error.failure)
         }
     }
 

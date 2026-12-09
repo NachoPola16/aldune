@@ -1,16 +1,23 @@
 package app.aldune.syncing
 
+import app.aldune.core.JoinLink
+import app.aldune.core.ProfileCodes
 import app.aldune.core.SyncShareCodeData
 import app.aldune.data.SyncProfile
 import app.aldune.data.SyncProfileStore
 import app.aldune.data.SyncTransportKind
 import app.aldune.domain.Clock
 import app.aldune.sync.HttpSyncTransport
+import app.aldune.sync.Invitations
+import app.aldune.sync.InviteException
+import app.aldune.sync.InviteFailure
 import app.aldune.sync.LookStore
+import app.aldune.sync.SyncScope
 import app.aldune.sync.SyncTransport
 import app.aldune.sync.WebDavSyncTransport
 import app.aldune.syncclient.FirstConnectChoice
 import app.aldune.syncclient.FirstConnectDecision
+import app.aldune.syncclient.JoinRemote
 import app.aldune.syncclient.LocalSyncStore
 import app.aldune.syncclient.ProfileCredentials
 import app.aldune.syncclient.SecretVault
@@ -29,6 +36,7 @@ import app.aldune.syncclient.SyncTriggerPolicy
 import app.aldune.syncclient.VaultState
 import app.aldune.syncclient.aggregateStatus
 import app.aldune.syncclient.classifyFailure
+import app.aldune.syncclient.checkJoinRemote
 import app.aldune.syncclient.combineOutcomes
 import app.aldune.syncclient.completeFirstConnect
 import app.aldune.syncclient.firstConnectDecision
@@ -61,13 +69,20 @@ interface SyncSchedule {
 class LookAccess(val read: () -> LookValues, val write: (LookValues) -> Unit)
 
 /** Lo que hace falta para conectar: el código ya leído, el transporte elegido, la URL y la credencial (ya validadas). */
-class ConnectRequest(val share: SyncShareCodeData, val transport: SyncTransportKind, val url: String, val credentials: ProfileCredentials)
+class ConnectRequest(
+    val share: SyncShareCodeData,
+    val transport: SyncTransportKind,
+    val url: String,
+    val credentials: ProfileCredentials,
+    val spaceInvitationTag: String? = null,
+)
 
 sealed interface ConnectResult {
     data object Connected : ConnectResult
 
     /** Hay notas en este dispositivo: el usuario decide si se suben o se descartan (spec F5 §4.8). Nada se ha guardado todavía. Solo para el primer perfil. */
-    data class NeedsChoice(val noteCount: Int) : ConnectResult
+    /** [tag]: el perfil es de una etiqueta; el aviso cuenta solo las notas con ella. */
+    data class NeedsChoice(val noteCount: Int, val tag: String? = null, val canDiscard: Boolean = true) : ConnectResult
 
     /** Ya hay un perfil con esa clave y ese almacén: no se duplica. [name] es el del existente, para decírselo al usuario. */
     data class AlreadyConnected(val name: String) : ConnectResult
@@ -335,8 +350,21 @@ class SyncController(
      * se puede deshacer y un fallo al guardar no debe costar las notas.
      */
     suspend fun connect(req: ConnectRequest, choice: FirstConnectChoice? = null): ConnectResult = withContext(Dispatchers.IO) {
-        testConnection(req.transport, req.url, req.credentials)?.let { return@withContext ConnectResult.Failed(it) }
         passLock.withLock {
+            val remoteCheck = try {
+                if (req.spaceInvitationTag != null) {
+                    val token = (req.credentials as ProfileCredentials.Token).token
+                    val space = Invitations.currentSpace(req.url, token)
+                    if (Invitations.managedSpaceTag(space) != req.spaceInvitationTag)
+                        return@withLock ConnectResult.Failed(SyncFailure(SyncFailureKind.KEY_CHANGED))
+                }
+                val remote = transportFor(req.transport, req.url, req.credentials).readAll()
+                req.spaceInvitationTag?.let { checkJoinRemote(remote, req.share.key, it) }
+            } catch (e: Exception) {
+                return@withLock ConnectResult.Failed(classifyFailure(e))
+            }
+            if (remoteCheck == JoinRemote.MISMATCH) return@withLock ConnectResult.Failed(SyncFailure(SyncFailureKind.KEY_CHANGED))
+            val canDiscard = remoteCheck != JoinRemote.EMPTY
             val existing = _profiles.value
             // Misma clave y mismo almacén ya conectados: duplicarlo solo doblaría el trabajo y las pasadas.
             existing.firstOrNull { it.transport == req.transport && it.url == req.url && sameKey(it.id, req.share.key) }
@@ -344,14 +372,13 @@ class SyncController(
 
             val id = UUID.randomUUID().toString()
             val store = storeFor(id)
-            val decision = firstConnectDecision(store.snapshot(), isFirstProfile = existing.isEmpty())
-            if (decision is FirstConnectDecision.AskUser && choice == null) return@withLock ConnectResult.NeedsChoice(decision.noteCount)
+            val scope = SyncClientSettings.scopeOf(req.share.scope, req.share.noteIds, req.share.tag)
+            val decision = firstConnectDecision(store.snapshot(), isFirstProfile = existing.isEmpty(), scope = scope)
+            if (decision is FirstConnectDecision.AskUser && (choice == null || choice == FirstConnectChoice.DISCARD && !canDiscard)) {
+                return@withLock ConnectResult.NeedsChoice(decision.noteCount, (scope as? SyncScope.Tag)?.tag?.takeIf { it.isNotBlank() }, canDiscard)
+            }
 
-            val profile = SyncProfile(
-                id, req.transport, req.url,
-                SyncClientSettings.scopeOf(req.share.scope, req.share.noteIds, req.share.tag),
-                req.share.profileName, profileStore.deviceId(),
-            )
+            val profile = SyncProfile(id, req.transport, req.url, scope, req.share.profileName, profileStore.deviceId())
             try {
                 vaultFor(id).save(SyncSecrets(req.share.key, req.credentials))
                 profileStore.save(profile)
@@ -397,6 +424,29 @@ class SyncController(
                 secrets.key.fill(0)
             }
         }.also { if (it == null) request(SyncEvent.ManualSync) }
+    }
+
+    suspend fun inviteToSpace(profileId: String, admin: String, label: String): String = withContext(Dispatchers.IO) {
+        val profile = _profiles.value.firstOrNull { it.id == profileId && it.transport == SyncTransportKind.SERVER }
+        val tag = (profile?.scope as? SyncScope.Tag)?.tag?.takeIf(Invitations::isManagedSpaceTag)
+        val origin = profile?.let { Invitations.spaceOrigin(it.url) }
+        val secrets = profile?.takeIf { tag != null }?.let { (vaultFor(it.id).load() as? VaultState.Ready)?.secrets }
+        if (profile == null || tag == null || origin == null || secrets == null) throw InviteException(InviteFailure.NOT_SUPPORTED)
+        try {
+            val credentials = secrets.credentials as ProfileCredentials.Token
+            val space = Invitations.currentSpace(origin, credentials.token)
+            if (Invitations.managedSpaceTag(space) != tag ||
+                checkJoinRemote(HttpSyncTransport(origin, credentials.token).readAll(), secrets.key, tag) == JoinRemote.MISMATCH)
+                throw InviteException(InviteFailure.NOT_SUPPORTED)
+            val invitation = Invitations.createForSpace(origin, admin, space, label)
+            val code = ProfileCodes.encode(
+                secrets.key, ProfileCodes.SCOPE_TAG, emptyList(), profile.profileName,
+                ProfileCodes.TRANSPORT_SERVER, origin, tag,
+            )
+            JoinLink.build(code, invitation, origin)
+        } finally {
+            secrets.key.fill(0)
+        }
     }
 
     private fun sameKey(profileId: String, key: ByteArray): Boolean {

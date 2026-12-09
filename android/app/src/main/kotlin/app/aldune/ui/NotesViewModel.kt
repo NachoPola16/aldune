@@ -58,6 +58,9 @@ import app.aldune.syncclient.ProtectionError
 import app.aldune.text.ProtectedTitleRules
 import app.aldune.syncclient.ProtectionResult
 import app.aldune.syncclient.ProtectionService
+import app.aldune.syncclient.SharedSpace
+import app.aldune.syncclient.SharedSpaces
+import app.aldune.syncclient.SpaceSource
 import app.aldune.syncclient.SyncEvent
 import app.aldune.syncing.SyncController
 import app.aldune.text.ConflictDiff
@@ -74,7 +77,13 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -95,6 +104,7 @@ sealed interface UiState {
         val filter: NoteState = NoteState.ACTIVE,
         val query: String = "",
         val tag: String? = null,
+        val myNotesOnly: Boolean = false,
         val items: List<NoteListItem> = emptyList(),
         /**
          * The tag and the search that [items] were listed for. They lag behind [tag] and [query] for a moment after a change (the list is read
@@ -135,6 +145,16 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     /** La sync, cuando la base ya está abierta (hasta entonces `null`). La pantalla de Ajustes y la lista leen su estado de aquí. */
     val sync: StateFlow<SyncController?> = _sync.asStateFlow()
+
+    /**
+     * The shared spaces (the tag profiles, as «Familia»), for the screens that offer sharing a note and the list that tells «My notes» from
+     * what is shared. Empty until the sync is up or while no profile syncs a tag. See [SharedSpaces].
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val spaces: StateFlow<List<SharedSpace>> = _sync
+        .flatMapLatest { controller -> controller?.profiles ?: flowOf(emptyList()) }
+        .map { profiles -> SharedSpaces.of(profiles.map { SpaceSource(it.id, it.profileName, it.scope) }) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _externalEdits = MutableSharedFlow<String>(extraBufferCapacity = 16)
 
@@ -219,7 +239,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private val _state = MutableStateFlow<UiState>(UiState.Loading)
-    val state: StateFlow<UiState> = _state.asStateFlow()
+    val state: StateFlow<UiState> = combine(_state, spaces) { current, sharedSpaces ->
+        if (current is UiState.Ready && current.myNotesOnly) {
+            current.copy(items = current.items.filter { SharedSpaces.isPrivate(it.tags, sharedSpaces) })
+        } else current
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState.Loading)
 
     private val _settings = MutableStateFlow(settingsStore.load())
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
@@ -375,7 +399,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setQuery(query: String) = update { it.copy(query = query) }
 
-    fun setTag(tag: String?) = update { it.copy(tag = tag) }.also { (_state.value as? UiState.Ready)?.let { rememberView(it.filter, tag) } }
+    fun setTag(tag: String?) = update { it.copy(tag = tag, myNotesOnly = false) }.also { (_state.value as? UiState.Ready)?.let { rememberView(it.filter, tag) } }
+
+    fun showMyNotes() = update { it.copy(tag = null, myNotesOnly = true) }.also {
+        (_state.value as? UiState.Ready)?.let { rememberView(it.filter, null) }
+    }
 
     private fun rememberView(filter: NoteState, tag: String?) = settingsStore.saveView(filter.ordinal, tag)
 
@@ -555,7 +583,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             if (text == draft.lastSaved) return@withLock
             val id = draft.noteId
             if (id == null) {
-                if (text.isNotEmpty()) (service?.create(text, color = previewColor, settings = newNoteColors()) as? NoteResult.Ok)?.let { draft.noteId = it.value.id; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
+                // A note typed while a tag is open belongs to that tag (Windows does the same); in the archive or trash it does not.
+                val viewTag = (_state.value as? UiState.Ready)?.takeIf { it.filter == NoteState.ACTIVE }?.tag
+                if (text.isNotEmpty()) (service?.create(text, color = previewColor, settings = newNoteColors(), viewTag = viewTag, tags = listOfNotNull(viewTag)) as? NoteResult.Ok)?.let { draft.noteId = it.value.id; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
             } else if (service?.edit(id, text) is NoteResult.Ok) {
                 draft.lastSaved = text
             }

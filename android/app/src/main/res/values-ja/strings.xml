@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">このノートは 2 か所で同時に変更されました</string>
     <string name="first_connect_discard_title">このデバイスのノートを破棄しますか？</string>
     <string name="first_connect_discard_body">このデバイスから削除されるノート: %1$d 件。復元できません。プロファイルにあるノートが届きます。</string>
+    <string name="first_connect_body_tag">このデバイスのタグ「%2$s」付きノート: %1$d 件。プロファイルにアップロードしますか？ それとも、このデバイスから破棄してプロファイルにあるものだけを残しますか？ 破棄したノートは復元できません。ほかのノートには影響しません。</string>
+    <string name="first_connect_discard_body_tag">このデバイスから削除されるタグ「%2$s」付きノート: %1$d 件。復元できません。プロファイルにあるノートが届きます。ほかのノートはそのまま残ります。</string>
     <string name="capture_section">クイックキャプチャ</string>
     <string name="capture_notification">ノート作成用の通知</string>
     <string name="capture_notification_hint">ノートを始めるボタン付きの、音のない通知</string>
@@ -517,6 +519,16 @@
     <string name="done_delay_weeks">%1$d 週間</string>
     <string name="history_menu">バージョン履歴…</string>
     <string name="history_title">バージョン履歴</string>
+    <string name="history_count">保存されているバージョン: %1$d</string>
+    <string name="share_with">共有先</string>
+    <string name="share_hint_private">スペースをオンにすると、そのメンバーとこのノートを共有できます。</string>
+    <string name="my_notes_chip">マイノート</string>
+    <string name="empty_my_notes">この表示に個人用ノートはありません。</string>
+    <string name="shared_note_cd">共有ノート</string>
+    <string name="unshare_note">共有を停止</string>
+    <string name="unshare_note_detail">ここでの変更は %1$s と同期されなくなります。メンバーは最後に共有された版を引き続き見られます。メンバーがそのコピーを編集すると、この端末のスペースにノートが再び表示されることがあります。</string>
+    <string name="share_hint_shared">スペースの全員がこのノートを見て、編集できます。</string>
+    <string name="sync_join_broken">このリンクは壊れているか、より新しいバージョンのものです。新しいリンクをもらってください。</string>
     <string name="history_hint">過去のバージョンを最大 20 件、このデバイスにのみ保存します。復元すると、先に現在のテキストが保存されるので、元に戻せます。</string>
     <string name="history_empty">過去のバージョンはまだありません。ノートを編集すると表示されます。</string>
     <string name="history_restore">復元</string>
@@ -697,4 +709,10 @@
     <string name="done_rule_after">削除までの時間</string>
     <string name="done_rule_delete_notice">このノートの完了したタスクは、ノートを持つすべての端末で%1$s後に削除されます。ノートのバージョン履歴から復元できます。</string>
     <string name="whatsnew_400_rule">完了したタスク: ノートごとに、独自の時間(1時間〜1年)が過ぎると完了したタスクを自動で削除できるようになりました。ノートを持つすべての端末に適用されるため、共有リストに便利です。ノートのメニューの「完了したタスク」で選びます。ノートを共有する全員のアップデートが必要です。</string>
+    <string name="sync_join_confirm">%3$s の「%1$s」に参加します。タグ「%2$s」のノートがこのスペースと同期されます。</string>
+    <string name="first_connect_preserve_tag">タグ「%2$s」のノート %1$d 件をアップロードしますか？ スペースに同期キーを確認できるノートがないため、端末のノートは保持されます。</string>
+    <string name="space_create">共有スペースを作成</string>
+    <string name="space_name">スペース名</string>
+    <string name="space_invite_ready">このリンクは非公開で送ってください。スペースの鍵と、7日間有効な1回限りの招待が含まれます。</string>
+    <string name="whatsnew_360_spaces">共有スペース：自分のノートで個人用ノートを表示し、リンクやQRコードでほかの人を招待できます。</string>
 </resources>

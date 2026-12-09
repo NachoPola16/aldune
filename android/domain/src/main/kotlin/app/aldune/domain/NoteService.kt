@@ -64,14 +64,19 @@ class NoteService(
         settings: NewNoteColorSettings = NewNoteColorSettings(),
         screenOrigin: String = "",
         viewTag: String? = null,
+        tags: List<String> = emptyList(),
     ): NoteResult<Note> = synchronized(lock) {
         val normalized = LineEnding.normalize(text)
         if (normalized.isEmpty()) return NoteResult.Err(NoteError.EmptyText)
 
         val now = clock.now()
+        // [tags] is how a note born inside a tag view (or a shared space) joins it, like the «+» of the Windows dock. As in [setTags], the last
+        // tag with a colour gives it to the note unless one was chosen.
+        val noteTags = normalizeTags(tags)
+        val tagged = noteTags.lastOrNull { tagColor(it) != null }?.let { tagColor(it) }
         val note = Note(
-            id = idFactory.newId(), text = normalized, lineEnding = LineEnding.LF, color = color ?: nextColor(settings, viewTag),
-            createdAt = now, updatedAt = now, state = NoteState.ACTIVE, screenOrigin = screenOrigin,
+            id = idFactory.newId(), text = normalized, lineEnding = LineEnding.LF, color = color ?: tagged ?: nextColor(settings, viewTag),
+            createdAt = now, updatedAt = now, state = NoteState.ACTIVE, tags = noteTags, screenOrigin = screenOrigin,
         )
         store.put(note)
         NoteResult.Ok(note)

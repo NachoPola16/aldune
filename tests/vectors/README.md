@@ -153,3 +153,4 @@ Hand-written (nothing in it is random), checked by `JoinLinkTests` (C#) and `Joi
 profile code and/or an invitation: `aldune://join#v=1&p=<payload>&i=<payload>`, or the same fragment behind `https://host/join`. `p` and `i` are the
 part after `aldune-profile-v2:` / `aldune-invite:`; everything is in the fragment, which a browser never sends to a server. See the file for the
 rules (version, unknown keys, case, the first link inside a longer text).
+rules (version, unknown keys, case, the first link inside a longer text).

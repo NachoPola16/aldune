@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">Esta nota cambió en dos sitios a la vez</string>
     <string name="first_connect_discard_title">¿Descartar las notas de este dispositivo?</string>
     <string name="first_connect_discard_body">Notas que se borrarán de este dispositivo: %1$d. No se podrán recuperar. Recibirás las notas que tenga el perfil.</string>
+    <string name="first_connect_body_tag">Notas de este dispositivo con la etiqueta «%2$s»: %1$d. ¿Subirlas al perfil, o descartarlas de este dispositivo y quedarte solo con lo que tiene el perfil? Las notas descartadas no se pueden recuperar. Tus otras notas no se tocan.</string>
+    <string name="first_connect_discard_body_tag">Notas con la etiqueta «%2$s» que se borrarán de este dispositivo: %1$d. No se podrán recuperar. Recibirás las notas que tenga el perfil. Tus otras notas se quedan.</string>
     <string name="capture_section">Captura rápida</string>
     <string name="capture_notification">Notificación para crear notas</string>
     <string name="capture_notification_hint">Una notificación silenciosa con un botón para empezar una nota</string>
@@ -517,6 +519,16 @@
     <string name="done_delay_weeks">%1$d sem</string>
     <string name="history_menu">Historial de versiones…</string>
     <string name="history_title">Historial de versiones</string>
+    <string name="history_count">Versiones guardadas: %1$d</string>
+    <string name="share_with">Compartir con</string>
+    <string name="share_hint_private">Activa un espacio para compartir esta nota con sus miembros.</string>
+    <string name="my_notes_chip">Mis notas</string>
+    <string name="empty_my_notes">No hay notas personales en esta vista.</string>
+    <string name="shared_note_cd">Nota compartida</string>
+    <string name="unshare_note">Dejar de compartir</string>
+    <string name="unshare_note_detail">Los cambios que hagas aquí dejarán de sincronizarse con %1$s. Sus miembros podrán seguir viendo la última versión compartida. Si alguien edita esa copia, la nota puede volver a aparecer en el espacio en este dispositivo.</string>
+    <string name="share_hint_shared">Todos los que están en el espacio ven esta nota y pueden editarla.</string>
+    <string name="sync_join_broken">Ese enlace está dañado o es de una versión más nueva. Pide uno nuevo.</string>
     <string name="history_hint">Hasta 20 versiones anteriores, guardadas solo en este dispositivo. Restaurar guarda antes el texto actual, así se puede deshacer.</string>
     <string name="history_empty">Aún no hay versiones anteriores. Aparecen al editar la nota.</string>
     <string name="history_restore">Restaurar</string>
@@ -697,4 +709,10 @@
     <string name="done_rule_after">Después de</string>
     <string name="done_rule_delete_notice">Las tareas hechas de esta nota se borrarán, en todos los dispositivos que la tengan, tras %1$s. Puedes recuperarlas desde el historial de versiones de la nota.</string>
     <string name="whatsnew_400_rule">Tareas hechas: una nota puede borrar ahora sus propias tareas hechas pasado un plazo suyo (de 1 hora a 1 año), en todos los dispositivos que la tengan: ideal para una lista compartida. Se elige en el menú de la nota, en «Tareas hechas». Quien comparta la nota tiene que actualizar.</string>
+    <string name="sync_join_confirm">Únete a «%1$s» en %3$s. Se sincronizarán las notas con la etiqueta «%2$s» con ese espacio.</string>
+    <string name="first_connect_preserve_tag">¿Subir las %1$d notas con la etiqueta «%2$s»? El espacio no tiene notas con las que verificar la clave de sincronización, así que las notas locales solo se pueden conservar.</string>
+    <string name="space_create">Crear espacio compartido</string>
+    <string name="space_name">Nombre del espacio</string>
+    <string name="space_invite_ready">Envía este enlace en privado. Contiene la clave del espacio y una invitación de un solo uso válida durante 7 días.</string>
+    <string name="whatsnew_360_spaces">Espacios compartidos: encuentra tus notas privadas en Mis notas e invita a otras personas a un espacio con un enlace o un QR.</string>
 </resources>

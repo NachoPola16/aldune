@@ -202,6 +202,8 @@
     <string name="conflict_flag_cd">Cette note a changé à deux endroits à la fois</string>
     <string name="first_connect_discard_title">Supprimer les notes de cet appareil ?</string>
     <string name="first_connect_discard_body">Notes qui seront supprimées de cet appareil : %1$d. Elles seront irrécupérables. Tu recevras les notes du profil.</string>
+    <string name="first_connect_body_tag">Notes de cet appareil avec l’étiquette « %2$s » : %1$d. Les envoyer vers le profil, ou les supprimer de cet appareil et ne garder que celles du profil ? Les notes supprimées sont irrécupérables. Tes autres notes ne sont pas touchées.</string>
+    <string name="first_connect_discard_body_tag">Notes avec l’étiquette « %2$s » qui seront supprimées de cet appareil : %1$d. Elles seront irrécupérables. Tu recevras les notes du profil. Tes autres notes restent.</string>
     <string name="capture_section">Capture rapide</string>
     <string name="capture_notification">Notification pour créer des notes</string>
     <string name="capture_notification_hint">Une notification silencieuse avec un bouton pour commencer une note</string>
@@ -517,6 +519,16 @@
     <string name="done_delay_weeks">%1$d sem</string>
     <string name="history_menu">Historique des versions…</string>
     <string name="history_title">Historique des versions</string>
+    <string name="history_count">Versions conservées : %1$d</string>
+    <string name="share_with">Partager avec</string>
+    <string name="share_hint_private">Active un espace pour partager cette note avec ses membres.</string>
+    <string name="my_notes_chip">Mes notes</string>
+    <string name="empty_my_notes">Aucune note personnelle dans cette vue.</string>
+    <string name="shared_note_cd">Note partagée</string>
+    <string name="unshare_note">Arrêter le partage</string>
+    <string name="unshare_note_detail">Les modifications que vous faites ici ne seront plus synchronisées avec %1$s. Les membres pourront toujours voir la dernière version partagée. Si un membre modifie cette copie, la note pourra réapparaître dans cet espace sur cet appareil.</string>
+    <string name="share_hint_shared">Tous les membres de l’espace voient cette note et peuvent la modifier.</string>
+    <string name="sync_join_broken">Ce lien est endommagé ou vient d’une version plus récente. Demande-en un nouveau.</string>
     <string name="history_hint">Jusqu\'à 20 versions précédentes, conservées sur cet appareil uniquement. Restaurer enregistre d\'abord le texte actuel, ce qui permet d\'annuler.</string>
     <string name="history_empty">Pas encore de versions précédentes. Elles apparaissent quand vous modifiez la note.</string>
     <string name="history_restore">Restaurer</string>
@@ -697,4 +709,10 @@
     <string name="done_rule_after">Après</string>
     <string name="done_rule_delete_notice">Les tâches terminées de cette note seront supprimées, sur tous les appareils qui l\'ont, après %1$s. Vous pouvez les récupérer depuis l\'historique des versions de la note.</string>
     <string name="whatsnew_400_rule">Tâches terminées : une note peut désormais supprimer elle-même ses tâches terminées après un délai qui lui est propre (de 1 heure à 1 an), sur tous les appareils qui l\'ont : idéal pour une liste partagée. Le choix se fait dans le menu de la note, sous « Tâches terminées ». Tous ceux qui partagent la note doivent mettre à jour.</string>
+    <string name="sync_join_confirm">Rejoins « %1$s » sur %3$s. Les notes portant l’étiquette « %2$s » seront synchronisées avec cet espace.</string>
+    <string name="first_connect_preserve_tag">Envoyer les %1$d notes portant l’étiquette « %2$s » ? L’espace ne contient aucune note permettant de vérifier la clé de synchronisation. Les notes locales peuvent seulement être conservées.</string>
+    <string name="space_create">Créer un espace partagé</string>
+    <string name="space_name">Nom de l’espace</string>
+    <string name="space_invite_ready">Envoyez ce lien en privé. Il contient la clé de l’espace et une invitation à usage unique valable 7 jours.</string>
+    <string name="whatsnew_360_spaces">Espaces partagés : retrouvez vos notes privées dans Mes notes et invitez d’autres personnes par lien ou code QR.</string>
 </resources>

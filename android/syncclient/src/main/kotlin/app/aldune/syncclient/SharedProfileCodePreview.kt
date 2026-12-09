@@ -10,6 +10,21 @@ data class SharedProfileCodePreview(val host: String, val profileName: String?) 
     companion object {
         /** `null` when the code is invalid or names no server: nothing to confirm, so the existing flow (which reports the error) applies. */
         fun of(code: String): SharedProfileCodePreview? {
+            when (val plan = planJoin(code)) {
+                // Both parts: the token goes to the server of the invitation, so that is the host to show (the profile code may name another).
+                is JoinPlan.Connect -> {
+                    val host = runCatching { URI(plan.invitation.serverUrl).host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+                    return SharedProfileCodePreview(host.lowercase(), plan.profile.profileName)
+                }
+                is JoinPlan.Single -> return of(plan.text)
+                JoinPlan.Broken -> return null
+                null -> Unit
+            }
+            // A bare invitation also connects to a server named in it: the same confirmation.
+            app.aldune.sync.Invitations.parse(code)?.let { invitation ->
+                val host = runCatching { URI(invitation.serverUrl).host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
+                return SharedProfileCodePreview(host.lowercase(), null)
+            }
             val parsed = parseProfileInput(code) as? ProfileParse.Parsed ?: return null
             val url = (parsed as? ProfileParse.Server)?.url ?: (parsed as? ProfileParse.WebDav)?.url ?: return null
             val host = runCatching { URI(url).host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null
