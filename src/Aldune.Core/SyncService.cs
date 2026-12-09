@@ -142,20 +142,32 @@ public sealed class SyncService
     {
         tag = tag?.Trim();
         if (!string.IsNullOrEmpty(tag)) _repository.CreateTag(tag);
+        var previousActive = _settings.ActiveSyncProfileId;
         var profile = SyncProfileStore.Create(_settings, profileName);
-        _settings.SyncTransport = SyncTransportKind.Server;
-        _settings.SyncServerUrl = serverUrl.Trim();
-        _settings.SyncEnabled = true;
-        _settings.SyncAutomatically = true;
-        if (!string.IsNullOrWhiteSpace(tag))
+        try
         {
-            _settings.SyncScope = SyncScopeKind.Tag;
-            _settings.SyncTag = tag;
+            _settings.SyncTransport = SyncTransportKind.Server;
+            _settings.SyncServerUrl = serverUrl.Trim();
+            _settings.SyncEnabled = true;
+            _settings.SyncAutomatically = true;
+            if (!string.IsNullOrWhiteSpace(tag))
+            {
+                _settings.SyncScope = SyncScopeKind.Tag;
+                _settings.SyncTag = tag;
+            }
+            if (key is not null) _settings.WrappedSyncKey = DatabaseKeyProvider.Wrap(key);
+            SetServerToken(token);
+            CryptographicOperations.ZeroMemory(GetOrCreateKey());
+            return profile;
         }
-        if (key is not null) _settings.WrappedSyncKey = DatabaseKeyProvider.Wrap(key);
-        SetServerToken(token);
-        CryptographicOperations.ZeroMemory(GetOrCreateKey());
-        return profile;
+        catch
+        {
+            // All or nothing: a half-made profile would point at a token the caller is about to give back.
+            _settings.SyncProfiles.Remove(profile);
+            _settings.ActiveSyncProfileId = previousActive;
+            SyncProfileStore.LoadActiveToLegacy(_settings);
+            throw;
+        }
     }
 
     /// <summary>
