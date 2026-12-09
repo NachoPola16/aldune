@@ -373,7 +373,11 @@ class SyncController(
         return isSpaceOnAnotherServer(tag, url, spaces)
     }
 
-    suspend fun connect(req: ConnectRequest, choice: FirstConnectChoice? = null): ConnectResult = withContext(Dispatchers.IO) {
+    /**
+     * [onSaved] runs once the profile is saved and just BEFORE it is published: publishing can remove the connect form from the screen
+     * at once (first profile), and its clean-up must already know the membership is kept, or it would give it back.
+     */
+    suspend fun connect(req: ConnectRequest, choice: FirstConnectChoice? = null, onSaved: () -> Unit = {}): ConnectResult = withContext(Dispatchers.IO) {
         passLock.withLock {
             req.spaceInvitationTag?.let { tag ->
                 val spaces = _profiles.value.filter { it.transport == SyncTransportKind.SERVER }
@@ -419,6 +423,7 @@ class SyncController(
                 throw e
             }
             _unreadable.update { it - id }
+            onSaved()
             _profiles.value = existing + profile
             setStatus(id, SyncStatus())
             policyLock.withLock { policy.setProfileConfigured(true) }
