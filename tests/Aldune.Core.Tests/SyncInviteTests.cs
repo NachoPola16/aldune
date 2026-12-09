@@ -151,6 +151,45 @@ public sealed class SyncJoinWithInvitationTests : IDisposable
     }
 
     [Fact]
+    public void ASpaceAlreadyHeldOnAnotherServerIsDetected_ButNotOnTheSameOneNorAnotherSpace()
+    {
+        var (sync, _) = Create();
+        sync.JoinWithInvitation("Family", "https://sync.example.com/", "the-token-from-the-invitation-long", "space-u-abcd1234",
+            Enumerable.Repeat((byte)7, 32).ToArray());
+        // A later profile for something else must not hide it: the held space is in the list, not only in the active profile.
+        sync.JoinWithInvitation("Work", "https://work.example.com/", "another-token-from-an-invitation-long", "space-u-00ff00ff",
+            Enumerable.Repeat((byte)8, 32).ToArray());
+
+        Assert.True(sync.HoldsSpaceOnAnotherServer("space-u-abcd1234", "https://evil.example.net/"));
+        Assert.True(sync.HoldsSpaceOnAnotherServer("SPACE-U-ABCD1234", "https://sync.example.com:8443/"));
+        Assert.False(sync.HoldsSpaceOnAnotherServer("space-u-abcd1234", "https://sync.example.com"));
+        Assert.False(sync.HoldsSpaceOnAnotherServer("space-u-abcd1234", "https://SYNC.example.com/"));
+        Assert.False(sync.HoldsSpaceOnAnotherServer("space-u-99999999", "https://evil.example.net/"));
+    }
+
+    [Fact]
+    public void ThePlainNotesAreNotAHeldSpace_AndTheNotesOfASpaceAreCounted()
+    {
+        var (sync, settings) = Create();
+        // The first profile keeps «all notes»: it holds no space, whatever its server is.
+        SyncProfileStore.Ensure(settings);
+        settings.SyncProfiles[0].SyncServerUrl = "https://mine.example.com/";
+        Assert.False(sync.HoldsSpaceOnAnotherServer("space-u-abcd1234", "https://evil.example.net/"));
+
+        var repository = new NotesRepository(new NotesDatabase(Path.Combine(_root, "notes.db")), new ContentCipher(new byte[32]));
+        Assert.Equal(0, sync.CountNotesOfSpace("space-u-abcd1234"));
+        var one = repository.Create("a", "#EBD38B", "primary");
+        var two = repository.Create("b", "#EBD38B", "primary");
+        repository.Create("c", "#EBD38B", "primary");
+        repository.SetTags(one.Id, ["space-u-abcd1234"]);
+        repository.SetTags(two.Id, ["Space-U-ABCD1234"]);
+
+        Assert.Equal(2, sync.CountNotesOfSpace("space-u-abcd1234"));
+        repository.SetState(two.Id, NoteState.Trashed);
+        Assert.Equal(1, sync.CountNotesOfSpace("space-u-abcd1234"));
+    }
+
+    [Fact]
     public void JoiningLeavesTheExistingProfileAlone()
     {
         var (sync, settings) = Create();

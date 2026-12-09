@@ -20,15 +20,22 @@ internal partial class InviteWindow : Window
     private readonly bool _owner;
     private readonly string _serverUrl;
     private readonly Action<string, string, SyncShareCodeData?>? _join;
-    private readonly Func<string, string, string, Task<string?>>? _create;
+    private readonly Func<string, string, string, Task<InviteResult?>>? _create;
+    private readonly SyncService? _sync;
     private bool _busy;
     private bool _created;
+
+    // Joining a shared space takes two pieces that reach the person by different channels: the invitation link (no key in it) and the key
+    // code. They can be pasted in either order; the first one is kept until the other arrives.
+    private (string Url, string Code, string? Check)? _pendingInvitation;
+    private SyncShareCodeData? _pendingKey;
 
     /// <summary>Qué se pidió al cerrar: el perfil nuevo en el modo «unirse» (para que la ventana de ajustes lo recargue).</summary>
     public bool Joined { get; private set; }
 
     private InviteWindow(bool owner, string serverUrl, Action<string, string, SyncShareCodeData?>? join,
-        Func<string, string, string, Task<string?>>? create = null, bool createSpace = false, string? initialLink = null)
+        Func<string, string, string, Task<InviteResult?>>? create = null, bool createSpace = false, string? initialLink = null,
+        SyncService? sync = null)
     {
         InitializeComponent();
         ThemeManager.ScaleWindowToText(this);
@@ -37,7 +44,10 @@ internal partial class InviteWindow : Window
         _serverUrl = serverUrl;
         _join = join;
         _create = create;
+        _sync = sync;
         Closing += (_, args) => args.Cancel = _busy && !Joined;
+        // The key of a half-joined space must not outlive the window.
+        Closed += (_, _) => ForgetPendingKey();
         CloseButton.Content = Strings.DialogCancel;
 
         if (owner)
@@ -75,10 +85,13 @@ internal partial class InviteWindow : Window
         };
     }
 
-    /// <summary>Quien recibe: pega la invitación. <paramref name="join"/> recibe (dirección, token) y crea el perfil; devuelve su nombre.</summary>
-    public static bool ShowJoin(Window owner, Action<string, string, SyncShareCodeData?> join, string? link = null)
+    /// <summary>
+    /// Quien recibe: pega la invitación (y, para un espacio compartido, el código de clave que le llegó aparte). <paramref name="join"/> recibe
+    /// (dirección, token) y crea el perfil; <paramref name="sync"/> sirve para comprobar el espacio antes de canjear nada.
+    /// </summary>
+    public static bool ShowJoin(Window owner, SyncService sync, Action<string, string, SyncShareCodeData?> join, string? link = null)
     {
-        var window = Create(owner, new InviteWindow(false, string.Empty, join, initialLink: link));
+        var window = Create(owner, new InviteWindow(false, string.Empty, join, initialLink: link, sync: sync));
         window.ShowDialog();
         return window.Joined;
     }
@@ -98,7 +111,7 @@ internal partial class InviteWindow : Window
             var (token, space) = await SyncInviteClient.RedeemWithSpaceAsync(Http, server, code);
             if (!SyncInvite.IsRegisteredSpace(space)) throw new InviteException(InviteFailure.NotSupported);
             sync.JoinWithInvitation(name, server, token, $"space-{space}");
-            return null;
+            return (InviteResult?)null;
         }, createSpace: true));
         window.ShowDialog();
         return window.Joined;
@@ -116,7 +129,9 @@ internal partial class InviteWindow : Window
                 if (!await CanReadSpace(server, memberToken, $"space-{space}", share.Key))
                     throw new InviteException(InviteFailure.SpaceUnreadable);
                 var invite = await SyncInviteClient.CreateSpaceInviteAsync(Http, server, space, admin, label);
-                return JoinLink.Build(profileCode, invite, server);
+                // Two pieces for two channels: the link carries only the invitation and a check of the key, never the key itself.
+                var link = JoinLink.Build(null, invite, server, check: SpaceKeyCheck.Compute(share.Key, share.Tag!));
+                return new InviteResult(link, profileCode);
             }
             finally
             {
@@ -201,64 +216,170 @@ internal partial class InviteWindow : Window
         }
 
         if (!ConfirmCleartext(server)) return;
-        var text = _create is null
-            ? await SyncInviteClient.CreateAsync(Http, server, AdminInput.Password, LabelInput.Text)
-            : await _create(server, AdminInput.Password, LabelInput.Text);
-        if (text is null)
+        string text;
+        string? keyCode = null;
+        if (_create is null)
         {
-            Joined = true;
-            Close();
-            return;
+            text = await SyncInviteClient.CreateAsync(Http, server, AdminInput.Password, LabelInput.Text);
+        }
+        else
+        {
+            var result = await _create(server, AdminInput.Password, LabelInput.Text);
+            if (result is null)
+            {
+                Joined = true;
+                Close();
+                return;
+            }
+            (text, keyCode) = (result.Link, result.KeyCode);
         }
         ResultBox.Text = text;
         ResultPanel.Visibility = Visibility.Visible;
         FirstLabel.Visibility = AdminInput.Visibility = LabelPanel.Visibility = Visibility.Collapsed;
         HintText.Text = _create is null ? Strings.InviteCreatedHint : Strings.SharedSpaceLinkHint;
         if (_create is not null) QrButton.Visibility = Visibility.Visible;
+        if (keyCode is not null)
+        {
+            // The key code is shown apart, with its own copy and QR, so each piece can be sent by a different channel.
+            ResultLabel.Text = Strings.SharedSpaceInviteLinkLabel;
+            ResultLabel.Visibility = Visibility.Visible;
+            KeyBox.Text = keyCode;
+            KeyPanel.Visibility = Visibility.Visible;
+        }
         ActionButton.Content = Strings.Copy;
         CloseButton.Content = Strings.DialogOk;
         _created = true;
         AdminInput.Clear();
     }
 
+    /// <summary>
+    /// Reads what was pasted (an invitation link, a key code, or an old link with both) and keeps each piece until the other arrives. A
+    /// plain invitation, with no check of a key, needs nothing else. Nothing touches the server until the key is known to belong to the
+    /// invitation: the one-use code is spent only when the two pieces agree.
+    /// </summary>
     private async Task JoinServer()
     {
-        var link = JoinLink.Find(FirstInput.Text);
-        if (!SyncInvite.TryParse(link?.Invitation ?? FirstInput.Text, out var url, out var code))
+        var text = FirstInput.Text;
+        var link = JoinLink.Find(text);
+        if (link?.Invitation is not null)
+        {
+            if (!SyncInvite.TryParse(link.Invitation, out var linkUrl, out var linkCode))
+            {
+                ShowStatus(Strings.InviteErrPaste, error: true);
+                return;
+            }
+            _pendingInvitation = (linkUrl, linkCode, link.Check);
+        }
+        else if (link is null && SyncInvite.TryParse(text, out var plainUrl, out var plainCode))
+        {
+            _pendingInvitation = (plainUrl, plainCode, null);
+        }
+
+        var keyText = link?.ProfileCode ?? (SyncShareCodeCodec.IsShareCode(text.Trim()) ? text.Trim() : null);
+        if (keyText is not null)
+        {
+            ForgetPendingKey();
+            _pendingKey = SyncShareCodeCodec.Decode(keyText);
+        }
+
+        if (_pendingInvitation is null && _pendingKey is null)
         {
             ShowStatus(Strings.InviteErrPaste, error: true);
             return;
         }
 
-        SyncShareCodeData? share = null;
+        // A key without an invitation, or an invitation that announces a key (its check) without one: ask for the missing piece.
+        if (_pendingInvitation is null)
+        {
+            AskForTheOtherPiece(Strings.SharedSpaceNeedLink);
+            return;
+        }
+        if (_pendingKey is null && _pendingInvitation.Value.Check is not null)
+        {
+            AskForTheOtherPiece(Strings.SharedSpaceNeedKeyCode);
+            return;
+        }
+
+        var (url, code, check) = _pendingInvitation.Value;
+        var share = _pendingKey;
         try
         {
-            if (link?.ProfileCode is { } profileCode)
+            if (share is not null)
             {
-                share = SyncShareCodeCodec.Decode(profileCode);
                 if (share.Scope != SyncScopeKind.Tag || !SyncInvite.IsSharedSpaceTag(share.Tag) || !SyncInvite.IsCleanOrigin(url) ||
                     share.Transport != SyncTransportKind.Server || !SameServer(share.ServerUrl, url))
                 {
+                    ForgetPendingKey();
                     ShowStatus(Strings.InviteErrPaste, error: true);
+                    return;
+                }
+                // Before anything is spent or asked of the server: the key code must be the one of this invitation.
+                if (check is not null && !SpaceKeyCheck.Matches(share.Key, share.Tag, check))
+                {
+                    ForgetPendingKey();
+                    ShowStatus(Strings.SharedSpaceKeyMismatch, error: true);
+                    return;
+                }
+                if (_sync?.HoldsSpaceOnAnotherServer(share.Tag!, url) == true)
+                {
+                    ShowStatus(Strings.SharedSpaceOtherServer, error: true);
                     return;
                 }
                 if (AppDialog.Show(this, Strings.SharedSpaceJoinConfirm(share.ProfileName ?? share.Tag!, share.Tag!, url),
                         Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                // The notes this device already has for the space go to that server: say so, naming it, when they exist.
+                if (_sync?.CountNotesOfSpace(share.Tag!) is > 0 and var count &&
+                    AppDialog.Show(this, Strings.SharedSpaceUploadConfirm(count, new Uri(url).Authority),
+                        Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             }
 
             if (!ConfirmCleartext(url)) return;
             var (token, space) = await SyncInviteClient.RedeemWithSpaceAsync(Http, url, code);
-            if (share is { Tag: { } tag } && (!SyncInvite.IsRegisteredSpace(space) ||
-                !string.Equals(tag, $"space-{space}", StringComparison.OrdinalIgnoreCase) ||
-                !await CanReadSpace(url, token, tag, share.Key)))
-                throw new InviteException(InviteFailure.SpaceUnreadable);
-            _join!(url, token, share);
+            try
+            {
+                if (share is { Tag: { } tag } && (!SyncInvite.IsRegisteredSpace(space) ||
+                    !string.Equals(tag, $"space-{space}", StringComparison.OrdinalIgnoreCase) ||
+                    !await CanReadSpace(url, token, tag, share.Key)))
+                    throw new InviteException(InviteFailure.SpaceUnreadable);
+                _join!(url, token, share);
+            }
+            catch
+            {
+                // The invitation is spent, but the person must not stay as a member nobody can see.
+                await LeaveQuietly(url, token);
+                throw;
+            }
             Joined = true;
             Close();
         }
         finally
         {
-            if (share is not null) CryptographicOperations.ZeroMemory(share.Key);
+            if (Joined) ForgetPendingKey();
+        }
+    }
+
+    private void AskForTheOtherPiece(string message)
+    {
+        FirstInput.Clear();
+        FirstInput.Focus();
+        ShowStatus(message, error: false);
+    }
+
+    private void ForgetPendingKey()
+    {
+        if (_pendingKey is not null) CryptographicOperations.ZeroMemory(_pendingKey.Key);
+        _pendingKey = null;
+    }
+
+    private static async Task LeaveQuietly(string url, string token)
+    {
+        try
+        {
+            await SyncInviteClient.LeaveSpaceAsync(Http, url, token);
+        }
+        catch (InviteException)
+        {
+            // A clean-up that fails must not hide the reason the join failed.
         }
     }
 
@@ -284,6 +405,32 @@ internal partial class InviteWindow : Window
             return;
         }
         new ShareQrWindow(this, qr, sharedSpace: true).ShowDialog();
+    }
+
+    private void OnCopyKeyClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            SecretClipboard.SetText(KeyBox.Text);
+            ShowStatus(Strings.InviteCopied, error: false);
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // The clipboard is locked by another program: the code stays selected in the box for copying by hand.
+            KeyBox.SelectAll();
+            KeyBox.Focus();
+        }
+    }
+
+    private void OnKeyQrClick(object sender, RoutedEventArgs e)
+    {
+        var qr = ShareQr.Build(KeyBox.Text);
+        if (qr.TooLarge)
+        {
+            ShowStatus(Strings.QrTooLargeStatus, error: true);
+            return;
+        }
+        new ShareQrWindow(this, qr).ShowDialog();
     }
 
     /// <summary>The admin token and the one-use code travel with these calls: over plain http outside the home network the person must say so explicitly.</summary>
@@ -328,3 +475,6 @@ internal partial class InviteWindow : Window
         NativeMethods.SetFrameColor(this, (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(ThemeManager.Color("Ground")));
     }
 }
+
+/// <summary>What inviting someone to a shared space produces: the link (an invitation and a check of the key, no key) and, apart, the key code.</summary>
+internal sealed record InviteResult(string Link, string? KeyCode);

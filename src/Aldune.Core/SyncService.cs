@@ -158,6 +158,35 @@ public sealed class SyncService
         return profile;
     }
 
+    /// <summary>
+    /// Whether a profile of this device already holds the shared space <paramref name="tag"/> on a server other than
+    /// <paramref name="serverUrl"/>. A link that asks to join the same space somewhere else is either a mistake or an attempt to make this
+    /// device hand that space's notes to another server, so joining is refused. The active profile is read from the fields being edited.
+    /// </summary>
+    public bool HoldsSpaceOnAnotherServer(string tag, string serverUrl)
+    {
+        foreach (var profile in _settings.SyncProfiles ?? [])
+        {
+            var active = profile.Id == _settings.ActiveSyncProfileId;
+            var scope = active ? _settings.SyncScope : profile.SyncScope;
+            var transport = active ? _settings.SyncTransport : profile.SyncTransport;
+            var profileTag = active ? _settings.SyncTag : profile.SyncTag;
+            var url = active ? _settings.SyncServerUrl : profile.SyncServerUrl;
+            if (scope != SyncScopeKind.Tag || transport != SyncTransportKind.Server ||
+                !string.Equals(profileTag, tag, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!SameServer(url, serverUrl)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>How many notes of this device already carry the tag of a shared space: what joining it would start to upload.</summary>
+    public int CountNotesOfSpace(string tag) =>
+        _repository.GetByTag(tag, NoteState.Active).Count + _repository.GetByTag(tag, NoteState.Archived).Count;
+
+    private static bool SameServer(string? a, string? b) =>
+        Uri.TryCreate(a, UriKind.Absolute, out var left) && Uri.TryCreate(b, UriKind.Absolute, out var right) &&
+        left.Scheme == right.Scheme && string.Equals(left.Host, right.Host, StringComparison.OrdinalIgnoreCase) && left.Port == right.Port;
+
     /// <summary>Checks an invited space before enabling sync. An empty store cannot establish key ownership.</summary>
     public static bool CanReadSharedSpace(ISyncTransport transport, string tag, byte[] key)
     {

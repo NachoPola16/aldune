@@ -1555,7 +1555,7 @@ public partial class SettingsWindow : Window
     {
         if (!_syncUiReady || _syncService is null) return;
         _settingsService.Save(_settings);
-        bool joined = InviteWindow.ShowJoin(this, (url, token, share) =>
+        bool joined = InviteWindow.ShowJoin(this, _syncService, (url, token, share) =>
         {
             _syncService.JoinWithInvitation(share?.ProfileName ?? share?.Tag ?? Strings.InviteProfileName,
                 url, token, share?.Tag, share?.Key);

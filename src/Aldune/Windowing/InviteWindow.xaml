@@ -72,9 +72,26 @@
             </StackPanel>
 
             <StackPanel x:Name="ResultPanel" Visibility="Collapsed">
+                <TextBlock x:Name="ResultLabel" Visibility="Collapsed" Foreground="{DynamicResource AlduneTextBrush}"
+                           FontSize="{DynamicResource AlduneTextBody}" Margin="0,14,0,0" />
                 <Border Style="{StaticResource FieldBorderStyle}" Margin="0,14,0,0">
                     <TextBox x:Name="ResultBox" Style="{StaticResource BareTextBoxStyle}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="90" />
                 </Border>
+            </StackPanel>
+
+            <!-- Shared space: the key code, apart from the link, to send by another channel. -->
+            <StackPanel x:Name="KeyPanel" Visibility="Collapsed">
+                <TextBlock Text="{x:Static res:Strings.SharedSpaceKeyCodeLabel}" Foreground="{DynamicResource AlduneTextBrush}"
+                           FontSize="{DynamicResource AlduneTextBody}" TextWrapping="Wrap" Margin="0,14,0,0" />
+                <Border Style="{StaticResource FieldBorderStyle}">
+                    <TextBox x:Name="KeyBox" Style="{StaticResource BareTextBoxStyle}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="90" />
+                </Border>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                    <Button x:Name="KeyQrButton" Content="{x:Static res:Strings.SharedSpaceKeyQr}" Style="{StaticResource ColorDialogButtonStyle}"
+                            Click="OnKeyQrClick" />
+                    <Button x:Name="CopyKeyButton" Content="{x:Static res:Strings.SharedSpaceCopyKey}" Margin="8,0,0,0"
+                            Style="{StaticResource ColorDialogButtonStyle}" Click="OnCopyKeyClick" />
+                </StackPanel>
             </StackPanel>
 
             <TextBlock x:Name="StatusText" Foreground="{DynamicResource AlduneErrorTextBrush}" FontSize="{DynamicResource AlduneTextSmall}"
