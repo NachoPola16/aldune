@@ -66,7 +66,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Warning
@@ -1068,7 +1067,7 @@ private fun TagRow(
                 FilterChip(
                     selected = selected, onClick = { onSelect(if (selected) null else space.tag) },
                     label = { Text(space.name) },
-                    leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null, Modifier.size(16.dp)) },
+                    leadingIcon = { Icon(SharedPeopleIcon, contentDescription = null, Modifier.size(16.dp)) },
                     border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
                 )
             }
@@ -1292,7 +1291,7 @@ private fun NoteRow(item: NoteListItem, selected: Boolean, conflicted: Boolean, 
             }
             Row(Modifier.align(Alignment.CenterVertically).padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (shared) {
-                    Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.shared_note_cd), Modifier.padding(end = 6.dp).size(18.dp), tint = muted)
+                    Icon(SharedPeopleIcon, contentDescription = stringResource(R.string.shared_note_cd), Modifier.padding(end = 6.dp).size(18.dp), tint = muted)
                 }
                 if (item.pinnedToTop) {
                     PinMark(muted, stringResource(R.string.pinned_mark_cd), Modifier.padding(end = 6.dp).size(18.dp))
