@@ -199,4 +199,15 @@ class SpaceOnAnotherServerTest {
         assertEquals(false, isSpaceOnAnotherServer("space-u-11112222", "https://evil.example.org/", existing))
         assertEquals(false, isSpaceOnAnotherServer("space-u-abcd1234", "https://evil.example.org/", emptyList()))
     }
+
+    @Test fun `a space already held on the same server is spotted, whatever the case of the tag or the port form`() {
+        assertEquals(true, isSpaceHeldHere("space-u-abcd1234", "https://sync.example.com:443", existing))
+        assertEquals(true, isSpaceHeldHere("SPACE-U-ABCD1234", "https://sync.example.com/", existing))
+    }
+
+    @Test fun `another server, another space or no profile is not held here`() {
+        assertEquals(false, isSpaceHeldHere("space-u-abcd1234", "https://evil.example.org/", existing))
+        assertEquals(false, isSpaceHeldHere("space-u-11112222", "https://sync.example.com/", existing))
+        assertEquals(false, isSpaceHeldHere("space-u-abcd1234", "https://sync.example.com/", emptyList()))
+    }
 }

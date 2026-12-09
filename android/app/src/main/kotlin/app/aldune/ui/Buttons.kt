@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -11,6 +12,7 @@ import androidx.compose.material3.ButtonElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 
 /**
  * Los botones de Material 3 con «esquinas rectas» (como en Windows). Material pinta sus botones con la forma «Full» (una píldora) que **no**
@@ -20,7 +22,7 @@ import androidx.compose.ui.graphics.Shape
  * (están en el mismo paquete) y, si algún día hace falta una forma concreta, `shape =` sigue mandando.
  */
 @Composable
-private fun buttonShape(): Shape = if (LocalNoteLook.current.squareCorners) RectangleShape else ButtonDefaults.shape
+private fun buttonShape(): Shape = if (LocalNoteLook.current.squareCorners) RectangleShape else RoundedCornerShape(12.dp)
 
 @Composable
 internal fun Button(
