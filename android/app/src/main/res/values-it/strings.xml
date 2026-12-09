@@ -735,4 +735,19 @@
     <string name="loc_space">Nello spazio condiviso “%1$s”</string>
     <string name="loc_local_profile_hint">Nessun profilo di sincronizzazione include questa nota, quindi non lascia mai questo telefono.</string>
     <string name="whatsnew_361_where">Ogni nota ora indica dove si trova: solo su questo telefono, sincronizzata con i tuoi dispositivi o in uno spazio condiviso. «Le mie note» sono quelle che non sono in nessuno spazio condiviso.</string>
+    <string name="update_install">Aggiorna</string>
+    <string name="update_downloading">Download dell’aggiornamento… %1$d %%</string>
+    <string name="update_verifying">Verifica del download…</string>
+    <string name="update_installing">Installazione… Aldune si riavvierà.</string>
+    <string name="update_permission_title">Consenti ad Aldune di installare aggiornamenti</string>
+    <string name="update_permission_body">Android ti chiede una volta di consentire ad Aldune di installare app. Installa solo le proprie nuove versioni, dopo aver verificato che siano firmate con la stessa chiave di questa. Attiva «Consenti da questa fonte» e torna indietro.</string>
+    <string name="update_permission_open">Apri l’impostazione</string>
+    <string name="update_failed_title">L’aggiornamento non è stato installato</string>
+    <string name="update_failed_nochecksum">Questa versione non ha un checksum per verificare il file, quindi non è stata installata. Puoi installarla dalla pagina della versione.</string>
+    <string name="update_failed_download">Il download non è riuscito. Controlla la connessione e riprova, oppure usa la pagina della versione.</string>
+    <string name="update_failed_checksum">Il file scaricato non corrispondeva a quanto pubblicato da GitHub, quindi è stato eliminato e non installato.</string>
+    <string name="update_failed_signer">Il file non è firmato con la chiave di Aldune, quindi non è stato installato.</string>
+    <string name="update_failed_notnewer">La versione scaricata non è più recente di quella che hai.</string>
+    <string name="update_failed_install">Android non ha installato l’aggiornamento. Puoi riprovare o usare la pagina della versione.</string>
+    <string name="whatsnew_400_selfupdate">Aggiorna dall’app: l’avviso ha un pulsante Aggiorna che scarica la nuova versione, la verifica e la installa.</string>
 </resources>

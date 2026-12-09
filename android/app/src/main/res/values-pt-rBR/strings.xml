@@ -735,4 +735,19 @@
     <string name="loc_space">No espaço compartilhado “%1$s”</string>
     <string name="loc_local_profile_hint">Nenhum perfil de sincronização inclui esta nota, então ela nunca sai deste celular.</string>
     <string name="whatsnew_361_where">Cada nota agora diz onde ela vive: só neste celular, sincronizada com seus dispositivos ou em um espaço compartilhado. “Minhas notas” são as que não estão em nenhum espaço compartilhado.</string>
+    <string name="update_install">Atualizar</string>
+    <string name="update_downloading">Baixando a atualização… %1$d %%</string>
+    <string name="update_verifying">Verificando o download…</string>
+    <string name="update_installing">Instalando… o Aldune vai reiniciar.</string>
+    <string name="update_permission_title">Permitir que o Aldune instale atualizações</string>
+    <string name="update_permission_body">O Android pede uma vez que você deixe o Aldune instalar apps. Ele só instala as próprias versões novas, depois de verificar que estão assinadas com a mesma chave desta. Ative «Permitir desta fonte» e volte.</string>
+    <string name="update_permission_open">Abrir a configuração</string>
+    <string name="update_failed_title">A atualização não foi instalada</string>
+    <string name="update_failed_nochecksum">Esta versão não tem soma de verificação para conferir o arquivo, então não foi instalada. Você pode instalá-la pela página da versão.</string>
+    <string name="update_failed_download">O download falhou. Verifique a conexão e tente de novo, ou use a página da versão.</string>
+    <string name="update_failed_checksum">O arquivo baixado não correspondia ao que o GitHub publicou, então foi apagado e não foi instalado.</string>
+    <string name="update_failed_signer">O arquivo não está assinado com a chave do Aldune, então não foi instalado.</string>
+    <string name="update_failed_notnewer">A versão baixada não é mais nova que a que você tem.</string>
+    <string name="update_failed_install">O Android não instalou a atualização. Você pode tentar de novo ou usar a página da versão.</string>
+    <string name="whatsnew_400_selfupdate">Atualize pelo próprio app: o aviso tem um botão Atualizar que baixa a nova versão, a verifica e a instala.</string>
 </resources>

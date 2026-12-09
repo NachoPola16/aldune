@@ -735,4 +735,19 @@
     <string name="loc_space">在共享空间“%1$s”中</string>
     <string name="loc_local_profile_hint">没有同步配置包含这条笔记，因此它不会离开这部手机。</string>
     <string name="whatsnew_361_where">每条笔记现在会显示它在哪里：仅在此手机上、与你的设备同步，或在共享空间中。“我的笔记”是不在任何共享空间中的笔记。</string>
+    <string name="update_install">更新</string>
+    <string name="update_downloading">正在下载更新… %1$d %%</string>
+    <string name="update_verifying">正在校验下载…</string>
+    <string name="update_installing">正在安装… Aldune 将重新启动。</string>
+    <string name="update_permission_title">允许 Aldune 安装更新</string>
+    <string name="update_permission_body">Android 会请你允许 Aldune 安装应用一次。它只安装自己的新版本，并会先检查新版本与当前版本使用相同的密钥签名。请打开“允许来自此来源”后返回。</string>
+    <string name="update_permission_open">打开设置</string>
+    <string name="update_failed_title">更新未安装</string>
+    <string name="update_failed_nochecksum">此版本没有可校验文件的校验和，因此未安装。你可以从发布页面安装。</string>
+    <string name="update_failed_download">下载失败。请检查网络后重试，或使用发布页面。</string>
+    <string name="update_failed_checksum">下载的文件与 GitHub 发布的不一致，已删除且未安装。</string>
+    <string name="update_failed_signer">该文件未使用 Aldune 的密钥签名，因此未安装。</string>
+    <string name="update_failed_notnewer">下载的版本并不比当前版本新。</string>
+    <string name="update_failed_install">Android 未安装该更新。你可以重试或使用发布页面。</string>
+    <string name="whatsnew_400_selfupdate">在应用内更新：提示中的“更新”按钮会下载新版本、校验并安装。</string>
 </resources>

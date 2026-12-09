@@ -11,6 +11,8 @@
          reserva a relojes y calendarios. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- «Update» from inside the app: hands the downloaded, verified APK to the system installer (the person grants it once in Settings). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- La cámara solo sirve para escanear el QR de «Añadir perfil»: sin ella la app funciona igual (se pega el código). -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
@@ -55,6 +57,9 @@
         </activity>
 
         <activity android:name=".ui.QrScanActivity" android:exported="false" />
+
+        <!-- The answer of the system installer to an in-app update; only the system calls it with our own PendingIntent. -->
+        <receiver android:name=".update.UpdateInstallReceiver" android:exported="false" />
 
         <service
             android:name=".capture.NewNoteTileService"

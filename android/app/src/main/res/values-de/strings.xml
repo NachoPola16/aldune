@@ -735,4 +735,19 @@
     <string name="loc_space">Im geteilten Bereich „%1$s“</string>
     <string name="loc_local_profile_hint">Kein Synchronisierungsprofil enthält diese Notiz, sie verlässt also nie dieses Telefon.</string>
     <string name="whatsnew_361_where">Jede Notiz zeigt jetzt, wo sie liegt: nur auf diesem Telefon, mit deinen Geräten synchronisiert oder in einem geteilten Bereich. „Meine Notizen“ sind die, die in keinem geteilten Bereich liegen.</string>
+    <string name="update_install">Aktualisieren</string>
+    <string name="update_downloading">Update wird heruntergeladen… %1$d %%</string>
+    <string name="update_verifying">Download wird geprüft…</string>
+    <string name="update_installing">Wird installiert… Aldune startet neu.</string>
+    <string name="update_permission_title">Aldune erlauben, Updates zu installieren</string>
+    <string name="update_permission_body">Android fragt einmal, ob Aldune Apps installieren darf. Es installiert nur seine eigenen neuen Versionen, nachdem geprüft wurde, dass sie mit demselben Schlüssel wie diese signiert sind. Schalte „Aus dieser Quelle zulassen“ ein und komm zurück.</string>
+    <string name="update_permission_open">Einstellung öffnen</string>
+    <string name="update_failed_title">Das Update wurde nicht installiert</string>
+    <string name="update_failed_nochecksum">Diese Version enthält keine Prüfsumme zur Überprüfung der Datei und wurde daher nicht installiert. Du kannst sie über die Release-Seite installieren.</string>
+    <string name="update_failed_download">Der Download ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut oder nutze die Release-Seite.</string>
+    <string name="update_failed_checksum">Die heruntergeladene Datei stimmte nicht mit dem überein, was GitHub veröffentlicht hat; sie wurde gelöscht und nicht installiert.</string>
+    <string name="update_failed_signer">Die Datei ist nicht mit dem Aldune-Schlüssel signiert und wurde daher nicht installiert.</string>
+    <string name="update_failed_notnewer">Die heruntergeladene Version ist nicht neuer als die vorhandene.</string>
+    <string name="update_failed_install">Android hat das Update nicht installiert. Versuche es erneut oder nutze die Release-Seite.</string>
+    <string name="whatsnew_400_selfupdate">Aktualisiere direkt in der App: Der Hinweis hat eine Schaltfläche Aktualisieren, die die neue Version herunterlädt, prüft und installiert.</string>
 </resources>

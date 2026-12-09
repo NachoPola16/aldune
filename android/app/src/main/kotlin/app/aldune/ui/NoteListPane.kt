@@ -344,8 +344,11 @@ fun NoteListPane(
             // Una versión nueva de Android en GitHub (una vez al día, desactivable en Ajustes → General): solo avisa y abre la página.
             val pendingUpdate by viewModel.update.collectAsStateWithLifecycle()
             androidx.compose.runtime.LaunchedEffect(settingsNow.checkUpdates) { viewModel.checkForUpdates(currentVersionName(context)) }
+            val installState by viewModel.installState.collectAsStateWithLifecycle()
             pendingUpdate?.let { found ->
                 val openPage = { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AndroidReleaseUpdate.PAGE + found.tag))) }
+                // «Update» installs from inside the app when this build can (published, signed with our key); otherwise it opens the release page.
+                val update = { if (viewModel.canSelfUpdate) viewModel.startUpdate() else openPage() }
                 // A pop-up once per version (a banner alone went unnoticed); the banner below stays as a reminder.
                 if (settingsNow.announcedUpdate != found.version) {
                     AlertDialog(
@@ -353,7 +356,7 @@ fun NoteListPane(
                         title = { Text(stringResource(R.string.update_available, found.version), Modifier.semantics { heading() }) },
                         text = { Text(stringResource(R.string.update_dialog_body)) },
                         confirmButton = {
-                            TextButton(onClick = { viewModel.updateSettings { it.copy(announcedUpdate = found.version) }; openPage() }) { Text(stringResource(R.string.update_open)) }
+                            TextButton(onClick = { viewModel.updateSettings { it.copy(announcedUpdate = found.version) }; update() }) { Text(stringResource(if (viewModel.canSelfUpdate) R.string.update_install else R.string.update_open)) }
                         },
                         dismissButton = {
                             TextButton(onClick = { viewModel.updateSettings { it.copy(announcedUpdate = found.version) } }) { Text(stringResource(R.string.update_dismiss)) }
@@ -361,8 +364,8 @@ fun NoteListPane(
                     )
                 }
                 UpdateNotice(
-                    found.version, onDismiss = { viewModel.dismissUpdate(found.version) },
-                    onOpen = { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AndroidReleaseUpdate.PAGE + found.tag))) },
+                    found.version, installState, viewModel.canSelfUpdate, onDismiss = { viewModel.dismissUpdate(found.version) },
+                    onOpen = update,
                 )
             }
             // Sin perfil de sync, las notas solo viven en el móvil: se avisa una vez que haya alguna (en la bienvenida ya se habla de la sync).
@@ -1435,18 +1438,37 @@ private class PressHold {
  * tall, with the text glued to the top and the buttons floating at the bottom, and its grey surface did not match the rest of the list.
  */
 @Composable
-private fun UpdateNotice(version: String, onDismiss: () -> Unit, onOpen: () -> Unit) {
+private fun UpdateNotice(
+    version: String, state: NotesViewModel.UpdateInstallState, canSelfUpdate: Boolean, onDismiss: () -> Unit, onOpen: () -> Unit,
+) {
     androidx.compose.material3.Surface(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = NOTICE_GAP),
         shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
-        Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.update_available, version), Modifier.weight(1f).padding(vertical = 10.dp),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(onClick = onOpen) { Text(stringResource(R.string.update_open)) }
-            IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.update_dismiss), Modifier.size(20.dp)) }
+        val busy = state is NotesViewModel.UpdateInstallState.Downloading || state is NotesViewModel.UpdateInstallState.Verifying ||
+            state is NotesViewModel.UpdateInstallState.Installing
+        Column {
+            Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    when (state) {
+                        is NotesViewModel.UpdateInstallState.Downloading -> stringResource(R.string.update_downloading, state.percent)
+                        NotesViewModel.UpdateInstallState.Verifying -> stringResource(R.string.update_verifying)
+                        NotesViewModel.UpdateInstallState.Installing -> stringResource(R.string.update_installing)
+                        else -> stringResource(R.string.update_available, version)
+                    },
+                    Modifier.weight(1f).padding(vertical = 10.dp),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!busy) {
+                    TextButton(onClick = onOpen) { Text(stringResource(if (canSelfUpdate) R.string.update_install else R.string.update_open)) }
+                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.update_dismiss), Modifier.size(20.dp)) }
+                }
+            }
+            if (state is NotesViewModel.UpdateInstallState.Downloading) {
+                androidx.compose.material3.LinearProgressIndicator(progress = { state.percent / 100f }, Modifier.fillMaxWidth())
+            } else if (busy) {
+                androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
         }
     }
 }

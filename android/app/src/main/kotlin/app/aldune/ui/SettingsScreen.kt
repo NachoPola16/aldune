@@ -404,8 +404,9 @@ fun SettingsScreen(viewModel: NotesViewModel, onClose: () -> Unit) {
                             TextButton(onClick = {
                                 checkResult = null
                                 viewModel.updateSettings { it.copy(announcedUpdate = found.version) }
-                                activity?.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AndroidReleaseUpdate.PAGE + found.tag)))
-                            }) { Text(stringResource(R.string.update_open)) }
+                                if (viewModel.canSelfUpdate) viewModel.startUpdate()
+                                else activity?.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AndroidReleaseUpdate.PAGE + found.tag)))
+                            }) { Text(stringResource(if (viewModel.canSelfUpdate) R.string.update_install else R.string.update_open)) }
                         },
                         dismissButton = { TextButton(onClick = { checkResult = null }) { Text(stringResource(R.string.update_dismiss)) } },
                     )
