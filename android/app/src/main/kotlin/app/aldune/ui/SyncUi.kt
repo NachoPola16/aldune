@@ -428,6 +428,10 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
                         errorText = R.string.space_on_other_server
                         return@Button
                     }
+                    if (joinTag != null) {
+                        val heldBy = controller.profileHoldingSpace(joinTag, invitation.serverUrl)
+                        if (heldBy != null) { alreadyName = heldBy; return@Button }
+                    }
                     busy = true; errorText = null; failureKind = null; alreadyName = null
                     scope.launch {
                         // El canje es red: fuera del hilo de la interfaz. Sin enlace de perfil, la clave de sync se genera aquí y nunca sale del móvil.

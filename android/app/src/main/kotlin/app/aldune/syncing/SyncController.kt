@@ -42,6 +42,7 @@ import app.aldune.syncclient.combineOutcomes
 import app.aldune.syncclient.completeFirstConnect
 import app.aldune.syncclient.firstConnectDecision
 import app.aldune.syncclient.isSpaceOnAnotherServer
+import app.aldune.syncclient.isSpaceHeldHere
 import app.aldune.syncclient.runSync
 import java.time.Duration
 import java.time.Instant
@@ -371,6 +372,16 @@ class SyncController(
         val spaces = _profiles.value.filter { it.transport == SyncTransportKind.SERVER }
             .mapNotNull { p -> (p.scope as? SyncScope.Tag)?.tag?.let { it to p.url } }
         return isSpaceOnAnotherServer(tag, url, spaces)
+    }
+
+    /** The name of the profile that already syncs the space [tag] with this same server, or null: checked before an invitation is redeemed. */
+    fun profileHoldingSpace(tag: String, url: String): String? {
+        val held = _profiles.value.filter { it.transport == SyncTransportKind.SERVER }
+            .mapNotNull { p -> (p.scope as? SyncScope.Tag)?.tag?.let { Triple(it, p.url, p) } }
+        val spaces = held.map { it.first to it.second }
+        if (!isSpaceHeldHere(tag, url, spaces)) return null
+        val p = held.first { it.first.equals(tag, ignoreCase = true) && Invitations.spaceOrigin(it.second) == Invitations.spaceOrigin(url) }.third
+        return p.profileName?.takeIf { it.isNotBlank() } ?: p.url
     }
 
     /**

@@ -140,3 +140,9 @@ fun isSpaceOnAnotherServer(tag: String, serverUrl: String, existing: List<Pair<S
     val origin = Invitations.spaceOrigin(serverUrl)
     return existing.any { (otherTag, otherUrl) -> otherTag.equals(tag, ignoreCase = true) && Invitations.spaceOrigin(otherUrl) != origin }
 }
+
+/** True when this device already syncs the space [tag] with this same server: checked before an invitation is redeemed, so the one-use invitation is not burned for nothing. */
+fun isSpaceHeldHere(tag: String, serverUrl: String, existing: List<Pair<String, String>>): Boolean {
+    val origin = Invitations.spaceOrigin(serverUrl)
+    return existing.any { (otherTag, otherUrl) -> otherTag.equals(tag, ignoreCase = true) && Invitations.spaceOrigin(otherUrl) == origin }
+}
