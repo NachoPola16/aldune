@@ -190,6 +190,7 @@ public partial class NoteWindow : Window
         coordinator.SyncProgressChanged += UpdateSyncingText;
         Closed += (_, _) => coordinator.SyncProgressChanged -= UpdateSyncingText;
         UpdateSyncingText();
+        SizeChanged += (_, _) => FitSyncingText();
 
         ApplyColor(note.Color);
         if (LinkedNoteDisplay.IsUnavailable(note.Id)) SetFileUnavailable(LinkedNoteDisplay.PathOf(note.Id));
@@ -356,6 +357,7 @@ public partial class NoteWindow : Window
                 }
             }
             _lastBodyCaret = caret;
+            UpdateOpenLinkButton();
         };
 
         TextBody.TextChanged += (_, _) =>
@@ -1458,15 +1460,54 @@ public partial class NoteWindow : Window
     }
 
     /// <summary>The http(s) link under a point of the body, or null. Links are plain text (see <see cref="LinkText"/>).</summary>
-    private Uri? LinkUriAt(Point position)
+    private Uri? LinkUriAt(Point position) => LinkUriAtIndex(TextBody.GetCharacterIndexFromPoint(position, snapToText: false));
+
+    private Uri? LinkUriAtIndex(int index)
     {
-        int index = TextBody.GetCharacterIndexFromPoint(position, snapToText: false);
         // A Markdown link opens from its text too (only while Markdown is drawn, so the plain text box behaves as before); the address still
         // has to pass the same http(s) check as a bare one.
         if (index >= 0 && _markdownLayer.IsDrawing && MarkdownLive.LinkUrlAt(TextBody.Text, index) is { } written && LinkText.TryGetUri(written, out var markdownUri))
             return markdownUri;
         if (index < 0 || LinkText.FindAt(TextBody.Text, index) is not { } span) return null;
         return LinkText.TryGetUri(TextBody.Text.Substring(span.Start, span.Length), out var uri) ? uri : null;
+    }
+
+    /// <summary>Opens an http(s) link in the default browser. Only ever called for a link that already passed <see cref="LinkText"/>.</summary>
+    private static void OpenLink(Uri link)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true }); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { /* no browser: nothing to do */ }
+    }
+
+    private Uri? _caretLink;
+
+    /// <summary>
+    /// «Open &lt;site&gt;» button while the caret is inside a web link (no selection). The host is shown so the person sees where it goes; nothing opens
+    /// without pressing it (or Ctrl+click), and only http(s) qualifies, the same check as Ctrl+click.
+    /// </summary>
+    private void UpdateOpenLinkButton()
+    {
+        Uri? link = null;
+        if (TextBody.SelectionLength == 0)
+        {
+            int caret = TextBody.CaretIndex;
+            link = LinkUriAtIndex(caret) ?? (caret > 0 ? LinkUriAtIndex(caret - 1) : null);
+        }
+        if (Equals(_caretLink, link)) return;
+        _caretLink = link;
+        if (link is null) OpenLinkButton.Visibility = Visibility.Collapsed;
+        else
+        {
+            OpenLinkText.Text = Strings.OpenLinkHost(link.Host);
+            OpenLinkButton.Visibility = Visibility.Visible;
+        }
+        // Whoever shares the strip makes room (or comes back); the button's own width is only known after layout, so it is done then.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { ApplySignalVisibility(); ApplySyncingPanel(); }));
+    }
+
+    private void OnOpenLinkClick(object sender, RoutedEventArgs e)
+    {
+        if (_caretLink is { } link) OpenLink(link);
     }
 
     private void OnBodyMouseDown(object sender, MouseButtonEventArgs e)
@@ -1476,8 +1517,7 @@ public partial class NoteWindow : Window
         // Ctrl+click opens a link in the default browser. Never a plain click (that places the caret), never on its own, and only http(s).
         if (Keyboard.Modifiers == ModifierKeys.Control && LinkUriAt(position) is { } link)
         {
-            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true }); }
-            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { /* no browser: nothing to do */ }
+            OpenLink(link);
             e.Handled = true;
             return;
         }
@@ -1725,6 +1765,17 @@ public partial class NoteWindow : Window
 
     private void HideGrip() => TaskGrip.Visibility = TaskGripHover.Visibility = Visibility.Collapsed;
 
+    /// <summary>Top and bottom, in the coordinates of the text box, of the band where its text is actually visible (inside its padding and border).</summary>
+    private (double Top, double Bottom) VisibleBodyBand()
+    {
+        if (TextBody.Template?.FindName("PART_ContentHost", TextBody) is FrameworkElement host && host.IsVisible)
+        {
+            double top = host.TranslatePoint(new Point(0, 0), TextBody).Y;
+            return (top, top + host.ActualHeight);
+        }
+        return (0, TextBody.ActualHeight);
+    }
+
     private void ShowGripAt(Point position)
     {
         if (_dragFromLine >= 0) return;
@@ -1741,6 +1792,10 @@ public partial class NoteWindow : Window
             // measured with the system font and left the grip up to 3 px low with others; it stays as the fallback for a font without metrics.
             double fromTop = TaskBoxMetrics.CentreFromLineTop(TextBody.FontFamily.Baseline * TextBody.FontSize, TextBody.FontSize, ThemeManager.LargeCheckboxes);
             double centre = top + (double.IsNaN(fromTop) ? lineHeight * (ThemeManager.LargeCheckboxes ? 0.552 : 0.565) : fromTop);
+            // A line scrolled partly or wholly out of the body has its checkbox out of sight, and the grip (drawn on a canvas that does not clip
+            // to the text box) would float over the edge of the note: only a grip whose pill fits inside the visible band is drawn.
+            var (visibleTop, visibleBottom) = VisibleBodyBand();
+            if (centre - 10 < visibleTop || centre + 10 > visibleBottom) { HideGrip(); return; }
             // The dots are 7.4 x 12.2 and the pill 16 x 20: both are placed from their own centre so they share it exactly.
             Canvas.SetLeft(TaskGrip, 11.5 - 3.7);
             Canvas.SetTop(TaskGrip, centre - 6.1);
@@ -2650,13 +2705,40 @@ public partial class NoteWindow : Window
         // state that can be clicked (it opens the conflicts window).
         if (room && state != SyncSignalState.Conflict && _coordinator.NoteHasSyncConflict(_note.Id)) state = SyncSignalState.Conflict;
         bool conflict = state == SyncSignalState.Conflict;
-        SyncSignalText.Visibility = state == SyncSignalState.Hidden ? Visibility.Collapsed : Visibility.Visible;
+        _signalWanted = state != SyncSignalState.Hidden;
         SyncSignalText.Text = $"{NoteSyncSignal.Glyph(state)} {Strings.SyncSignalLabel(state)}";
+        ApplySignalVisibility();
         SyncSignalText.IsHitTestVisible = conflict;
         SyncSignalText.Cursor = conflict ? System.Windows.Input.Cursors.Hand : null;
         SyncSignalText.TextDecorations = conflict ? TextDecorations.Underline : null;
         SyncSignalText.ToolTip = conflict ? Strings.SyncConflictNoteTooltip : null;
         SyncSignalText.Opacity = conflict ? 1 : 0.7;
+    }
+
+    /// <summary>Height of the empty strip under the text where «Syncing…», the sync signal and the «Open» button are drawn (it was 26 and left them hugging the edge).</summary>
+    private const double BodyBottomStrip = 32;
+
+    private bool _signalWanted;
+
+    /// <summary>
+    /// The sync signal (right) and the «Open» button (centre) share the bottom strip. On a narrow note they would be drawn over each other: the
+    /// button, which is only there while the caret is in a link and can be pressed, wins, and the signal comes back when it goes.
+    /// </summary>
+    private void ApplySignalVisibility()
+    {
+        bool collides = false;
+        if (_signalWanted && OpenLinkButton.Visibility == Visibility.Visible && SyncSignalText.Parent is FrameworkElement strip && strip.ActualWidth > 0)
+        {
+            var infinite = new Size(double.PositiveInfinity, double.PositiveInfinity);
+            // A collapsed element measures as nothing: Hidden keeps its layout size without drawing it.
+            if (SyncSignalText.Visibility == Visibility.Collapsed) SyncSignalText.Visibility = Visibility.Hidden;
+            SyncSignalText.Measure(infinite);
+            OpenLinkButton.Measure(infinite);
+            double buttonRight = (strip.ActualWidth + OpenLinkButton.DesiredSize.Width) / 2;
+            double signalLeft = strip.ActualWidth - SyncSignalText.Margin.Right - SyncSignalText.DesiredSize.Width;
+            collides = buttonRight + 8 > signalLeft;
+        }
+        SyncSignalText.Visibility = _signalWanted && !collides ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnSyncSignalClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -2724,7 +2806,7 @@ public partial class NoteWindow : Window
         // cuadrícula en vez de pegarse a su borde superior.
         _bodyPadding ??= TextBody.Padding;
         _placeholderMargin ??= BodyPlaceholder.Margin;
-        var hostMargin = skin.NoteGrid ? new Thickness(16, 14, 16, 26) : new Thickness(0, 14, 20, 26);
+        var hostMargin = skin.NoteGrid ? new Thickness(16, 14, 16, BodyBottomStrip) : new Thickness(0, 14, 20, BodyBottomStrip);
         BodyHost.Margin = hostMargin;
         double gridInset = skin.NoteGrid ? 6 : 0;
         // The text box reaches the right and bottom edges of the body row (a negative margin the size of the host's) and takes the same amount as padding,
@@ -2808,9 +2890,37 @@ public partial class NoteWindow : Window
         // «Sincronizando…» (left) and the signal with its label (right) share the bottom strip and overlap on a narrow note. They say the same
         // thing, so with the signal on (or a saved conflict showing in its place) the signal is enough and the text stays hidden.
         UpdateSyncSignal();
-        SyncingText.Visibility = _coordinator.SyncInProgress && SyncSignalText.Visibility != Visibility.Visible
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        ApplySyncingPanel();
+    }
+
+    private void ApplySyncingPanel()
+    {
+        bool syncing = _coordinator.SyncInProgress && SyncSignalText.Visibility != Visibility.Visible;
+        SyncingPanel.Visibility = syncing ? Visibility.Visible : Visibility.Collapsed;
+        // The icon turns only while it is on screen (a forever-running animation of a hidden element would still cost frames), and not at all
+        // when Windows has animations off.
+        SyncingSpin.BeginAnimation(RotateTransform.AngleProperty, syncing && SystemParameters.ClientAreaAnimation
+            ? new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromSeconds(1.4)) { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever }
+            : null);
+        FitSyncingText();
+    }
+
+    /// <summary>
+    /// The «Syncing…» text shares the bottom strip with the «Open» button (centre) and the sync signal (right). It takes the room left of them:
+    /// shortened with an ellipsis when it only just fits, and dropped (the turning icon stays) when what is left is too small to read.
+    /// </summary>
+    private void FitSyncingText()
+    {
+        if (SyncingPanel.Visibility != Visibility.Visible || SyncingPanel.Parent is not FrameworkElement strip || strip.ActualWidth <= 0) return;
+        double right = strip.ActualWidth;
+        if (OpenLinkButton.Visibility == Visibility.Visible)
+            right = Math.Min(right, (strip.ActualWidth - OpenLinkButton.ActualWidth) / 2);
+        // Whatever is needed before the text: the left margin, the icon and the gap to the text, plus a breathing space before the next thing.
+        SyncingGlyph.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double free = right - SyncingPanel.Margin.Left - SyncingGlyph.DesiredSize.Width - SyncingText.Margin.Left - 10;
+        // Fewer than ~5 characters is not a word: icon only.
+        SyncingText.Visibility = free < 36 ? Visibility.Collapsed : Visibility.Visible;
+        SyncingText.MaxWidth = Math.Max(free, 0);
     }
 
     private static Brush BrushOf(string hex) => (Brush)new BrushConverter().ConvertFromString(hex)!;
