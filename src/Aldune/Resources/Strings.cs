@@ -1166,6 +1166,24 @@ public static class Strings
         "Correzioni: la rotellina del dock non scorre più le viste a tutta velocità con un trackpad, una nota mantiene dimensione e posizione dopo lo spegnimento e l'accensione di un monitor, e il rilevamento dei monitor è più robusto.",
         "修正: トラックパッドでドックのホイール操作がビューを一気に飛ばさなくなり、モニターをオフ/オンしてもノートのサイズと位置が保たれ、モニターの検出がより堅牢になりました。",
         "修复：使用触控板时，停靠栏滚轮不再一下划过多个视图；关闭再开启显示器后，便笺会保持原有大小和位置；显示器检测也更加稳健。");
+    public static string WhatsNew361History => T(
+        "Protected notes now keep a version history, encrypted with their password, and the history window is laid out correctly.",
+        "Las notas protegidas ya guardan un historial de versiones, cifrado con su contraseña, y la ventana del historial se ve bien.",
+        "Geschützte Notizen führen jetzt einen mit ihrem Passwort verschlüsselten Versionsverlauf, und das Verlaufsfenster ist korrekt aufgebaut.",
+        "Les notes protégées conservent maintenant un historique de versions chiffré avec leur mot de passe, et la fenêtre de l’historique s’affiche correctement.",
+        "As notas protegidas agora guardam um histórico de versões, cifrado com a senha, e a janela do histórico é exibida corretamente.",
+        "Le note protette ora conservano una cronologia delle versioni, cifrata con la loro password, e la finestra della cronologia è disposta correttamente.",
+        "保護されたノートにも、パスワードで暗号化されたバージョン履歴が残るようになり、履歴ウィンドウの表示も修正されました。",
+        "受保护的便笺现在会保留用其密码加密的版本历史，历史窗口的布局也已修复。");
+    public static string WhatsNew361Live => T(
+        "Settings and the conflicts window update live when a sync ends or a conflict is dismissed, and the Manage notes tabs no longer change size.",
+        "Ajustes y la ventana de conflictos se actualizan en vivo al terminar una sincronización o descartar un conflicto, y las pestañas de Gestionar notas ya no cambian de tamaño.",
+        "Einstellungen und das Konfliktfenster aktualisieren sich live, wenn eine Synchronisierung endet oder ein Konflikt verworfen wird, und die Reiter von „Notizen verwalten“ ändern ihre Größe nicht mehr.",
+        "Les réglages et la fenêtre des conflits se mettent à jour en direct à la fin d’une synchronisation ou quand un conflit est écarté, et les onglets de « Gérer les notes » ne changent plus de taille.",
+        "As configurações e a janela de conflitos são atualizadas ao vivo quando uma sincronização termina ou um conflito é descartado, e as abas de Gerenciar notas não mudam mais de tamanho.",
+        "Le impostazioni e la finestra dei conflitti si aggiornano in tempo reale quando finisce una sincronizzazione o si scarta un conflitto, e le schede di Gestisci note non cambiano più dimensione.",
+        "同期が終わったときや競合を破棄したときに、設定画面と競合ウィンドウがその場で更新され、「ノートの管理」のタブのサイズも変わらなくなりました。",
+        "同步结束或放弃冲突时，设置和冲突窗口会即时更新；“管理便笺”的标签页也不再改变大小。");
     public static string WhatsNew360Spaces => T(
         "Shared spaces: invite people with a link or QR code.",
         "Espacios compartidos: invita a otras personas con un enlace o un QR.",

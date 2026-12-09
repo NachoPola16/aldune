@@ -30,6 +30,7 @@ internal static class WhatsNew
         (new Version(3, 5, 0), () => [Strings.WhatsNew400Merge, Strings.WhatsNew350Dock, Strings.WhatsNew350Fixes]),
         (new Version(3, 5, 1), () => [Strings.WhatsNew351Rule, Strings.WhatsNew351Fix]),
         (new Version(3, 6, 0), () => [Strings.WhatsNew360Spaces, Strings.WhatsNew360Tasks, Strings.WhatsNew360Update, Strings.WhatsNew360Links]),
+        (new Version(3, 6, 1), () => [Strings.WhatsNew361History, Strings.WhatsNew361Live]),
     ];
 
     /// <summary>The versions that have an entry.</summary>
