@@ -357,6 +357,10 @@ if (registry is not null)
 
     bool IsAdmin(HttpContext http) => SyncTokenSet.Matches(http.Request.Headers.Authorization, new[] { adminToken! });
 
+    // Under /api, so the token check above already ran: only a valid token gets here. Only a member's token leaves; any other is a 404.
+    app.MapDelete("/api/v1/space/membership", (HttpContext http) =>
+        registry.LeaveMember(http.Request.Headers.Authorization) ? Results.NoContent() : Results.NotFound());
+
     app.MapPost("/admin/v1/invites", (HttpContext http, InviteRequest? request) =>
     {
         if (Throttled(http, out var refusal)) return refusal!;

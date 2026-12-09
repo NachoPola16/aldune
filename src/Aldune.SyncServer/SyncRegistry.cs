@@ -117,6 +117,28 @@ public sealed class SyncRegistry
         }
     }
 
+    /// <summary>
+    /// A person leaves the space they joined, with their own token: used by a client that redeemed an invitation and then found it
+    /// cannot use the space, so it does not leave a member nobody can see. Only a member's token does it: the owner token of a space
+    /// is not a member, and revoking a whole space stays an owner's decision. Returns false when the token is not a member's.
+    /// </summary>
+    public bool LeaveMember(string? authorization)
+    {
+        const string bearer = "Bearer ";
+        if (string.IsNullOrWhiteSpace(authorization) || !authorization.StartsWith(bearer, StringComparison.OrdinalIgnoreCase)) return false;
+        var hash = Hash(authorization[bearer.Length..].Trim());
+        lock (_gate)
+        {
+            MemberRow? found = null;
+            foreach (var member in _data.Members)
+                if (Same(member.TokenHash, hash)) found = member;
+            if (found is null) return false;
+            _data.Members.Remove(found);
+            Save();
+            return true;
+        }
+    }
+
     public RedeemResult Redeem(string? code)
     {
         if (string.IsNullOrWhiteSpace(code)) return new RedeemResult(RedeemStatus.Invalid);

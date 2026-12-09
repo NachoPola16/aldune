@@ -3,12 +3,14 @@
 namespace Aldune.Core;
 
 /// <summary>
-/// The link that joins a shared space in one tap (and is drawn as a QR): <c>aldune://join#v=1&amp;p=…&amp;i=…</c>, or the same fragment
-/// behind <c>https://host/join</c> so it also works pasted into a chat. <c>p</c> is the payload of a profile code, <c>i</c> that of an
-/// invitation; at least one. All of it is in the fragment, which a browser never sends to a server. The contract is
+/// The link that joins a shared space (and is drawn as a QR): <c>aldune://join#v=1&amp;i=…&amp;c=…</c>, or the same fragment
+/// behind <c>https://host/join</c> so it also works pasted into a chat. <c>i</c> is the payload of an invitation, <c>c</c> the check of
+/// the space key (<see cref="SpaceKeyCheck"/>). The key itself is NOT in the link: it goes apart, in a profile code sent by another
+/// channel. A link may still carry <c>p</c>, the payload of a profile code (and so the key), and is read, but one is no longer written
+/// for sharing. At least one of <c>p</c> and <c>i</c>. All of it is in the fragment, which a browser never sends to a server. The contract is
 /// <c>tests/vectors/join-link.json</c>, checked here and by <c>android/core</c>.
 /// </summary>
-public sealed record JoinLink(string? ProfileCode, string? Invitation)
+public sealed record JoinLink(string? ProfileCode, string? Invitation, string? Check = null)
 {
     private const int MaxLength = 8_192;
     private static readonly char[] TrailingPunctuation = ['.', ',', ';', ':', '!', '?', ')', '"', '\'', '»', '”'];
@@ -32,7 +34,7 @@ public sealed record JoinLink(string? ProfileCode, string? Invitation)
         if (link.Length > MaxLength) return null;
         var fragment = link[(link.IndexOf('#') + 1)..];
 
-        string? profile = null, invitation = null;
+        string? profile = null, invitation = null, check = null;
         var version = false;
         foreach (var part in fragment.Split('&'))
         {
@@ -54,21 +56,30 @@ public sealed record JoinLink(string? ProfileCode, string? Invitation)
                     if (!Payload.IsMatch(value)) return null;
                     invitation ??= InvitePrefix + value;
                     break;
+                case "c":
+                    if (!SpaceKeyCheck.IsWellFormed(value)) return null;
+                    check ??= value;
+                    break;
             }
         }
 
-        return version && (profile is not null || invitation is not null) ? new JoinLink(profile, invitation) : null;
+        return version && (profile is not null || invitation is not null) ? new JoinLink(profile, invitation, check) : null;
     }
 
     /// <summary>
     /// Writes the link for a profile code and/or an invitation as <c>aldune://join#…</c>, or behind <paramref name="webBase"/> (the server
     /// address) when it has to be clickable in a chat.
     /// </summary>
-    public static string Build(string? profileCode, string? invitation, string? webBase = null)
+    public static string Build(string? profileCode, string? invitation, string? webBase = null, string? check = null)
     {
         var fragment = "v=1";
         if (profileCode is not null) fragment += "&p=" + Strip(profileCode, ProfilePrefix);
         if (invitation is not null) fragment += "&i=" + Strip(invitation, InvitePrefix);
+        if (check is not null)
+        {
+            if (!SpaceKeyCheck.IsWellFormed(check)) throw new FormatException("The check of a space key is 11 characters of base64url.");
+            fragment += "&c=" + check;
+        }
         if (profileCode is null && invitation is null) throw new ArgumentException("A join link needs a profile code or an invitation.");
         var origin = string.IsNullOrWhiteSpace(webBase) ? "aldune://join" : webBase.TrimEnd('/') + "/join";
         return origin + "#" + fragment;

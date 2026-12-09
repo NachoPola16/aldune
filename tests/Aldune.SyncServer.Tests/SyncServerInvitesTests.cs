@@ -179,6 +179,40 @@ public sealed class SyncServerInvitesTests : IDisposable
     }
 
     [Fact]
+    public async Task AMemberCanLeaveItsSpaceWithItsOwnTokenAndNobodyElseLosesAccess()
+    {
+        Start();
+        var (_, ownerToken) = await Redeem(await NewCode("Familia"));
+        using var admin = Client(Admin);
+        var space = (await (await admin.GetAsync("/admin/v1/spaces")).Content.ReadFromJsonAsync<JsonElement>())[0].GetProperty("name").GetString()!;
+        var (_, momToken) = await Redeem(await JoinCode(space, "Mamá"));
+        var (_, dadToken) = await Redeem(await JoinCode(space, "Papá"));
+        using var owner = Client(ownerToken);
+        using var mom = Client(momToken);
+        using var dad = Client(dadToken);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await mom.DeleteAsync("/api/v1/space/membership")).StatusCode);
+
+        // Her token stops working, her entry is gone from the list, and the others and the space are untouched.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await mom.GetAsync("/api/v1/space")).StatusCode);
+        var members = await (await admin.GetAsync($"/admin/v1/spaces/{space}/members")).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.DoesNotContain(members.EnumerateArray(), m => m.GetProperty("label").GetString() == "Mamá");
+        Assert.Contains(members.EnumerateArray(), m => m.GetProperty("label").GetString() == "Papá");
+        Assert.Equal(HttpStatusCode.OK, (await dad.GetAsync("/api/v1/space")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/v1/space")).StatusCode);
+
+        // Leaving twice finds nothing, but only the token of a member can do it: not the owner token of a space, nor a store token.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await mom.DeleteAsync("/api/v1/space/membership")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.DeleteAsync("/api/v1/space/membership")).StatusCode);
+        using var legacy = Client(Legacy);
+        Assert.Equal(HttpStatusCode.NotFound, (await legacy.DeleteAsync("/api/v1/space/membership")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/v1/space")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await legacy.GetAsync("/api/v1/objects")).StatusCode);
+        using var nobody = Client();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await nobody.DeleteAsync("/api/v1/space/membership")).StatusCode);
+    }
+
+    [Fact]
     public async Task OnlyTheAdminTokenAddsPeopleToASpaceAndAnUnknownSpaceIs404()
     {
         Start();

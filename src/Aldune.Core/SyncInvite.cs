@@ -44,6 +44,9 @@ public static class SyncInvite
         }
     }
 
+    /// <summary>How long an invitation to a shared space lasts (a plain invitation keeps the server default, 7 days).</summary>
+    public const int SpaceInviteHours = 24;
+
     /// <summary>
     /// A bare http(s) origin: no user info, path, query or fragment. A shared-space link is only accepted for such a server, so
     /// <c>https://trusted.example@evil.example/</c> cannot make the confirmation show a host the connection does not go to.
@@ -85,15 +88,32 @@ public static class SyncInviteClient
         string adminToken, string? label, CancellationToken ct = default)
     {
         if (!SyncInvite.IsRegisteredSpace(space)) throw new InviteException(InviteFailure.NotSupported);
-        return CreateAsync(http, serverUrl, $"admin/v1/spaces/{space}/invites", adminToken, label, ct);
+        // A link that opens a space is short-lived: it is made to be used at once, and what it grants is worth more than a plain invitation.
+        return CreateAsync(http, serverUrl, $"admin/v1/spaces/{space}/invites", adminToken, label, ct, SyncInvite.SpaceInviteHours);
+    }
+
+    /// <summary>
+    /// Guest side: leaves the space the redeemed token joined, with that same token. For a client that redeemed and then found it cannot
+    /// use the space (a key that does not belong to it): the server then keeps no member nobody can see. <c>false</c> when there was
+    /// nothing to leave (the token is not a member's or is already gone). The invitation itself stays spent.
+    /// </summary>
+    public static async Task<bool> LeaveSpaceAsync(HttpClient http, string serverUrl, string memberToken, CancellationToken ct = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Delete, Endpoint(serverUrl, "api/v1/space/membership"));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", memberToken.Trim());
+        using var response = await Send(http, request, ct);
+        if (response.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Unauthorized) return false;
+        if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests) throw new InviteException(InviteFailure.TooManyAttempts);
+        if (!response.IsSuccessStatusCode) throw new InviteException(InviteFailure.Server);
+        return true;
     }
 
     private static async Task<string> CreateAsync(HttpClient http, string serverUrl, string route, string adminToken, string? label,
-        CancellationToken ct)
+        CancellationToken ct, int? expiresInHours = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint(serverUrl, route))
         {
-            Content = JsonContent.Create(new { label })
+            Content = JsonContent.Create(new { label, expiresInHours })
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", adminToken.Trim());
         using var response = await Send(http, request, ct);
