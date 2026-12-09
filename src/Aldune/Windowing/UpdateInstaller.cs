@@ -70,7 +70,7 @@ internal static class UpdateInstaller
         {
             // Only old ones: a download that is in progress right now is never touched.
             foreach (var folder in Directory.EnumerateDirectories(Path.GetTempPath(), WorkFolderPrefix + "*"))
-                if (DateTime.UtcNow - Directory.GetLastWriteTimeUtc(folder) > TimeSpan.FromHours(1))
+                if (DateTime.UtcNow - Directory.GetLastWriteTimeUtc(folder) > TimeSpan.FromMinutes(15))
                     TryDeleteFolder(folder);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
