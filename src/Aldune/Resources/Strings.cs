@@ -1206,6 +1206,24 @@ public static class Strings
         "In Gestisci note, l’ultima etichetta di ogni riga ora è allineata con la data sopra.",
         "「ノートの管理」で、各行の最後のタグが上の日付と右端でそろうようになりました。",
         "在“管理便笺”中，每行的最后一个标签现在与上方日期右对齐。");
+    public static string WhatsNew363Views => T(
+        "Manage notes and the dock now stay on the same view: opening the window no longer switches the dock to Active, and coming back to Active from Archived or Trash returns to the view you use in the dock (Active or All).",
+        "Gestionar notas y el dock se mantienen en la misma vista: abrir la ventana ya no cambia el dock a Activas, y al volver a Activas desde Archivadas o Papelera se regresa a la vista que usas en el dock (Activas o Todas).",
+        "„Notizen verwalten“ und das Dock bleiben jetzt in derselben Ansicht: Das Öffnen des Fensters schaltet das Dock nicht mehr auf Aktiv, und die Rückkehr zu Aktiv aus Archiv oder Papierkorb führt zu der Ansicht, die du im Dock nutzt (Aktiv oder Alle).",
+        "« Gérer les notes » et le dock restent maintenant sur la même vue : ouvrir la fenêtre ne bascule plus le dock sur Actives, et revenir à Actives depuis Archivées ou la Corbeille ramène à la vue que vous utilisez dans le dock (Actives ou Toutes).",
+        "Gerenciar notas e o dock agora ficam na mesma vista: abrir a janela não muda mais o dock para Ativas, e voltar a Ativas a partir de Arquivadas ou Lixeira retorna à vista que você usa no dock (Ativas ou Todas).",
+        "« Gestisci note » e il dock restano ora sulla stessa vista: aprire la finestra non porta più il dock su Attive, e tornare ad Attive da Archiviate o Cestino riporta alla vista che usi nel dock (Attive o Tutte).",
+        "「ノートの管理」とドックが同じビューを保つようになりました。ウィンドウを開いてもドックが「アクティブ」に切り替わらず、アーカイブやゴミ箱から「アクティブ」に戻ると、ドックで使っているビュー（アクティブまたはすべて）に戻ります。",
+        "“管理便笺”与停靠栏现在保持同一视图：打开窗口不再把停靠栏切换到“活动”，从“已归档”或“回收站”回到“活动”时会回到你在停靠栏中使用的视图（活动或全部）。");
+    public static string WhatsNew363Restart => T(
+        "Updating shows a notice that Aldune is restarting, and confirms the new version when it is back.",
+        "Al actualizar se avisa de que Aldune se reinicia y, al volver, se confirma la nueva versión.",
+        "Beim Aktualisieren erscheint ein Hinweis, dass Aldune neu startet, und nach dem Neustart wird die neue Version bestätigt.",
+        "Pendant la mise à jour, un message indique qu’Aldune redémarre, puis confirme la nouvelle version au retour.",
+        "Ao atualizar, aparece um aviso de que o Aldune está reiniciando e, na volta, a nova versão é confirmada.",
+        "Durante l’aggiornamento compare un avviso che Aldune si sta riavviando e, al ritorno, viene confermata la nuova versione.",
+        "更新時に Aldune が再起動することを知らせ、戻ったら新しいバージョンを確認します。",
+        "更新时会提示 Aldune 正在重新启动，重启后确认新版本。");
     public static string WhatsNew360Spaces => T(
         "Shared spaces: invite people with a link or QR code.",
         "Espacios compartidos: invita a otras personas con un enlace o un QR.",
