@@ -1184,6 +1184,15 @@ public static class Strings
         "Le impostazioni e la finestra dei conflitti si aggiornano in tempo reale quando finisce una sincronizzazione o si scarta un conflitto, e le schede di Gestisci note non cambiano più dimensione.",
         "同期が終わったときや競合を破棄したときに、設定画面と競合ウィンドウがその場で更新され、「ノートの管理」のタブのサイズも変わらなくなりました。",
         "同步结束或放弃冲突时，设置和冲突窗口会即时更新；“管理便笺”的标签页也不再改变大小。");
+    public static string WhatsNew362Align => T(
+        "In Manage notes, the last tag of each row now lines up with the date above it.",
+        "En Gestionar notas, la última etiqueta de cada fila queda ahora alineada con la fecha de encima.",
+        "In „Notizen verwalten“ schließt das letzte Schlagwort jeder Zeile jetzt bündig mit dem Datum darüber ab.",
+        "Dans « Gérer les notes », la dernière étiquette de chaque ligne s’aligne désormais avec la date au-dessus.",
+        "Em Gerenciar notas, a última etiqueta de cada linha agora fica alinhada com a data acima.",
+        "In Gestisci note, l’ultima etichetta di ogni riga ora è allineata con la data sopra.",
+        "「ノートの管理」で、各行の最後のタグが上の日付と右端でそろうようになりました。",
+        "在“管理便笺”中，每行的最后一个标签现在与上方日期右对齐。");
     public static string WhatsNew360Spaces => T(
         "Shared spaces: invite people with a link or QR code.",
         "Espacios compartidos: invita a otras personas con un enlace o un QR.",
