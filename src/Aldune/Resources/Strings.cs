@@ -1177,6 +1177,15 @@ public static class Strings
         "ノートの完了済みタスクに適用される端末設定を確認できます。",
         "查看便笺的已完成任务所用的设备设置。");
 
+    public static string WhatsNew360Links => T(
+        "Web links in a note open with a button that names the site (Ctrl+click still works), and a long web address in a task now wraps instead of jumping to the next line.",
+        "Los enlaces web de una nota se abren con un botón que nombra el sitio (Ctrl+clic sigue funcionando), y una dirección web larga en una tarea ya se parte en vez de saltar a la línea siguiente.",
+        "Weblinks in einer Notiz öffnen sich mit einer Schaltfläche, die die Seite nennt (Strg+Klick funktioniert weiter), und eine lange Webadresse in einer Aufgabe wird jetzt umgebrochen, statt in die nächste Zeile zu springen.",
+        "Les liens web d’une note s’ouvrent avec un bouton qui nomme le site (Ctrl+clic fonctionne toujours), et une longue adresse web dans une tâche passe maintenant à la ligne au lieu de sauter à la suivante.",
+        "Os links da web numa nota abrem com um botão que indica o site (Ctrl+clique continua a funcionar), e um endereço web longo numa tarefa agora quebra em vez de saltar para a linha seguinte.",
+        "I link web in una nota si aprono con un pulsante che indica il sito (Ctrl+clic continua a funzionare), e un indirizzo web lungo in un’attività ora va a capo invece di saltare alla riga successiva.",
+        "メモ内のWebリンクは、サイト名が表示されるボタンで開けるようになりました（Ctrl+クリックも引き続き使えます）。タスク内の長いWebアドレスは、次の行に飛ばずに折り返されます。",
+        "便笺中的网页链接现在可以用显示站点名称的按钮打开（仍可使用 Ctrl+单击），任务中的长网址也会自动换行，而不是整体跳到下一行。");
     public static string WhatsNew360Update => T(
         "Update Aldune from the notice itself: one button downloads, checks and installs the new version.",
         "Actualiza Aldune desde el propio aviso: un botón descarga, comprueba e instala la versión nueva.",
@@ -1442,6 +1451,10 @@ public static class Strings
     // Shown as a tooltip while Ctrl is held over a link in a note, so the person sees where Ctrl+click goes before it opens (as the Open link chip does on Android).
     public static string OpenLinkHostHint(string host) => T($"Ctrl+click to open {host}", $"Ctrl+clic para abrir {host}", $"Strg+Klick öffnet {host}", $"Ctrl+clic pour ouvrir {host}",
         $"Ctrl+clique para abrir {host}", $"Ctrl+clic per aprire {host}", $"Ctrl+クリックで {host} を開く", $"Ctrl+单击打开 {host}");
+    // The button that appears while the caret is inside a web link in a note (as the Open link chip does on Android): the host is part of the label so
+    // the person sees where it goes. Ctrl+click still works too.
+    public static string OpenLinkHost(string host) => T($"Open {host}", $"Abrir {host}", $"{host} öffnen", $"Ouvrir {host}",
+        $"Abrir {host}", $"Apri {host}", $"{host} を開く", $"打开 {host}");
     public static string QuickFindCopyFailed => T("Could not copy: another program is using the clipboard.", "No se pudo copiar: otro programa está usando el portapapeles.",
         "Kopieren nicht möglich: Ein anderes Programm verwendet die Zwischenablage.",
         "Copie impossible : un autre programme utilise le presse-papiers.",
