@@ -170,7 +170,7 @@
                                     BorderThickness="1.5" Background="Transparent"
                                     VerticalAlignment="Center">
                                 <Grid>
-                                    <TextBlock x:Name="Tick" Text="&#x2713;" FontSize="12"
+                                    <TextBlock x:Name="Tick" Text="&#x2713;" FontSize="{DynamicResource AlduneTextCaption}"
                                                FontWeight="Bold" Foreground="{TemplateBinding Background}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Visibility="Collapsed" />
@@ -193,6 +193,9 @@
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Box" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

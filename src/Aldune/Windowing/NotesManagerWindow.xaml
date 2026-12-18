@@ -186,58 +186,6 @@
         <!-- La barra de scroll fina y oscura vive ahora en App.xaml, para no repetirla en cada
              ventana que necesite scroll. -->
 
-        <!-- Las casillas por defecto de WPF son un cuadrado claro con borde fino de otra epoca:
-             sobre las filas de color y sobre el fondo oscuro cantan. Esta hereda Foreground, asi
-             que la misma plantilla sirve para las filas (tinta sobre pastel) y para las de chrome
-             (gris claro sobre fondo oscuro) sin duplicarla. -->
-        <Style x:Key="AppCheckBoxStyle" TargetType="CheckBox">
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FocusVisualStyle" Value="{StaticResource AlduneFocusVisual}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <StackPanel Orientation="Horizontal" Background="Transparent">
-                            <Border x:Name="Box" Width="17" Height="17" CornerRadius="{DynamicResource AlduneRadius4}"
-                                    BorderBrush="{TemplateBinding Foreground}"
-                                    BorderThickness="1.5"
-                                    Background="Transparent"
-                                    VerticalAlignment="Center">
-                                <Grid>
-                                    <!-- Marca y guion comparten sitio: uno u otro, nunca los dos. -->
-                                    <TextBlock x:Name="Tick" Text="&#x2713;" FontSize="{DynamicResource AlduneTextCaption}"
-                                               FontWeight="Bold"
-                                               Foreground="{TemplateBinding Background}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                               Visibility="Collapsed" />
-                                    <Border x:Name="Dash" Width="9" Height="2" CornerRadius="1"
-                                            Background="{TemplateBinding Background}"
-                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Visibility="Collapsed" />
-                                </Grid>
-                            </Border>
-                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
-                                <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
-                            </Trigger>
-                            <!-- Indeterminada: guion, no marca. Es lo que dice "algunas, no todas". -->
-                            <Trigger Property="IsChecked" Value="{x:Null}">
-                                <Setter TargetName="Box" Property="Background" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
-                                <Setter TargetName="Dash" Property="Visibility" Value="Visible" />
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Box" Property="BorderThickness" Value="2" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.4" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
 
         <!-- Filtros como control segmentado: cuatro opciones excluyentes de un mismo eje se leen
              mejor juntas en una pastilla que como cuatro botones sueltos. -->
