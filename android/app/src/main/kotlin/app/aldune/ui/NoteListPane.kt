@@ -264,6 +264,11 @@ fun NoteListPane(
         }
     }
 
+    // Notices raised by the editor (archive or trash from inside a note): shown here, with the same «Undo» as the list's own actions.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        viewModel.notices.collect { notice -> announce(notice.message) { viewModel.setState(notice.noteId, notice.restoreTo) } }
+    }
+
     // A phone on its side with the keyboard up (typing a search, or a note beside the list) leaves the results no height at all: the state tabs
     // and the tag chips step aside until the keyboard goes, so the search box has its results under it.
     val tight = LocalConfiguration.current.screenHeightDp < 480 && imeVisible()

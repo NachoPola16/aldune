@@ -29,6 +29,7 @@ import app.aldune.domain.NoteListing
 import app.aldune.text.AndroidReleaseUpdate
 import app.aldune.text.NoteColorAssigner
 import app.aldune.text.NoteColorAssignment
+import app.aldune.domain.EmptyNoteDiscard
 import app.aldune.domain.NoteResult
 import app.aldune.domain.NoteService
 import app.aldune.domain.SharedNote
@@ -73,7 +74,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -419,6 +422,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     private class Draft(var noteId: String?, var lastSaved: String, var latest: String) {
         var pending: Job? = null
+
+        /** The note was created from this draft (a new note), as opposed to an existing one opened for editing: only those can be discarded when left empty. */
+        var created = false
     }
 
     private val drafts = HashMap<String, Draft>()
@@ -496,15 +502,47 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
      * Al salir de la nota: guarda ya lo escrito y deja una versión del texto final en el historial (además de las de cada 5 minutos de edición).
      * Rotar la pantalla también pasa por aquí; no importa, dos copias iguales seguidas no se guardan.
      */
-    fun closeNote(key: String) {
+    fun closeNote(key: String, leaving: Boolean = false) {
         val draft = drafts[key]
         draft?.pending?.cancel()
         val id = idOf(key)
         viewModelScope.launch(Dispatchers.IO) {
             draft?.let { persist(it) }
+            // Only when really leaving (not on a rotation, which also disposes the editor): a new note left without a single character
+            // does not stay behind as an empty row.
+            if (leaving && draft != null && discardIfEmpty(key, draft)) return@launch
             service?.recordVersion(draft?.noteId ?: id)
         }
     }
+
+    /** Applies [EmptyNoteDiscard] to the note a draft created. Returns `true` if the note is gone (deleted or trashed). */
+    private suspend fun discardIfEmpty(key: String, draft: Draft): Boolean = io.withLock {
+        val id = draft.noteId ?: return@withLock false
+        val note = service?.get(id) ?: return@withLock false
+        // «Synced» = some profile holds a base for it (the list shows the same fact as its sync signal). Android has no linked files.
+        val wasSynced = _sync.value?.bases?.value?.containsKey(id) == true
+        val action = EmptyNoteDiscard.decide(note, isFresh = draft.created, isLinked = false, wasSynced = wasSynced)
+        if (action == EmptyNoteDiscard.Action.KEEP) return@withLock false
+        // A deletion goes through the trash and then «delete forever», the very path of the trash view, so the tombstone is recorded alike.
+        service?.trash(id)
+        if (action == EmptyNoteDiscard.Action.DELETE) service?.deleteForever(id)
+        // The draft pointed at a note that no longer exists: a later edit of the same key must start a new one.
+        drafts.remove(key)
+        aliases.remove(key)
+        ready?.reminders?.reconcile()
+        refreshLocked()
+        syncEvent(SyncEvent.LocalChange)
+        widgetChanged()
+        true
+    }
+
+    /** A notice with an «Undo» that the list shows (the editor cannot: it is closing). It waits in the channel until the list is on screen. */
+    class UndoNotice(val message: String, val noteId: String, val restoreTo: NoteState)
+
+    private val _notices = kotlinx.coroutines.channels.Channel<UndoNotice>(kotlinx.coroutines.channels.Channel.BUFFERED)
+    val notices: Flow<UndoNotice> = _notices.receiveAsFlow()
+
+    fun notify(notice: UndoNotice) { _notices.trySend(notice) }
 
     /** Mueve una etiqueta una posición en el orden propio (arriba = -1). El orden se guarda en este dispositivo y se refresca la lista. */
     fun moveTag(tag: String, delta: Int) {
@@ -591,7 +629,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             if (id == null) {
                 // A note typed while a tag is open belongs to that tag (Windows does the same); in the archive or trash it does not.
                 val viewTag = (_state.value as? UiState.Ready)?.takeIf { it.filter == NoteState.ACTIVE }?.tag
-                if (text.isNotEmpty()) (service?.create(text, color = previewColor, settings = newNoteColors(), viewTag = viewTag, tags = listOfNotNull(viewTag)) as? NoteResult.Ok)?.let { draft.noteId = it.value.id; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
+                if (text.isNotEmpty()) (service?.create(text, color = previewColor, settings = newNoteColors(), viewTag = viewTag, tags = listOfNotNull(viewTag)) as? NoteResult.Ok)?.let { draft.noteId = it.value.id; draft.created = true; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
             } else if (service?.edit(id, text) is NoteResult.Ok) {
                 draft.lastSaved = text
             }
@@ -856,6 +894,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     class NoteOptions(
         val noteId: String, val color: String, val tags: List<String>, val isProtected: Boolean, val protectedTitle: String? = null,
         val pinnedToTop: Boolean = false, val completedTasks: Int = 0, val completedTasksDelay: Int = 0,
+        val state: NoteState = NoteState.ACTIVE,
     )
 
     /**
@@ -869,7 +908,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         }
         io.withLock {
             val id = idOf(key).ifEmpty { return@withLock null }
-            service?.get(id)?.let { NoteOptions(id, it.color, it.tags, it.isProtected, it.protectedTitle, it.pinnedToTop, it.completedTasks, it.completedTasksDelay) }
+            service?.get(id)?.let { NoteOptions(id, it.color, it.tags, it.isProtected, it.protectedTitle, it.pinnedToTop, it.completedTasks, it.completedTasksDelay, it.state) }
         }
     }
 

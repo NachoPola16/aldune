@@ -365,22 +365,17 @@ private fun CollapsibleSection(
 @Composable
 private fun Swatch(hex: String, selected: Boolean, onClick: () -> Unit) {
     val ring = MaterialTheme.colorScheme.primary
-    // El nombre del color («Amarillo»), no su código: con TalkBack «#EBD38B» no dice nada.
-    val name = ColorNames.of(hex)?.let { stringResource(colorNameRes(it)) } ?: hex
+    // colorChoice goes first: the touch target is 48 dp (the 40 dp circle stays centred in it) and it carries the spoken colour name
+    // («Amarillo», not «#EBD38B»: with TalkBack the code says nothing) and the radio role.
     Row(
         Modifier
+            .colorChoice(hex, selected, onClick)
             .size(40.dp)
             .clip(CircleShape)
             .background(noteFace(hex))
             // A thin outline: in the dark themes several note colours are almost the same grey and nearly the sheet's own colour.
             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), CircleShape)
-            .then(if (selected) Modifier.drawBehind { drawCircle(ring, radius = size.minDimension / 2 - 2.dp.toPx(), style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx())) } else Modifier)
-            .clickable(onClick = onClick)
-            .semantics {
-                contentDescription = name
-                this.selected = selected
-                role = Role.RadioButton
-            },
+            .then(if (selected) Modifier.drawBehind { drawCircle(ring, radius = size.minDimension / 2 - 2.dp.toPx(), style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx())) } else Modifier),
     ) {}
 }
 

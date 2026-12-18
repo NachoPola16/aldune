@@ -400,13 +400,15 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     // en el ViewModel y el editor nuevo la recoge.
     DisposableEffect(key) {
         onDispose {
-            viewModel.closeNote(key)
+            viewModel.closeNote(key, leaving = context.findActivity()?.isChangingConfigurations != true)
             if (context.findActivity()?.isChangingConfigurations != true) viewModel.lockProtected(key)
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.flushAll() }
 
     val toggleTaskLabel = stringResource(R.string.edit_toggle_task)
+    val archivedMsg = stringResource(R.string.note_archived)
+    val trashedMsg = stringResource(R.string.note_trashed)
 
     fun text() = state.text.toString()
 
@@ -461,6 +463,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     }
 
     val slack = with(LocalDensity.current) { 12.dp.toPx() }
+    val minTouch = with(LocalDensity.current) { 48.dp.toPx() }
 
     val haptic = LocalHapticFeedback.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -607,7 +610,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
         withFrameNanos { }
         // El diseño es del texto que se ve; con tareas ocultas hay que buscar la casilla ahí y luego pasar su posición al texto real.
         val shown = StringBuilder(text()).also { sb -> for (span in hiddenSpans.asReversed()) sb.delete(span.start, span.end) }.toString()
-        toggleCheckboxAtTap(shown, layout?.invoke(), position, slack)?.let { toggleTask(HiddenTasks.toRaw(it, hiddenSpans), keepCaretPosition = false) }
+        toggleCheckboxAtTap(shown, layout?.invoke(), position, slack, minTouch)?.let { toggleTask(HiddenTasks.toRaw(it, hiddenSpans), keepCaretPosition = false) }
         tap = null
     }
 
@@ -778,11 +781,11 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                     }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.archive)) },
-                        onClick = { topMenu = false; scope.launch { viewModel.noteOptions(key)?.let { viewModel.archive(it.noteId); onBack() } } },
+                        onClick = { topMenu = false; scope.launch { viewModel.noteOptions(key)?.let { viewModel.archive(it.noteId); viewModel.notify(NotesViewModel.UndoNotice(archivedMsg, it.noteId, it.state)); onBack() } } },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.move_to_trash)) },
-                        onClick = { topMenu = false; scope.launch { viewModel.noteOptions(key)?.let { viewModel.trash(it.noteId); onBack() } } },
+                        onClick = { topMenu = false; scope.launch { viewModel.noteOptions(key)?.let { viewModel.trash(it.noteId); viewModel.notify(NotesViewModel.UndoNotice(trashedMsg, it.noteId, it.state)); onBack() } } },
                     )
                     if (!protectedNote || unlocked) {
                         HorizontalDivider()
@@ -919,7 +922,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
         // The pointer position is relative to the visible field; the text layout is not scrolled, so the field's scroll is added (as the task
         // drag does). Without it, in a long scrolled list a tap resolved to a row `scroll` pixels higher up.
         fun checkboxAt(position: Offset): Int? =
-            toggleCheckboxAtTap(shownText(), layout?.invoke(), position.copy(y = position.y + fieldScroll.value), slack)?.let { HiddenTasks.toRaw(it, hiddenSpans) }
+            toggleCheckboxAtTap(shownText(), layout?.invoke(), position.copy(y = position.y + fieldScroll.value), slack, minTouch)?.let { HiddenTasks.toRaw(it, hiddenSpans) }
         // `pointerInput(key)` conserva su primera lambda mientras `key` no cambie: sin esto leería los `hiddenSpans` de la primera composición,
         // y al ocultarse una tarea hecha el texto que se ve ya no coincidiría con el diseño (tocar mal una casilla, o un índice fuera de rango).
         val currentCheckboxAt = rememberUpdatedState<(Offset) -> Int?> { checkboxAt(it) }
@@ -1136,22 +1139,27 @@ internal fun plainLineWraps(layout: TextLayoutResult): Boolean {
     return false
 }
 
-internal fun toggleCheckboxAtTap(text: String, layout: TextLayoutResult?, position: Offset, slack: Float): Int? {
+internal fun toggleCheckboxAtTap(text: String, layout: TextLayoutResult?, position: Offset, slack: Float, minWidth: Float = 0f): Int? {
     layout ?: return null
     if (text.isEmpty()) return null
-    val offset = layout.getOffsetForPosition(position)
     val line = layout.getLineForVerticalPosition(position.y)
     if (position.y < layout.getLineTop(line) || position.y > layout.getLineBottom(line)) return null
-    for (candidate in intArrayOf(offset, offset - 1, offset - 2)) {
-        if (candidate !in text.indices || candidate < layout.getLineStart(line) || candidate >= layout.getLineEnd(line)) continue
-        if (TaskLines.toggleCheckboxAt(text, candidate) == null) continue
-        val box = layout.getBoundingBox(candidate)
-        // Up to the start of the next visible character (the task text) when it is on the same line; otherwise the usual slack.
-        val textStart = if (candidate + 1 < layout.getLineEnd(line)) layout.getBoundingBox(candidate + 1).right else box.right + slack
-        val right = maxOf(box.right + slack / 2, textStart)
-        if (position.x <= right) return candidate
-    }
-    return null
+    val start = layout.getLineStart(line)
+    val end = minOf(layout.getLineEnd(line), text.length)
+    // The box is the first visible character of its line (after the indentation). Finding it from the line, and not from the character under
+    // the finger, lets everything left of it (the margin and the indentation, where a thumb lands) count, however far the tap is.
+    var glyph = start
+    while (glyph < end && (text[glyph] == ' ' || text[glyph] == '\t')) glyph++
+    if (glyph >= end || TaskLines.toggleCheckboxAt(text, glyph) == null) return null
+    val box = layout.getBoundingBox(glyph)
+    val hasText = text.substring(glyph + 1, end).isNotBlank()
+    // Up to the start of the next visible character (the task text) when it is on the same line; otherwise the usual slack.
+    val textStart = if (glyph + 1 < end) layout.getBoundingBox(glyph + 1).right else box.right + slack
+    var right = maxOf(box.right + slack / 2, textStart)
+    // A task without text has nothing to hit by mistake to the right of the box: there the target grows to the touch minimum (48 dp).
+    // With text it must stop where the text begins, or tapping the task's words would tick it.
+    if (!hasText) right = maxOf(right, box.left + minWidth)
+    return if (position.x <= right) glyph else null
 }
 
 /**
@@ -1172,9 +1180,9 @@ private fun EditBar(
     onRedo: () -> Unit,
     inline: Boolean = false,
 ) {
-    // Not inline: five 48 dp buttons spread edge to edge, with the glyph of the first and the last about where the text of the note starts and ends
+    // Always 48 dp wide (the touch minimum; inline used 44). Not inline: five 48 dp buttons spread edge to edge, with the glyph of the first and the last about where the text of the note starts and ends
     // (16 dp). Evenly spaced 64 dp buttons left the outer icons about 38 dp from the edges, out of line with the text above them.
-    val width = if (inline) 44.dp else 48.dp
+    val width = 48.dp
     // In a wide pane (the tablet's editor next to the list) the capped bar sat against the left edge with empty space to its right: it is centred.
     Box(if (inline) Modifier else Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
     Row(

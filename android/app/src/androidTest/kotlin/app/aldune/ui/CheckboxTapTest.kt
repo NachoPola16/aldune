@@ -49,4 +49,21 @@ class CheckboxTapTest {
         val box = layout.getBoundingBox(second)
         assertEquals(second, toggleCheckboxAtTap(text, layout, Offset(box.center.x, (box.top + box.bottom) / 2), 8f))
     }
+
+    @Test fun anEmptyTaskGrowsToTheTouchMinimumAndAnIndentedOneIsHitFromTheMargin() {
+        val sample = "  ☐ tarea\n☐ "
+        lateinit var layout: TextLayoutResult
+        rule.setContent {
+            val measurer = rememberTextMeasurer()
+            layout = measurer.measure(sample, TextStyle(fontSize = 18.sp))
+            Text("")
+        }
+        rule.waitForIdle()
+        val first = layout.getBoundingBox(2)
+        assertEquals(2, toggleCheckboxAtTap(sample, layout, Offset(-40f, (first.top + first.bottom) / 2), 8f, 120f))
+        val second = sample.indexOf('\n') + 1
+        val box = layout.getBoundingBox(second)
+        val y = (box.top + box.bottom) / 2
+        assertEquals(second, toggleCheckboxAtTap(sample, layout, Offset(box.left + 100f, y), 8f, 120f))
+    }
 }
