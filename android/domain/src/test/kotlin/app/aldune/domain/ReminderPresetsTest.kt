@@ -1,10 +1,12 @@
 package app.aldune.domain
 
 import java.time.Duration
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class ReminderPresetsTest {
     private val madrid = ZoneId.of("Europe/Madrid")
@@ -74,5 +76,48 @@ class ReminderPresetsTest {
     fun `dentro de una hora son 60 minutos reales aunque cruce el cambio de hora`() {
         val now = at("2026-03-29T01:30:00")
         assertEquals(Duration.ofHours(1), Duration.between(now, ReminderPresets.inOneHour(now)))
+    }
+
+    // Mirrors ReminderPresetsTests.cs (2026-01-02 is a Friday, 01-03 a Saturday, 01-04 a Sunday).
+
+    @Test
+    fun `dentro de 15 minutos es now mas quince`() {
+        assertEquals(at("2026-09-11T15:45:00"), ReminderPresets.inFifteenMinutes(at("2026-09-11T15:30:00")))
+    }
+
+    @Test
+    fun `el fin de semana es la proxima manana de fin de semana aun por delante`() {
+        val cases = listOf(
+            "2026-01-02T18:00:00" to "2026-01-03T10:00:00", // Friday evening -> Saturday 10:00
+            "2026-01-03T09:00:00" to "2026-01-03T10:00:00", // Saturday before ten -> that morning
+            "2026-01-03T10:00:00" to "2026-01-04T10:00:00", // Saturday from ten on -> Sunday
+            "2026-01-04T09:00:00" to "2026-01-04T10:00:00", // Sunday before ten -> that morning
+            "2026-01-04T12:00:00" to "2026-01-10T10:00:00", // Sunday afternoon -> next Saturday
+            "2026-01-05T08:00:00" to "2026-01-10T10:00:00", // Monday -> Saturday
+        )
+        for ((now, expected) in cases) assertEquals(at(expected), ReminderPresets.thisWeekend(at(now)), now)
+    }
+
+    @Test
+    fun `a una hora en un dia futuro es ese dia a esa hora`() {
+        assertEquals(at("2026-01-05T13:00:00"), ReminderPresets.atHour(LocalDate.of(2026, 1, 5), 13, at("2026-01-02T18:00:00")))
+    }
+
+    @Test
+    fun `a una hora hoy con la hora por delante es hoy y si ya paso es manana`() {
+        val now = at("2026-01-02T12:30:00")
+        val today = LocalDate.of(2026, 1, 2)
+        assertEquals(at("2026-01-02T18:00:00"), ReminderPresets.atHour(today, 18, now))
+        assertEquals(at("2026-01-03T09:00:00"), ReminderPresets.atHour(today, 9, now))
+    }
+
+    @Test
+    fun `a una hora en un dia pasado es nulo`() {
+        assertNull(ReminderPresets.atHour(LocalDate.of(2026, 1, 1), 18, at("2026-01-02T12:00:00")))
+    }
+
+    @Test
+    fun `las horas rapidas son 9 13 18 y 21`() {
+        assertEquals(listOf(9, 13, 18, 21), ReminderPresets.QUICK_HOURS)
     }
 }

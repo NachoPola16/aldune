@@ -69,7 +69,10 @@ import app.aldune.domain.SoundEvent
 import app.aldune.domain.TypingThrottle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -155,6 +158,7 @@ import app.aldune.text.TaskLines
 import app.aldune.text.TaskLists
 import app.aldune.text.TextAndCaret
 import app.aldune.text.TextSelection
+import app.aldune.domain.SaveIndicator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -329,6 +333,16 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     LaunchedEffect(key) {
         viewModel.deletedNotes.collect { gone -> if (gone == key) onBack() }
     }
+    // Autosave feedback: a check that appears once a save completes and fades, and an error that stays until a save works. Typing hides the check
+    // (see SaveIndicator), so nothing flickers while the person writes.
+    var saveState by remember(key) { mutableStateOf(SaveIndicator.State.HIDDEN) }
+    LaunchedEffect(key) {
+        viewModel.saveResults.collect { if (it.key == key) saveState = SaveIndicator.next(saveState, if (it.ok) SaveIndicator.Event.SAVED else SaveIndicator.Event.FAILED) }
+    }
+    LaunchedEffect(saveState) {
+        if (saveState == SaveIndicator.State.SAVED) { delay(2000); saveState = SaveIndicator.next(saveState, SaveIndicator.Event.FADED) }
+    }
+    var reminderNoteId by remember(key) { mutableStateOf<String?>(null) }
     // Conflicto de sync de esta nota: la franja con la otra versión. Se vuelve a leer al cargar y cuando la sync lo añade o lo quita.
     var conflict by remember(key) { mutableStateOf<NotesViewModel.ConflictView?>(null) }
     var otherLines by remember(key) { mutableStateOf<List<DiffLine>?>(null) }
@@ -374,6 +388,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
             // Una nota protegida se vacía al bloquearse: eso no es borrar, y `unlocked` ya está bajado cuando ocurre.
             else if (TypingThrottle.isDeleting(previous, it) && (!protectedNote || unlocked)) viewModel.playSound(SoundEvent.TEXT_DELETED)
             previous = it
+            saveState = SaveIndicator.next(saveState, SaveIndicator.Event.EDITED)
             // El texto de una protegida abierta no pasa por los borradores: va a su sesión. Bloqueada, no se guarda nada.
             if (!protectedNote) viewModel.updateDraft(key, it) else if (unlocked) viewModel.updateProtectedText(key, it)
         }
@@ -723,6 +738,16 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                     style = MaterialTheme.typography.labelMedium, color = muted,
                 )
             }
+            // A fixed 24 dp slot, so the title does not change width when the mark comes and goes. The error is spelled out below the bar.
+            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                androidx.compose.animation.AnimatedVisibility(saveState != SaveIndicator.State.HIDDEN, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                    if (saveState == SaveIndicator.State.FAILED) {
+                        Icon(Icons.Default.Warning, contentDescription = stringResource(R.string.save_state_failed), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
+                    } else {
+                        Icon(Icons.Default.Check, contentDescription = stringResource(R.string.save_state_saved), Modifier.size(16.dp), tint = muted)
+                    }
+                }
+            }
             // Cuántas tareas van hechas: se ve sin recorrer la lista. Solo si la nota tiene tareas.
             val progress = TaskLines.count(state.text.toString())
             if (progress.total > 0 && !protectedNote) {
@@ -742,6 +767,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                     onIndent = ::indent,
                     canUndo = editedUndo.canUndo, canRedo = editedUndo.canRedo,
                     onUndo = { editedUndo.undo() }, onRedo = { editedUndo.redo() },
+                    onReminder = { scope.launch { reminderNoteId = viewModel.noteOptions(key)?.noteId } }, reminderEnabled = loaded,
                     inline = true,
                 )
             }
@@ -804,6 +830,13 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                 }
             }
         }
+        if (saveState == SaveIndicator.State.FAILED) {
+            Text(
+                stringResource(R.string.save_state_failed), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
+            )
+        }
+        reminderNoteId?.let { ReminderSheet(it, viewModel, onClose = { reminderNoteId = null }) }
         if (doneRuleOpen) {
             DoneTasksRuleDialog(
                 doneTasksPolicy, doneTasksDelay, settings, onDismiss = { doneRuleOpen = false },
@@ -1101,6 +1134,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                 onIndent = ::indent,
                 canUndo = editedUndo.canUndo, canRedo = editedUndo.canRedo,
                 onUndo = { editedUndo.undo() }, onRedo = { editedUndo.redo() },
+                onReminder = { scope.launch { reminderNoteId = viewModel.noteOptions(key)?.noteId } }, reminderEnabled = loaded,
             )
         }
     }
@@ -1178,6 +1212,8 @@ private fun EditBar(
     canRedo: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
+    onReminder: () -> Unit,
+    reminderEnabled: Boolean,
     inline: Boolean = false,
 ) {
     // Always 48 dp wide (the touch minimum; inline used 44). Not inline: five 48 dp buttons spread edge to edge, with the glyph of the first and the last about where the text of the note starts and ends
@@ -1194,6 +1230,7 @@ private fun EditBar(
         BarButton(EditorIcons.Indent, stringResource(R.string.edit_indent), onIndent, onLongClick = onOutdent, longClickLabel = stringResource(R.string.edit_outdent), width = width)
         BarButton(EditorIcons.Undo, stringResource(R.string.edit_undo), onUndo, canUndo, width = width)
         BarButton(EditorIcons.Redo, stringResource(R.string.edit_redo), onRedo, canRedo, width = width)
+        BarButton(Icons.Default.Notifications, stringResource(R.string.reminder_title), onReminder, reminderEnabled, width = width)
     }
     }
 }

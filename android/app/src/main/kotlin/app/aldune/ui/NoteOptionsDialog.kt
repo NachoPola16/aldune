@@ -234,13 +234,14 @@ fun NoteOptionsDialog(
                     TextButton(onClick = ::addTag, enabled = draft.isNotBlank()) { Text(stringResource(R.string.add_tag)) }
                 }
                 }
-                // El resumen se relee al plegar: dentro de la sección el recordatorio se pone y se quita, y plegada tiene que decir lo que hay ahora.
-                var reminderTick by remember { mutableIntStateOf(0) }
-                val due by produceState<java.time.Instant?>(null, reminderTick) { value = viewModel.reminderFor(initial.noteId) }
+                // One place for reminders: this row only shows what is set and opens the same sheet as the editor's bell and the list menu.
+                var reminderOpen by remember { mutableStateOf(false) }
+                val due by produceState<java.time.Instant?>(null, reminderOpen) { value = viewModel.reminderFor(initial.noteId) }
                 val reminderSummary = due?.let { reminderText(ReminderLabel.of(it, java.time.Instant.now(), java.time.ZoneId.systemDefault())) }
-                CollapsibleSection(stringResource(R.string.reminder_title), startOpen = false, summary = reminderSummary, onToggle = { reminderTick++ }) {
-                    ReminderSection(initial.noteId, viewModel)
+                TextButton(onClick = { reminderOpen = true }, Modifier.alignWithHeadings()) {
+                    Text(if (reminderSummary != null) "${stringResource(R.string.reminder_title)}: $reminderSummary" else stringResource(R.string.reminder_title))
                 }
+                if (reminderOpen) ReminderSheet(initial.noteId, viewModel, onClose = { reminderOpen = false })
                 TextButton(onClick = { pinned = !pinned; viewModel.setPinned(initial.noteId, pinned) }, Modifier.alignWithHeadings()) {
                     Text(stringResource(if (pinned) R.string.note_unpin else R.string.note_pin))
                 }

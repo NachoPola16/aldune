@@ -420,7 +420,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     // Viven aquí y no en el panel del editor: el panel se destruye al volver a la lista o al rotar, y un guardado a medias no puede
     // cancelarse con él (duplicaría la nota nueva). Una nota nueva no existe hasta que se escribe su primer carácter.
 
-    private class Draft(var noteId: String?, var lastSaved: String, var latest: String) {
+    private class Draft(val key: String, var noteId: String?, var lastSaved: String, var latest: String) {
         var pending: Job? = null
 
         /** The note was created from this draft (a new note), as opposed to an existing one opened for editing: only those can be discarded when left empty. */
@@ -429,6 +429,12 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     private val drafts = HashMap<String, Draft>()
 
+    /** The outcome of one autosave of the note opened under [key] (its id, or "" for a new note), so the editor can show «Saved» or an error. */
+    data class SaveResult(val key: String, val ok: Boolean)
+
+    private val _saveResults = MutableSharedFlow<SaveResult>(extraBufferCapacity = 16)
+    val saveResults: SharedFlow<SaveResult> = _saveResults
+
     /** Abre el borrador de [key] (el id de una nota, o "" para una nota nueva) y devuelve su texto actual. */
     suspend fun openDraft(key: String): String = withContext(Dispatchers.IO) {
         io.withLock {
@@ -436,7 +442,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             // creó la nota) en vez de abrir uno en blanco. Para empezar otra nota nueva de verdad está [startNewNote].
             if (key.isEmpty()) drafts[key]?.let { return@withLock it.latest }
             val text = if (key.isEmpty()) "" else service?.get(key)?.text ?: ""
-            drafts[key] = Draft(key.ifEmpty { null }, text, text)
+            drafts[key] = Draft(key, key.ifEmpty { null }, text, text)
             aliases.remove(key)
             text
         }
@@ -629,9 +635,17 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             if (id == null) {
                 // A note typed while a tag is open belongs to that tag (Windows does the same); in the archive or trash it does not.
                 val viewTag = (_state.value as? UiState.Ready)?.takeIf { it.filter == NoteState.ACTIVE }?.tag
-                if (text.isNotEmpty()) (service?.create(text, color = previewColor, settings = newNoteColors(), viewTag = viewTag, tags = listOfNotNull(viewTag)) as? NoteResult.Ok)?.let { draft.noteId = it.value.id; draft.created = true; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
+                if (text.isNotEmpty()) {
+                    val created = (service?.create(text, color = previewColor, settings = newNoteColors(), viewTag = viewTag, tags = listOfNotNull(viewTag)) as? NoteResult.Ok)
+                    created?.let { draft.noteId = it.value.id; draft.created = true; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
+                    _saveResults.tryEmit(SaveResult(draft.key, created != null))
+                }
             } else if (service?.edit(id, text) is NoteResult.Ok) {
                 draft.lastSaved = text
+                _saveResults.tryEmit(SaveResult(draft.key, true))
+            } else {
+                // The text stays in memory (draft.latest) and the next pause tries again; the editor must say it is not on disk yet.
+                _saveResults.tryEmit(SaveResult(draft.key, false))
             }
             refreshLocked()
             syncEvent(SyncEvent.LocalChange)
@@ -736,6 +750,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             when (result) {
                 is ProtectionResult.Ok -> {
                     session.lastSaved = text
+                    _saveResults.tryEmit(SaveResult(id, true))
                     refreshLocked()
                     syncEvent(SyncEvent.LocalChange)
                     widgetChanged()

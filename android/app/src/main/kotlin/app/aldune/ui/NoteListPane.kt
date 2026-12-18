@@ -30,6 +30,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.zIndex
+import app.aldune.domain.ListNotice
 import app.aldune.domain.ReorderPlan
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -257,7 +258,8 @@ fun NoteListPane(
         calmUntil = System.currentTimeMillis() + MENU_CALM_MS
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            if (snackbar.showSnackbar(message, undoLabel, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
+            // Long (10 s), like the desktop's 8 s undo toast: 4 s is too short to read and reach Undo.
+            if (snackbar.showSnackbar(message, undoLabel, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
                 calmUntil = System.currentTimeMillis() + MENU_CALM_MS
                 undo()
             }
@@ -345,7 +347,6 @@ fun NoteListPane(
                     SharedSpaces.visibleTags(TagOrder.groupOrder(TagOrder.apply(state.allTags, custom), custom), spaces)
                 },
             )
-            if (state.orphans.isNotEmpty()) OrphanConflictsBanner(state.orphans.size) { showOrphans = true }
             // Una versión nueva de Android en GitHub (una vez al día, desactivable en Ajustes → General): solo avisa y abre la página.
             val pendingUpdate by viewModel.update.collectAsStateWithLifecycle()
             androidx.compose.runtime.LaunchedEffect(settingsNow.checkUpdates) { viewModel.checkForUpdates(currentVersionName(context)) }
@@ -368,25 +369,31 @@ fun NoteListPane(
                         },
                     )
                 }
-                UpdateNotice(
-                    found.version, installState, viewModel.canSelfUpdate, onDismiss = { viewModel.dismissUpdate(found.version) },
-                    onOpen = update,
-                )
-            }
-            // Sin perfil de sync, las notas solo viven en el móvil: se avisa una vez que haya alguna (en la bienvenida ya se habla de la sync).
-            if (!hasProfile && !settingsNow.backupNoticeDismissed && state.counts.values.sum() > 0) {
-                NoBackupNotice(R.string.no_backup_notice, onSettings = onOpenSettings, onDismiss = { viewModel.updateSettings { it.copy(backupNoticeDismissed = true) } })
+                // The notice itself is drawn below, in the single strip.
             }
             // La copia automática perdió su carpeta (o el permiso): se avisa hasta que se descarta, y descartar la deja apagada.
             val autoExportLost by app.aldune.export.AutoExportStatus.lost.collectAsStateWithLifecycle()
-            if (autoExportLost) {
-                NoBackupNotice(
+            // Sin perfil de sync, las notas solo viven en el móvil: se avisa una vez que haya alguna (en la bienvenida ya se habla de la sync).
+            val noBackup = !hasProfile && !settingsNow.backupNoticeDismissed && state.counts.values.sum() > 0
+            // One strip, one notice at a time (conflict > update > lost automatic backup > no backup): stacked, they covered the first notes.
+            when (ListNotice.pick(state.orphans.isNotEmpty(), pendingUpdate != null, autoExportLost, noBackup)) {
+                ListNotice.Kind.CONFLICT -> OrphanConflictsBanner(state.orphans.size) { showOrphans = true }
+                ListNotice.Kind.UPDATE -> pendingUpdate?.let { found ->
+                    val update = {
+                        if (viewModel.canSelfUpdate) viewModel.startUpdate()
+                        else context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AndroidReleaseUpdate.PAGE + found.tag)))
+                    }
+                    UpdateNotice(found.version, installState, viewModel.canSelfUpdate, onDismiss = { viewModel.dismissUpdate(found.version) }, onOpen = update)
+                }
+                ListNotice.Kind.BACKUP_LOST -> NoBackupNotice(
                     R.string.auto_export_lost, onSettings = onOpenSettings,
                     onDismiss = {
                         app.aldune.export.AutoExportStatus.setLost(context, false)
                         viewModel.updateSettings { it.copy(autoExportEnabled = false) }
                     },
                 )
+                ListNotice.Kind.BACKUP -> NoBackupNotice(R.string.no_backup_notice, onSettings = onOpenSettings, onDismiss = { viewModel.updateSettings { it.copy(backupNoticeDismissed = true) } })
+                null -> Unit
             }
 
             // Tirar hacia abajo sincroniza (spec madre §2.1). Without a profile there is nothing to sync: no pass starts and the pull draws no

@@ -280,10 +280,20 @@ reminder_snooze_hour	+1 h	+1 h	+1 Std.	+1 h	+1 h	+1 h	+1 時間	+1 小时
 reminder_snooze_morning	Tomorrow 9:00	Mañana 9:00	Morgen 9:00	Demain 9:00	Amanhã 9:00	Domani alle 9:00	明日 9:00	明天 9:00
 reminder_title	Reminder	Recordatorio	Erinnerung	Rappel	Lembrete	Promemoria	リマインダー	提醒
 reminder_in_one_hour	In 1 hour	Dentro de 1 hora	In 1 Stunde	Dans 1 heure	Em 1 hora	Tra 1 ora	1 時間後	1 小时后
-reminder_tonight	Tonight 20:00	Esta noche 20:00	Heute Abend 20:00	Ce soir 20:00	Hoje à noite 20:00	Stasera alle 20:00	今夜 20:00	今晚 20:00
-reminder_pick	Pick date and time	Elegir fecha y hora	Datum und Uhrzeit wählen	Choisir la date et l’heure	Escolher data e hora	Scegli data e ora	日付と時刻を選択	选择日期和时间
+reminder_tonight	Tonight	Esta noche	Heute Abend	Ce soir	Hoje à noite	Stasera	今夜	今晚
 reminder_remove	Remove reminder	Quitar el recordatorio	Erinnerung entfernen	Supprimer le rappel	Remover o lembrete	Rimuovi promemoria	リマインダーを削除	移除提醒
 reminder_device_only	This reminder only alerts on this device	Este recordatorio solo avisa en este dispositivo	Diese Erinnerung gilt nur auf diesem Gerät	Ce rappel ne sonne que sur cet appareil	Este lembrete só avisa neste dispositivo	Questo promemoria avvisa solo su questo dispositivo	このリマインダーは、このデバイスでのみ通知されます	此提醒只会在这台设备上提示
+reminder_in_15_min	In 15 minutes	En 15 minutos	In 15 Minuten	Dans 15 minutes	Em 15 minutos	Tra 15 minuti	15 分後	15 分钟后
+reminder_weekend	This weekend (10:00)	Este fin de semana (10:00)	Dieses Wochenende (10:00)	Ce week-end (10:00)	Neste fim de semana (10:00)	Questo fine settimana (10:00)	今週末(10:00)	本周末(10:00)
+reminder_other_time	Other time	Otra hora	Andere Zeit	Autre moment	Outro horário	Altro orario	別の日時	其他时间
+reminder_date_row	Date: %1$s	Fecha: %1$s	Datum: %1$s	Date : %1$s	Data: %1$s	Data: %1$s	日付: %1$s	日期：%1$s
+reminder_type_time	Type a time	Escribir una hora	Uhrzeit eingeben	Saisir une heure	Digitar um horário	Digita un orario	時刻を入力	输入时间
+reminder_change	Change	Cambiar	Ändern	Modifier	Alterar	Modifica	変更	更改
+reminder_save	Save reminder	Guardar recordatorio	Erinnerung speichern	Enregistrer le rappel	Salvar lembrete	Salva promemoria	リマインダーを保存	保存提醒
+reminder_past	That time has already passed	Esa hora ya ha pasado	Diese Zeit ist schon vorbei	Cette heure est déjà passée	Esse horário já passou	Quell'orario è già passato	その時刻はすでに過ぎています	该时间已经过去
+reminder_notifications_why	Aldune needs permission to show notifications so it can alert you at that time.	Aldune necesita permiso para mostrar notificaciones y así avisarte a esa hora.	Aldune braucht die Erlaubnis für Benachrichtigungen, um dich zu dieser Zeit zu erinnern.	Aldune a besoin de l’autorisation d’afficher des notifications pour vous prévenir à cette heure.	O Aldune precisa de permissão para mostrar notificações e avisar você nesse horário.	Aldune ha bisogno del permesso per mostrare le notifiche e avvisarti a quell'ora.	その時刻にお知らせするため、Aldune には通知の許可が必要です。	Aldune 需要通知权限，才能在该时间提醒您。
+save_state_saved	Saved	Guardado	Gespeichert	Enregistré	Salvo	Salvato	保存しました	已保存
+save_state_failed	Couldn't save this note on the device	No se pudo guardar esta nota en el dispositivo	Diese Notiz konnte nicht auf dem Gerät gespeichert werden	Impossible d’enregistrer cette note sur l’appareil	Não foi possível salvar esta nota no dispositivo	Impossibile salvare questa nota sul dispositivo	このノートをデバイスに保存できませんでした	无法将此笔记保存到设备
 reminder_today	Today %1$s	Hoy %1$s	Heute %1$s	Aujourd’hui %1$s	Hoje %1$s	Oggi %1$s	今日 %1$s	今天 %1$s
 reminder_tomorrow	Tomorrow %1$s	Mañana %1$s	Morgen %1$s	Demain %1$s	Amanhã %1$s	Domani %1$s	明日 %1$s	明天 %1$s
 reminder_overdue	Overdue	Vencido	Überfällig	En retard	Vencido	Scaduto	期限切れ	已过期

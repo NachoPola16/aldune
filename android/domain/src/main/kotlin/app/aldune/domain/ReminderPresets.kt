@@ -1,5 +1,7 @@
 package app.aldune.domain
 
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.ZonedDateTime
 
 /**
@@ -22,4 +24,41 @@ object ReminderPresets {
     /** El día siguiente a las 9:00, sin importar la hora de [now]. */
     fun tomorrowMorning(now: ZonedDateTime): ZonedDateTime =
         now.toLocalDate().plusDays(1).atTime(TOMORROW_MORNING_HOUR, 0).atZone(now.zone)
+
+    private const val WEEKEND_HOUR = 10
+
+    /** Hours offered as one-tap chips next to the date, so a time needs no typing (same list as Windows). */
+    val QUICK_HOURS: List<Int> = listOf(9, 13, 18, 21)
+
+    fun inFifteenMinutes(now: ZonedDateTime): ZonedDateTime = now.plusMinutes(15)
+
+    /**
+     * Next weekend morning (10:00) still ahead: Saturday, Sunday once Saturday's has passed, next Saturday on a Sunday after ten.
+     * Ported rule-for-rule from Core so both clients propose the same moment.
+     */
+    fun thisWeekend(now: ZonedDateTime): ZonedDateTime {
+        val date = now.toLocalDate()
+        val today = date.atTime(WEEKEND_HOUR, 0).atZone(now.zone)
+        val toSaturday = (DayOfWeek.SATURDAY.value - now.dayOfWeek.value + 7) % 7
+        var candidate = date.plusDays(toSaturday.toLong()).atTime(WEEKEND_HOUR, 0).atZone(now.zone)
+        if (!candidate.isAfter(now)) {
+            candidate = date.plusDays(toSaturday + if (now.dayOfWeek == DayOfWeek.SATURDAY) 1L else 7L).atTime(WEEKEND_HOUR, 0).atZone(now.zone)
+        }
+        if (now.dayOfWeek == DayOfWeek.SUNDAY && today.isAfter(now)) candidate = today
+        return candidate
+    }
+
+    /**
+     * [hour]:00 on [day]. Today with that hour already gone moves to tomorrow (the person meant the next one); a past day gives null.
+     */
+    fun atHour(day: LocalDate, hour: Int, now: ZonedDateTime): ZonedDateTime? {
+        val today = now.toLocalDate()
+        if (day.isBefore(today)) return null
+        val at = day.atTime(hour, 0).atZone(now.zone)
+        return when {
+            at.isAfter(now) -> at
+            day == today -> day.plusDays(1).atTime(hour, 0).atZone(now.zone)
+            else -> null
+        }
+    }
 }

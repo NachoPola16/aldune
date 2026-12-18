@@ -51,6 +51,7 @@ fun NoteActionsDialog(
 ) {
     var options by remember { mutableStateOf<NotesViewModel.NoteOptions?>(null) }
     var naming by remember { mutableStateOf(false) }
+    var reminding by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf<PasswordMode?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -58,7 +59,7 @@ fun NoteActionsDialog(
     var visibleName by remember(item.id) { mutableStateOf<String?>(null) }
     var visibleNameLoaded by remember(item.id) { mutableStateOf(false) }
 
-    if (options == null && !naming && password == null) {
+    if (options == null && !naming && !reminding && password == null) {
         // Panel inferior y no un diálogo en medio: cinco acciones de lista que se alcanzan con el pulgar y se cierran deslizando.
         // Sin la barrita de arrastre: el contenido cabe (o se desplaza) y no hay más opciones «arriba»; con ella parecía que sí.
         ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), shape = sheetShape(), dragHandle = null) {
@@ -76,6 +77,7 @@ fun NoteActionsDialog(
                     Action(stringResource(if (item.pinnedToTop) R.string.note_unpin else R.string.note_pin)) {
                         onClose(); viewModel.setPinned(item.id, !item.pinnedToTop)
                     }
+                    Action(stringResource(R.string.reminder_title)) { reminding = true }
                     Action(stringResource(R.string.note_options)) {
                         scope.launch { viewModel.noteOptions(item.id)?.let { options = it } ?: onClose() }
                     }
@@ -103,6 +105,8 @@ fun NoteActionsDialog(
                 }
         }
     }
+
+    if (reminding) ReminderSheet(item.id, viewModel, onClose = { reminding = false; onClose() })
 
     options?.let { current ->
         NoteOptionsDialog(
