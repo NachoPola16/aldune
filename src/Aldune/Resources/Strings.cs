@@ -2401,6 +2401,19 @@ public static class Strings
         "Hilfe", "Aide", "Ajuda", "Aiuto", "ヘルプ", "帮助");
     public static string SettingsPageAbout => T("About", "Acerca de",
         "Info", "À propos", "Sobre", "Informazioni", "情報", "关于");
+    // Group headings inside a Settings page: a long page reads as a few named blocks instead of one flat run of switches.
+    public static string SettingsGroupShortcuts => T("Keyboard shortcuts", "Atajos de teclado",
+        "Tastenkürzel", "Raccourcis clavier", "Atalhos de teclado", "Scorciatoie da tastiera", "キーボードショートカット", "键盘快捷键");
+    public static string SettingsGroupUpdates => T("Updates", "Actualizaciones",
+        "Updates", "Mises à jour", "Atualizações", "Aggiornamenti", "アップデート", "更新");
+    public static string SettingsGroupDockPlace => T("Where the dock goes", "Dónde va el dock",
+        "Wo das Dock sitzt", "Où se place le dock", "Onde fica o dock", "Dove sta il dock", "ドックの位置", "程序坞的位置");
+    public static string SettingsGroupWriting => T("Writing", "Escritura",
+        "Schreiben", "Écriture", "Escrita", "Scrittura", "入力", "书写");
+    public static string SettingsGroupDockTabs => T("Tabs", "Pestañas",
+        "Tabs", "Onglets", "Abas", "Schede", "タブ", "标签");
+    public static string SettingsGroupDockBehavior => T("Behavior", "Comportamiento",
+        "Verhalten", "Comportement", "Comportamento", "Comportamento", "動作", "行为");
     public static string QuickHelpKeyboardGroup => T("Without the mouse", "Sin ratón", "Ohne Maus", "Sans souris", "Sem mouse", "Senza il mouse", "マウスなしで操作", "不使用鼠标");
     public static string QuickHelpKeyboardManagerOn(string combo) =>
         T($"• {combo} opens the list of notes: Tab or the arrow keys move between notes, Enter opens one, Space selects it.",
