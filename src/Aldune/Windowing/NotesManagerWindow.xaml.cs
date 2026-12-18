@@ -1162,14 +1162,14 @@ public partial class NotesManagerWindow : Window
     {
         var leaving = RowsLeavingView(NoteState.Archived);
         var targets = ActionRows();
-        var selectedIds = targets.Select(r => r.Note.Id).ToList();
+        var was = targets.Select(r => (r.Note.Id, r.Note.State)).ToList();
         AnimateOut(leaving, () =>
         {
             foreach (var row in targets)
             {
                 _repository.SetState(row.Note.Id, NoteState.Archived);
             }
-            _coordinator.NotifyLinkedFilesKept(selectedIds, AppCoordinator.LinkedLeave.Archived);
+            _coordinator.NotifyNotesLeft(was, AppCoordinator.LinkedLeave.Archived);
             _coordinator.PlaySound(SoundEvent.NoteArchived);   // una vez, aunque sean varias notas
             LoadRows();
             _coordinator.RefreshAll();
@@ -1222,14 +1222,14 @@ public partial class NotesManagerWindow : Window
     {
         var leaving = RowsLeavingView(NoteState.Trashed);
         var targets = ActionRows();
-        var selectedIds = targets.Select(r => r.Note.Id).ToList();
+        var was = targets.Select(r => (r.Note.Id, r.Note.State)).ToList();
         AnimateOut(leaving, () =>
         {
             foreach (var row in targets)
             {
                 _repository.SetState(row.Note.Id, NoteState.Trashed);
             }
-            _coordinator.NotifyLinkedFilesKept(selectedIds, AppCoordinator.LinkedLeave.Trashed);
+            _coordinator.NotifyNotesLeft(was, AppCoordinator.LinkedLeave.Trashed);
             _coordinator.PlaySound(SoundEvent.NoteDeleted);   // una vez, aunque sean varias notas
             LoadRows();
             _coordinator.RefreshAll();

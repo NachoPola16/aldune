@@ -367,6 +367,9 @@
                              el aviso, el recordatorio que sonó ya se limpió solo, así que este
                              mismo flujo sin más UI aparte pone uno nuevo. -->
                         <StackPanel x:Name="ReminderPanel" Visibility="Collapsed" Margin="9,0,9,8">
+                            <Button x:Name="ReminderInFifteenButton" Click="OnReminderPresetClick"
+                                    Content="{x:Static res:Strings.ReminderInFifteenMinutes}"
+                                    Style="{StaticResource NoteMenuItemStyle}" />
                             <Button x:Name="ReminderInOneHourButton" Click="OnReminderPresetClick"
                                     Content="{x:Static res:Strings.ReminderInOneHour}"
                                     Style="{StaticResource NoteMenuItemStyle}" />
@@ -376,9 +379,16 @@
                             <Button x:Name="ReminderTomorrowButton" Click="OnReminderPresetClick"
                                     Content="{x:Static res:Strings.ReminderTomorrowMorning}"
                                     Style="{StaticResource NoteMenuItemStyle}" />
+                            <Button x:Name="ReminderWeekendButton" Click="OnReminderPresetClick"
+                                    Content="{x:Static res:Strings.ReminderThisWeekend}"
+                                    Style="{StaticResource NoteMenuItemStyle}" />
 
                             <Calendar x:Name="ReminderCalendar" Margin="0,6,0,4" HorizontalAlignment="Center"
                                       Style="{StaticResource DarkCalendarStyle}" />
+
+                            <!-- One click for the usual hours on the day marked above (ReminderPresets.QuickHours); the boxes below stay for
+                                 any other time. Filled in code. -->
+                            <WrapPanel x:Name="ReminderQuickHours" HorizontalAlignment="Center" Margin="0,0,0,6" />
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
                                 <TextBox x:Name="ReminderHourBox" Width="34" Text="09" TextAlignment="Center" />
@@ -460,6 +470,9 @@
                         <Border x:Name="LinkedSeparator" Background="{DynamicResource AlduneRaisedBrush}" Height="1"
                                 Margin="0,4,0,4" Visibility="Collapsed" />
 
+                        <Button x:Name="CopyTextButton" Click="OnCopyTextClick"
+                                Content="{x:Static res:Strings.CopyNoteText}"
+                                Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="ExportButton" Click="OnExportClick"
                                 Content="{x:Static res:Strings.ExportToMarkdown}"
                                 Style="{StaticResource NoteMenuItemStyle}" />
@@ -748,7 +761,7 @@
             <StackPanel Orientation="Horizontal">
                 <Grid>
                     <TextBlock Text="{x:Static res:Strings.FindInNotePlaceholder}" FontSize="{DynamicResource AlduneTextCaption}" IsHitTestVisible="False"
-                               VerticalAlignment="Center" Opacity="0.55" Foreground="{DynamicResource NoteInkBrush}">
+                               VerticalAlignment="Center" Opacity="0.7" Foreground="{DynamicResource NoteInkBrush}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed" />

@@ -76,7 +76,7 @@
         </ScrollViewer>
 
         <TextBlock x:Name="EmptyText" Grid.Row="2" Text="{x:Static res:Strings.SyncNotesEmpty}"
-                   Foreground="{DynamicResource AlduneTextFaintBrush}" FontSize="{DynamicResource AlduneTextBody}" TextAlignment="Center"
+                   Foreground="{DynamicResource AlduneMutedTextBrush}" FontSize="{DynamicResource AlduneTextBody}" TextAlignment="Center"
                    HorizontalAlignment="Center" VerticalAlignment="Center"
                    Visibility="Collapsed" />
 

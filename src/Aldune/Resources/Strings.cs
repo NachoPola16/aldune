@@ -134,8 +134,7 @@ public static class Strings
         "Notiz öffnen", "Ouvrir la note", "Abrir nota", "Apri nota", "ノートを開く", "打开笔记");
     public static string ReminderShowNotes => T("Show notes", "Ver notas",
         "Notizen anzeigen", "Afficher les notes", "Ver notas", "Mostra le note", "ノートを表示", "显示笔记");
-    public static string WelcomeOpenManager => T("Show my notes", "Ver mis notas",
-        "Meine Notizen anzeigen", "Afficher mes notes", "Ver minhas notas", "Mostra le mie note", "自分のノートを表示", "显示我的笔记");
+    public static string WelcomeCreateNote => T("Write a note", "Escribir una nota", "Notiz schreiben", "Écrire une note", "Escrever uma nota", "Scrivi una nota", "ノートを書く", "写笔记");
     public static string ReminderPendingTasks(int pending, IReadOnlyList<string> first)
     {
         var list = string.Join(", ", first) + (pending > first.Count ? "…" : "");
@@ -237,8 +236,9 @@ public static class Strings
         "Abbrechen", "Annuler", "Cancelar", "Annulla", "キャンセル", "取消");
     public static string CustomColorApply => T("Use this color", "Usar este color",
         "Diese Farbe verwenden", "Utiliser cette couleur", "Usar esta cor", "Usa questo colore", "この色を使う", "使用此颜色");
-    public static string RestoreSize => T("Restore size", "Restaurar tamaño",
-        "Größe wiederherstellen", "Restaurer la taille", "Restaurar tamanho", "Ripristina dimensione", "サイズを元に戻す", "恢复大小");
+    // Not «Restore size»: the same menu has «Restore» (out of the archive or the trash), and the two read as one action.
+    public static string RestoreSize => T("Back to the original size", "Volver al tamaño inicial",
+        "Zurück zur ursprünglichen Größe", "Revenir à la taille d'origine", "Voltar ao tamanho inicial", "Torna alla dimensione iniziale", "最初のサイズに戻す", "恢复为初始大小");
     public static string ReturnToDock => T("Return next to the dock", "Volver junto al dock",
         "Zurück neben das Dock", "Remettre près du dock", "Voltar para junto do dock", "Torna accanto al dock", "ドックの横に戻す", "回到程序坞旁边");
     public static string ExportToMarkdown => T("Export to Markdown", "Exportar a Markdown",
@@ -502,6 +502,9 @@ public static class Strings
             $"Erinnerung: {dueAt:dd/MM HH:mm}",
             $"Rappel : {dueAt:dd/MM HH:mm}",
             $"Lembrete: {dueAt:dd/MM HH:mm}", $"Promemoria: {dueAt:dd/MM HH:mm}", $"リマインダー: {dueAt:dd/MM HH:mm}", $"提醒：{dueAt:dd/MM HH:mm}");
+    public static string ReminderInFifteenMinutes => T("In 15 minutes", "En 15 minutos", "In 15 Minuten", "Dans 15 minutes", "Em 15 minutos", "Tra 15 minuti", "15 分後", "15 分钟后");
+    public static string ReminderThisWeekend => T("This weekend (10:00)", "Este fin de semana (10:00)", "Dieses Wochenende (10:00)", "Ce week-end (10:00)",
+        "Neste fim de semana (10:00)", "Questo fine settimana (10:00)", "今週末(10:00)", "本周末(10:00)");
     public static string ReminderInOneHour => T("In 1 hour", "En 1 hora",
         "In 1 Stunde", "Dans 1 heure", "Em 1 hora", "Tra 1 ora", "1 時間後", "1 小时后");
     public static string ReminderTonight => T("Tonight", "Esta noche",
@@ -893,23 +896,28 @@ public static class Strings
         "• The dock: move the mouse to the edge of the screen and click + to create a note.\n" +
         "• Tasks: start a line with ☐ and press Ctrl+Enter to check it off.\n" +
         "• Files: drag a .md or .txt file onto the dock to edit it as a linked note, or import it as a normal note from the + menu.\n" +
+        "• Find and undo: Ctrl+Alt+F finds any note; a note trashed or rewritten by mistake comes back from Manage notes or from «Version history» in its ⋯ menu.\n" +
         "• Several devices: in Settings you can sync your notes, always end-to-end encrypted.",
         "• El dock: lleva el ratón al borde de la pantalla y pulsa + para crear una nota.\n" +
         "• Tareas: empieza una línea con ☐ y pulsa Ctrl+Enter para marcarla.\n" +
         "• Archivos: arrastra un .md o .txt sobre el dock para editarlo como nota vinculada, o impórtalo como nota normal desde el menú del +.\n" +
+        "• Buscar y deshacer: Ctrl+Alt+F encuentra cualquier nota; una nota tirada o reescrita por error vuelve desde Gestionar notas o desde «Historial de versiones» en su menú ⋯.\n" +
         "• Varios dispositivos: en Ajustes puedes sincronizar tus notas, siempre cifradas de extremo a extremo.",
         "• Der Dock: Bewege die Maus an den Bildschirmrand und klicke auf +, um eine Notiz zu erstellen.\n" +
         "• Aufgaben: Beginne eine Zeile mit ☐ und drücke Strg+Eingabe, um sie abzuhaken.\n" +
         "• Dateien: Ziehe eine .md- oder .txt-Datei auf den Dock, um sie als verknüpfte Notiz zu bearbeiten, oder importiere sie über das +-Menü als normale Notiz.\n" +
+        "• Suchen und rückgängig machen: Strg+Alt+F findet jede Notiz; eine versehentlich gelöschte oder überschriebene Notiz holst du über „Notizen verwalten“ oder über „Versionsverlauf“ in ihrem ⋯-Menü zurück.\n" +
         "• Mehrere Geräte: In den Einstellungen kannst du deine Notizen synchronisieren, stets Ende-zu-Ende-verschlüsselt.",
         "• Le dock : déplacez la souris au bord de l'écran et cliquez sur + pour créer une note.\n" +
         "• Tâches : commencez une ligne par ☐ et appuyez sur Ctrl+Entrée pour la cocher.\n" +
         "• Fichiers : glissez un fichier .md ou .txt sur le dock pour le modifier comme note liée, ou importez-le comme note normale depuis le menu +.\n" +
+        "• Rechercher et annuler : Ctrl+Alt+F trouve n'importe quelle note ; une note jetée ou réécrite par erreur revient depuis Gérer les notes ou depuis « Historique des versions » dans son menu ⋯.\n" +
         "• Plusieurs appareils : dans les paramètres, vous pouvez synchroniser vos notes, toujours chiffrées de bout en bout.",
         "• O dock: mova o mouse até a borda da tela e clique em + para criar uma nota.\n" +
         "• Tarefas: comece uma linha com ☐ e pressione Ctrl+Enter para marcá-la.\n" +
         "• Arquivos: arraste um arquivo .md ou .txt para o dock para editá-lo como nota vinculada, ou importe-o como nota normal pelo menu +.\n" +
-        "• Vários dispositivos: em Configurações você pode sincronizar suas notas, sempre com criptografia de ponta a ponta.", "• Il dock: porta il mouse sul bordo dello schermo e fai clic su + per creare una nota.\n• Attività: inizia una riga con ☐ e premi Ctrl+Invio per spuntarla.\n• File: trascina un file .md o .txt sul dock per modificarlo come nota collegata, oppure importalo come nota normale dal menu +.\n• Più dispositivi: nelle Impostazioni puoi sincronizzare le note, sempre con cifratura end-to-end.", "• ドック: マウスを画面の端に動かして + をクリックすると、ノートを作成できます。\n• タスク: 行頭に ☐ を入力し、Ctrl+Enter でチェックします。\n• ファイル: .md や .txt ファイルをドックにドラッグすると、リンクされたノートとして編集できます。+ メニューから通常のノートとしてインポートすることもできます。\n• 複数のデバイス: 設定でノートを同期できます。常にエンドツーエンドで暗号化されます。", "• 程序坞：把鼠标移到屏幕边缘，点击 + 即可创建笔记。\n• 任务：在一行开头输入 ☐，然后按 Ctrl+Enter 勾选。\n• 文件：把 .md 或 .txt 文件拖到程序坞，即可作为链接笔记进行编辑；也可以通过 + 菜单将其作为普通笔记导入。\n• 多台设备：在设置中可以同步您的笔记，始终采用端到端加密。");
+        "• Procurar e desfazer: Ctrl+Alt+F encontra qualquer nota; uma nota descartada ou reescrita por engano volta por Gerenciar notas ou pelo «Histórico de versões» no menu ⋯ dela.\n" +
+        "• Vários dispositivos: em Configurações você pode sincronizar suas notas, sempre com criptografia de ponta a ponta.", "• Il dock: porta il mouse sul bordo dello schermo e fai clic su + per creare una nota.\n• Attività: inizia una riga con ☐ e premi Ctrl+Invio per spuntarla.\n• File: trascina un file .md o .txt sul dock per modificarlo come nota collegata, oppure importalo come nota normale dal menu +.\n• Cerca e annulla: Ctrl+Alt+F trova qualsiasi nota; una nota cestinata o riscritta per errore torna da Gestisci le note o da «Cronologia delle versioni» nel suo menu ⋯.\n• Più dispositivi: nelle Impostazioni puoi sincronizzare le note, sempre con cifratura end-to-end.", "• ドック: マウスを画面の端に動かして + をクリックすると、ノートを作成できます。\n• タスク: 行頭に ☐ を入力し、Ctrl+Enter でチェックします。\n• ファイル: .md や .txt ファイルをドックにドラッグすると、リンクされたノートとして編集できます。+ メニューから通常のノートとしてインポートすることもできます。\n• 検索と元に戻す: Ctrl+Alt+F でどのノートも見つかります。誤って削除したり書き換えたりしたノートは、「ノートを管理」またはノートの ⋯ メニューの「バージョン履歴」から戻せます。\n• 複数のデバイス: 設定でノートを同期できます。常にエンドツーエンドで暗号化されます。", "• 程序坞：把鼠标移到屏幕边缘，点击 + 即可创建笔记。\n• 任务：在一行开头输入 ☐，然后按 Ctrl+Enter 勾选。\n• 文件：把 .md 或 .txt 文件拖到程序坞，即可作为链接笔记进行编辑；也可以通过 + 菜单将其作为普通笔记导入。\n• 查找和撤销：按 Ctrl+Alt+F 可找到任何笔记；误删或误改的笔记可以从“管理笔记”或笔记 ⋯ 菜单中的“版本历史”找回。\n• 多台设备：在设置中可以同步您的笔记，始终采用端到端加密。");
     public static string WelcomeTitle => T("Aldune is ready", "Aldune está lista",
         "Aldune ist bereit", "Aldune est prêt", "Aldune está pronto", "Aldune è pronto", "Aldune の準備ができました", "Aldune 已准备就绪");
     public static string WelcomeMessage(Aldune.Core.EdgePosition edge, string? hotkey)
@@ -1319,6 +1327,7 @@ public static class Strings
 
     public static string TrayNewNote => T("New note", "Nueva nota",
         "Neue Notiz", "Nouvelle note", "Nova nota", "Nuova nota", "新しいノート", "新笔记");
+    public static string TrayFindNote => T("Find a note…", "Buscar una nota…", "Notiz suchen…", "Rechercher une note…", "Procurar uma nota…", "Cerca una nota…", "ノートを検索…", "查找笔记…");
     public static string TrayManageNotes => T("Manage notes…", "Gestionar notas…",
         "Notizen verwalten…", "Gérer les notes…", "Gerenciar notas…", "Gestisci le note…", "ノートを管理…", "管理笔记…");
     public static string TraySettings => T("Settings…", "Ajustes…",
@@ -2662,6 +2671,19 @@ public static class Strings
         $"Die Notiz behält ihren Text und folgt der Datei nicht mehr. Die Datei bleibt unverschlüsselt auf dem Datenträger:\n{path}",
         $"La note garde son texte et ne suit plus le fichier. Le fichier reste sur le disque, en clair :\n{path}",
         $"A nota mantém o texto e deixa de acompanhar o arquivo. O arquivo continua no disco, sem criptografia:\n{path}", $"La nota mantiene il suo testo e smette di seguire il file. Il file resta sul disco, come testo semplice:\n{path}", $"ノートはテキストを保ったまま、ファイルとの連動を終了します。ファイルはプレーンテキストとしてディスクに残ります:\n{path}", $"笔记会保留其文本，并不再跟随该文件。文件仍以纯文本形式保留在磁盘上：\n{path}");
+    public static string CopyNoteText => T("Copy text", "Copiar texto", "Text kopieren", "Copier le texte", "Copiar texto", "Copia testo", "テキストをコピー", "复制文本");
+    public static string Undo => T("Undo", "Deshacer", "Rückgängig", "Annuler", "Desfazer", "Annulla", "元に戻す", "撤销");
+    public static string NotesArchivedToast(int count) => count == 1
+        ? T("Note archived", "Nota archivada", "Notiz archiviert", "Note archivée", "Nota arquivada", "Nota archiviata", "ノートをアーカイブしました", "笔记已归档")
+        : string.Format(T("{0} notes archived", "{0} notas archivadas", "{0} Notizen archiviert", "{0} notes archivées", "{0} notas arquivadas",
+            "{0} note archiviate", "{0} 件のノートをアーカイブしました", "已归档 {0} 条笔记"), count);
+    public static string NotesTrashedToast(int count) => count == 1
+        ? T("Note moved to trash", "Nota enviada a la papelera", "Notiz in den Papierkorb verschoben", "Note déplacée dans la corbeille",
+            "Nota movida para a lixeira", "Nota spostata nel cestino", "ノートをごみ箱に移動しました", "笔记已移到回收站")
+        : string.Format(T("{0} notes moved to trash", "{0} notas enviadas a la papelera", "{0} Notizen in den Papierkorb verschoben",
+            "{0} notes déplacées dans la corbeille", "{0} notas movidas para a lixeira", "{0} note spostate nel cestino",
+            "{0} 件のノートをごみ箱に移動しました", "已将 {0} 条笔记移到回收站"), count);
+
     public static string LinkedKeptTrashed(int count, string path) => count == 1
         ? T($"Moved to the trash. The file on disk is not deleted:\n{path}", $"Movida a la papelera. El archivo del disco no se borra:\n{path}",
             $"In den Papierkorb verschoben. Die Datei auf dem Datenträger wird nicht gelöscht:\n{path}", $"Déplacée dans la corbeille. Le fichier sur le disque n'est pas supprimé :\n{path}",

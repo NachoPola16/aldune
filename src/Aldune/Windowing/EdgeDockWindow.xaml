@@ -205,7 +205,7 @@
                                 <TextBlock x:Name="SnippetText"
                                            Text="{Binding Converter={StaticResource NoteSnippetConverter}}"
                                            Foreground="{Binding Converter={StaticResource NoteFaceConverter}, ConverterParameter=Snippet}"
-                                           Opacity="0.62"
+                                           Opacity="0.75"
                                            FontSize="{DynamicResource DockPreviewFontSize}"
                                            TextTrimming="CharacterEllipsis"
                                            TextWrapping="NoWrap"
@@ -659,8 +659,9 @@
                             Style="{StaticResource CircularIconButtonStyle}"
                             ToolTip="{x:Static res:Strings.ManageNotesTooltip}"
                             AutomationProperties.Name="{x:Static res:Strings.ManageNotesTooltip}">
+                        <!-- A list, not the gear (E713) it had: the gear is Settings everywhere else in Windows, and this opens the notes list. -->
                         <Grid>
-                            <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
+                            <TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" />
                         </Grid>
                     </Button>
                     <!-- Optional (Settings -> Dock): the list of views without having to keep the view label up. Click opens it, the wheel changes view. -->
@@ -683,7 +684,7 @@
                     </Button>
                     <!-- Crear nota es la acción principal del dock y se distingue por el color de acento, no por el tamaño: con un círculo
                          mayor que los demás, el hueco hasta el borde era distinto según el botón del extremo (y los círculos no quedaban concéntricos
-                         con el extremo redondeado del pie). Los cuatro miden 40, así que el relleno es igual por todos los lados. -->
+                         con el extremo redondeado del pie). Todos miden 32, así que el relleno es igual por todos los lados. -->
                     <Button x:Name="NewNoteButton" Click="OnNewNoteClick"
                             PreviewMouseRightButtonUp="OnNewNoteRightClick"
                             Width="32" Height="32" Margin="1,0"
@@ -864,6 +865,13 @@
                                 Style="{StaticResource NoteMenuItemStyle}" />
                         <Border Background="{DynamicResource AlduneRaisedBrush}" Height="1" Margin="0,0,0,4" />
                         <Button Content="{x:Static res:Strings.OpenNote}" Click="OnTabMenuOpenClick"
+                                Style="{StaticResource NoteMenuItemStyle}" />
+                        <!-- The same actions as the note's own «⋯», so a note can be reminded, copied or rewound without opening it first. -->
+                        <Button Content="{x:Static res:Strings.ReminderMenuEntry}" Click="OnTabMenuReminderClick"
+                                Style="{StaticResource NoteMenuItemStyle}" />
+                        <Button x:Name="TabMenuCopyTextButton" Content="{x:Static res:Strings.CopyNoteText}" Click="OnTabMenuCopyTextClick"
+                                Style="{StaticResource NoteMenuItemStyle}" />
+                        <Button Content="{x:Static res:Strings.HistoryMenu}" Click="OnTabMenuHistoryClick"
                                 Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="TabMenuCopyPathButton" Content="{x:Static res:Strings.LinkedCopyPath}"
                                 Click="OnTabMenuCopyPathClick" Style="{StaticResource NoteMenuItemStyle}" />

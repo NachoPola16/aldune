@@ -31,4 +31,35 @@ public static class ReminderPresets
         var tomorrow = now.AddDays(1);
         return new DateTimeOffset(tomorrow.Year, tomorrow.Month, tomorrow.Day, TomorrowMorningHour, 0, 0, now.Offset);
     }
+
+    private const int WeekendHour = 10;
+
+    /// <summary>The hours offered as one-click chips under the calendar, so a time needs no typing.</summary>
+    public static IReadOnlyList<int> QuickHours { get; } = [9, 13, 18, 21];
+
+    public static DateTimeOffset InFifteenMinutes(DateTimeOffset now) => now.AddMinutes(15);
+
+    /// <summary>The next weekend morning (10:00) still ahead: Saturday, or Sunday once Saturday's has passed, or next Saturday on a
+    /// Sunday after ten.</summary>
+    public static DateTimeOffset ThisWeekend(DateTimeOffset now)
+    {
+        var today = new DateTimeOffset(now.Year, now.Month, now.Day, WeekendHour, 0, 0, now.Offset);
+        int toSaturday = ((int)DayOfWeek.Saturday - (int)now.DayOfWeek + 7) % 7;
+        var candidate = today.AddDays(toSaturday);
+        if (candidate <= now) candidate = now.DayOfWeek == DayOfWeek.Saturday ? candidate.AddDays(1) : candidate.AddDays(7);
+        if (now.DayOfWeek == DayOfWeek.Sunday && today > now) candidate = today;
+        return candidate;
+    }
+
+    /// <summary>
+    /// <paramref name="hour"/>:00 on <paramref name="day"/> (a quick-hour chip under the calendar). On today with that hour already gone
+    /// it moves to tomorrow, since the person clearly meant the next one; a day in the past gives null.
+    /// </summary>
+    public static DateTimeOffset? AtHour(DateOnly day, int hour, DateTimeOffset now)
+    {
+        var today = DateOnly.FromDateTime(now.DateTime);
+        if (day < today) return null;
+        var at = new DateTimeOffset(day.Year, day.Month, day.Day, hour, 0, 0, now.Offset);
+        return at > now ? at : day == today ? at.AddDays(1) : null;
+    }
 }

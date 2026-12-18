@@ -734,6 +734,7 @@ public sealed class AppCoordinator
             _openNoteWindows.Remove(note.Id);
             _openNoteIds.TryRemove(note.Id, out _);
             _closingNotes.Remove(note.Id);
+            DiscardIfLeftEmpty(note.Id);
             // Devuelve la pestaña a su hueco en el mazo. Va aquí y no en el Closing de NoteWindow
             // porque Closing se dispara *antes* de que esta entrada se quite del diccionario, así
             // que un refresco desde allí seguiría viendo la nota como abierta.
@@ -922,10 +923,16 @@ public sealed class AppCoordinator
     // The palette closes itself before calling this, so a protected note's password prompt does not open under it.
     private void OpenFromQuickFind(QuickFindHit hit) => OpenNoteById(hit.Note.Id);
 
-    /// <summary>Copies the note's whole text and says so. Returns false (and copies nothing) for a protected note.</summary>
-    private bool CopyFromQuickFind(QuickFindHit hit)
+    private bool CopyFromQuickFind(QuickFindHit hit) => CopyNoteText(hit.Note, hit.Title);
+
+    /// <summary>Copies the note's whole text and says so (quick find's Ctrl+Enter and the note's «Copy text»). Returns false (and copies
+    /// nothing) for a protected note.</summary>
+    internal bool CopyNoteText(Note note, string? title = null)
     {
-        if (QuickFind.CopyText(hit.Note) is not { } text) return false;
+        if (QuickFind.CopyText(note) is not { } text) return false;
+        // A note with no title is stored with an empty first line: it should not reach the clipboard as a leading blank line.
+        text = text.TrimStart('\r', '\n');
+        title ??= NoteTitleHelper.GetTitle(note.Text);
 
         // The clipboard is shared with every program and can be held open by one for a few milliseconds: try a few times, then give up quietly.
         for (int attempt = 0; attempt < 4; attempt++)
@@ -933,7 +940,7 @@ public sealed class AppCoordinator
             try
             {
                 Clipboard.SetText(text);
-                ToastSink?.Invoke(new ToastContent(Strings.AppName, Strings.QuickFindCopiedToast(hit.Title),
+                ToastSink?.Invoke(new ToastContent(Strings.AppName, Strings.QuickFindCopiedToast(title),
                     AutoDismiss: TimeSpan.FromSeconds(4)));
                 return true;
             }
@@ -947,6 +954,33 @@ public sealed class AppCoordinator
         return true;
     }
 
+    /// <summary>Opens the note (or brings it forward) and, once it is laid out, runs <paramref name="then"/> on its window: the dock's tab
+    /// menu uses it to land straight on the reminder panel or the version history. Nothing runs if the note did not open (a protected one
+    /// whose password was not given).</summary>
+    internal void OpenNoteThen(Note note, EdgeDockWindow dock, Action<NoteWindow> then)
+    {
+        OpenOrActivateNote(note, dock);
+        if (!_openNoteWindows.TryGetValue(note.Id, out var window)) return;
+        // ApplicationIdle, not Loaded: the note's own activation runs in between and closes a popup (the «⋯» menu) opened earlier.
+        window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => { if (window.IsLoaded) then(window); }));
+    }
+
+    // Notes created by «+» or the shortcut in this session: only these are discarded if their window closes with no text (EmptyNoteDiscard).
+    private readonly HashSet<Guid> _freshNoteIds = [];
+
+    private void DiscardIfLeftEmpty(Guid noteId)
+    {
+        if (!_freshNoteIds.Remove(noteId) || _repository.GetById(noteId) is not { } note) return;
+        bool linked = LinkedNoteDisplay.PathOf(noteId) is not null;
+        switch (EmptyNoteDiscard.For(note, isFresh: true, linked, wasSynced: _repository.GetSyncBase(noteId) is not null))
+        {
+            case EmptyNoteDiscard.Action.Delete: _repository.Delete(noteId); break;
+            case EmptyNoteDiscard.Action.Trash: _repository.SetState(noteId, NoteState.Trashed); break;
+            default: return;
+        }
+        RefreshAll();
+    }
+
     /// <summary>
     /// Opens the new note beside the dock that requested it, or the one near the cursor for global actions.
     /// </summary>
@@ -956,6 +990,7 @@ public sealed class AppCoordinator
         if (dock is null) return;
 
         var note = _repository.Create(content, NextNoteColor(), screenOrigin: "primary");
+        _freshNoteIds.Add(note.Id);
         PlaySound(SoundEvent.NoteCreated);
 
         // En la vista de una etiqueta la nota nace ya con ella, igual que con el "+" del dock: si no,
@@ -1056,6 +1091,28 @@ public sealed class AppCoordinator
             _ => Strings.LinkedKeptDeleted(paths.Count, path)
         };
         ToastSink?.Invoke(new ToastContent(Strings.AppName, message, AutoDismiss: TimeSpan.FromSeconds(12)));
+    }
+
+    /// <summary>
+    /// After archiving or trashing: one notice with «Undo» that puts each note back in the state it had, so a slip of the menu costs one
+    /// click instead of a trip to Manage notes. A note linked to a file adds that the file is untouched (what <see cref="NotifyLinkedFilesKept"/>
+    /// says). Undo leaves alone a note that changed state again in the meantime (restored by hand, or by another device).
+    /// </summary>
+    internal void NotifyNotesLeft(IReadOnlyList<(Guid Id, NoteState Was)> notes, LinkedLeave leave)
+    {
+        if (notes.Count == 0 || leave == LinkedLeave.Deleted) return;
+        var now = leave == LinkedLeave.Archived ? NoteState.Archived : NoteState.Trashed;
+        var paths = notes.Select(n => LinkedNoteDisplay.PathOf(n.Id)).Where(path => path is not null).Select(path => path!).ToList();
+        string message = paths.Count == 0
+            ? (leave == LinkedLeave.Archived ? Strings.NotesArchivedToast(notes.Count) : Strings.NotesTrashedToast(notes.Count))
+            : leave == LinkedLeave.Archived ? Strings.LinkedKeptArchived(paths.Count, paths[0]) : Strings.LinkedKeptTrashed(paths.Count, paths[0]);
+        var undo = new ToastAction(Strings.Undo, () =>
+        {
+            foreach (var (id, was) in notes)
+                if (_repository.GetById(id) is { } note && note.State == now) _repository.SetState(id, was);
+            RefreshAll();
+        }, Primary: true);
+        ToastSink?.Invoke(new ToastContent(Strings.AppName, message, [undo], AutoDismiss: TimeSpan.FromSeconds(paths.Count == 0 ? 8 : 12)));
     }
 
     public void OpenSyncNotesSelector(Window owner)

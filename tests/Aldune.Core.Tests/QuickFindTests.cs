@@ -150,10 +150,11 @@ public class QuickFindTests
     }
 
     [Fact]
-    public void TheHotkey_IsOffByDefault_AndDoesNotClashWithTheOtherAldunePairs()
+    public void TheHotkey_IsOnByDefault_AndDoesNotClashWithTheOtherAldunePairs()
     {
+        // On from the factory since 4.0.0 (owner's decision, 2026-12-18): search is the quickest way back to a note.
         var settings = new AppSettings();
-        Assert.False(settings.QuickFindHotkeyEnabled);
+        Assert.True(settings.QuickFindHotkeyEnabled);
         Assert.Equal(HotkeyBinding.QuickFindDefault, settings.QuickFindHotkey);
 
         var quick = HotkeyBinding.QuickFindDefault;
@@ -168,7 +169,7 @@ public class QuickFindTests
     }
 
     [Fact]
-    public void ASavedCombination_IsUsed_ABrokenOneFallsBack_AndAnOldSettingsFileLoadsWithTheShortcutOff()
+    public void ASavedCombination_IsUsed_ABrokenOneFallsBack_AndAnOldSettingsFileLoadsWithTheFactoryValue()
     {
         var saved = new AppSettings { QuickFindHotkeyModifiers = HotkeyBinding.ModControl | HotkeyBinding.ModShift, QuickFindHotkeyKey = 0x4B };
         Assert.Equal("Ctrl + Shift + K", saved.QuickFindHotkey.DisplayName);
@@ -178,7 +179,9 @@ public class QuickFindTests
 
         // A settings.json written by 3.3.0 has none of these fields.
         var old = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{ \"dockEdge\": 1 }")!;
-        Assert.False(old.QuickFindHotkeyEnabled);
+        Assert.True(old.QuickFindHotkeyEnabled);
+        // One that saved the box unticked keeps it unticked.
+        Assert.False(System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{ \"QuickFindHotkeyEnabled\": false }")!.QuickFindHotkeyEnabled);
         Assert.Null(old.QuickFindHotkeyModifiers);
         Assert.Null(old.QuickFindHotkeyKey);
     }

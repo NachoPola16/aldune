@@ -120,7 +120,7 @@
                 </ItemsControl>
             </ScrollViewer>
             <TextBlock x:Name="EmptyState" Text="{x:Static res:Strings.SyncNoConflicts}"
-                       Foreground="{DynamicResource AlduneTextFaintBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{DynamicResource AlduneMutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
                        Visibility="Collapsed" />
         </Grid>
     </Grid>

@@ -3035,10 +3035,9 @@ public partial class EdgeDockWindow : Window
 
             ShowSyncResult(ok: false, Strings.SyncErrorStatus(result.Error ?? "Unknown error"));
 
-            var message = result.Error?.Contains("401", StringComparison.Ordinal) == true
-                ? Strings.SyncUnauthorizedStatus
-                : Strings.SyncErrorStatus(result.Error ?? "Unknown error");
-            AppDialog.Show(message, Strings.SyncErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+            // The status line already says it; a dialog on top only for a rejected token, the one error the person has to act on.
+            if (result.Error?.Contains("401", StringComparison.Ordinal) == true)
+                AppDialog.Show(Strings.SyncUnauthorizedStatus, Strings.SyncErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
@@ -3736,6 +3735,7 @@ public partial class EdgeDockWindow : Window
         // Una nota vinculada es el archivo en claro: no se protege (spec, decisión 7).
         bool linked = LinkedNoteDisplay.IsLinked(note.Id);
         TabMenuProtectionButton.IsEnabled = !linked;
+        TabMenuCopyTextButton.Visibility = note.IsProtected ? Visibility.Collapsed : Visibility.Visible;
         TabMenuProtectionButton.ToolTip = linked ? Strings.LinkedProtectDisabled : null;
         // El archivo de una nota vinculada, a un clic desde la pestaña (sin abrir la nota).
         TabMenuCopyPathButton.Visibility = TabMenuShowInExplorerButton.Visibility = TabMenuOpenInEditorButton.Visibility =
@@ -3803,6 +3803,24 @@ public partial class EdgeDockWindow : Window
         if (note is not null) _coordinator.OpenOrActivateNote(note, this);
     }
 
+    private void OnTabMenuReminderClick(object sender, RoutedEventArgs e) => OpenTabNoteThen(window => window.ShowReminderPanel());
+
+    private void OnTabMenuHistoryClick(object sender, RoutedEventArgs e) => OpenTabNoteThen(window => window.ShowHistory());
+
+    private void OnTabMenuCopyTextClick(object sender, RoutedEventArgs e)
+    {
+        var note = _tabMenuNote;
+        CloseTabMenu();
+        if (note is not null && _repository.GetById(note.Id) is { } saved) _coordinator.CopyNoteText(saved);
+    }
+
+    private void OpenTabNoteThen(Action<NoteWindow> then)
+    {
+        var note = _tabMenuNote;
+        CloseTabMenu();
+        if (note is not null) _coordinator.OpenNoteThen(note, this, then);
+    }
+
     private void OnTabMenuProtectionClick(object sender, RoutedEventArgs e)
     {
         if (_tabMenuNote is not { } note) return;
@@ -3868,7 +3886,7 @@ public partial class EdgeDockWindow : Window
                 note.State == NoteState.Active ? NoteState.Archived : NoteState.Active);
             if (note.State == NoteState.Active)
             {
-                _coordinator.NotifyLinkedFilesKept([note.Id], AppCoordinator.LinkedLeave.Archived);
+                _coordinator.NotifyNotesLeft([(note.Id, NoteState.Active)], AppCoordinator.LinkedLeave.Archived);
                 _coordinator.PlaySound(SoundEvent.NoteArchived);
             }
             _coordinator.RefreshAll();
@@ -3912,7 +3930,7 @@ public partial class EdgeDockWindow : Window
             _repository.SetState(note.Id, toTrash ? NoteState.Trashed : NoteState.Active);
             if (toTrash)
             {
-                _coordinator.NotifyLinkedFilesKept([note.Id], AppCoordinator.LinkedLeave.Trashed);
+                _coordinator.NotifyNotesLeft([(note.Id, note.State)], AppCoordinator.LinkedLeave.Trashed);
                 _coordinator.PlaySound(SoundEvent.NoteDeleted);
             }
             _coordinator.RefreshAll();

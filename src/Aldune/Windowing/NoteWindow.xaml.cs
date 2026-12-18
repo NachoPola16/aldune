@@ -2144,6 +2144,8 @@ public partial class NoteWindow : Window
             CopyPathButton.Visibility = ConvertToNormalButton.Visibility = visible;
         bool canSaveAs = !linked && !_note.IsProtected;
         SaveAsLinkedButton.Visibility = canSaveAs ? Visibility.Visible : Visibility.Collapsed;
+        // Same rule as quick find: a protected note is never put on a clipboard that history tools read.
+        CopyTextButton.Visibility = _note.IsProtected ? Visibility.Collapsed : Visibility.Visible;
         LinkedSeparator.Visibility = linked || canSaveAs ? Visibility.Visible : Visibility.Collapsed;
         if (linked) UpdateLinkedSyncButton();
     }
@@ -3071,18 +3073,65 @@ public partial class NoteWindow : Window
         UpdateSyncSignal();
     }
 
+    /// <summary>The «⋯» menu opened on the reminder panel (from the dock's tab menu).</summary>
+    internal void ShowReminderPanel()
+    {
+        if (!ActionsPopup.IsOpen) OnMenuClick(this, new RoutedEventArgs());
+        // The menu's toggle may swallow that first open (it reads it as the click that closed it): ask once more.
+        if (!ActionsPopup.IsOpen) OnMenuClick(this, new RoutedEventArgs());
+        if (ReminderPanel.Visibility != Visibility.Visible) OnReminderMenuClick(this, new RoutedEventArgs());
+    }
+
+    /// <summary>The version history (from the dock's tab menu).</summary>
+    internal void ShowHistory() => OnHistoryClick(this, new RoutedEventArgs());
+
     private void OnReminderMenuClick(object sender, RoutedEventArgs e)
     {
-        ReminderPanel.Visibility = ReminderPanel.Visibility == Visibility.Visible
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        bool opening = ReminderPanel.Visibility != Visibility.Visible;
+        ReminderPanel.Visibility = opening ? Visibility.Visible : Visibility.Collapsed;
+        if (opening) PrepareReminderPanel();
+    }
+
+    /// <summary>
+    /// The panel opens on what is set, so changing a reminder is editing it rather than clearing it and starting over: the calendar on its
+    /// day and the boxes on its time; with none, today and the next full hour. The quick-hour chips are built once.
+    /// </summary>
+    private void PrepareReminderPanel()
+    {
+        var due = _repository.GetReminder(_note.Id)?.ToLocalTime();
+        var shown = due ?? DateTimeOffset.Now.AddHours(1);
+        ReminderCalendar.SelectedDate = shown.Date;
+        ReminderCalendar.DisplayDate = shown.Date;
+        ReminderHourBox.Text = shown.Hour.ToString("00");
+        ReminderMinuteBox.Text = due is null ? "00" : shown.Minute.ToString("00");
+
+        if (ReminderQuickHours.Children.Count > 0) return;
+        foreach (int hour in ReminderPresets.QuickHours)
+        {
+            var chip = new Button
+            {
+                Content = $"{hour}:00", // same form as «Tomorrow 9:00»
+                Margin = new Thickness(2),
+                // The dialog button look (a raised chip), not the menu row's: as plain menu text the four hours did not read as buttons.
+                Style = (Style)FindResource("ColorDialogButtonStyle"),
+                Padding = new Thickness(9, 4, 9, 4),
+            };
+            chip.Click += (_, _) =>
+            {
+                var day = DateOnly.FromDateTime(ReminderCalendar.SelectedDate ?? DateTime.Today);
+                if (ReminderPresets.AtHour(day, hour, DateTimeOffset.Now) is { } at) SaveReminder(at);
+            };
+            ReminderQuickHours.Children.Add(chip);
+        }
     }
 
     private void OnReminderPresetClick(object sender, RoutedEventArgs e)
     {
         var now = DateTimeOffset.Now;
-        var dueAt = sender == ReminderInOneHourButton ? ReminderPresets.InOneHour(now)
+        var dueAt = sender == ReminderInFifteenButton ? ReminderPresets.InFifteenMinutes(now)
+            : sender == ReminderInOneHourButton ? ReminderPresets.InOneHour(now)
             : sender == ReminderTonightButton ? ReminderPresets.Tonight(now)
+            : sender == ReminderWeekendButton ? ReminderPresets.ThisWeekend(now)
             : ReminderPresets.TomorrowMorning(now);
 
         SaveReminder(dueAt);
@@ -3095,6 +3144,8 @@ public partial class NoteWindow : Window
         if (!int.TryParse(ReminderMinuteBox.Text, out int minute) || minute is < 0 or > 59) return;
 
         var local = new DateTimeOffset(date.Year, date.Month, date.Day, hour, minute, 0, DateTimeOffset.Now.Offset);
+        // A time already gone would fire at once and look like a bug; the boxes stay as typed so it can be corrected.
+        if (local <= DateTimeOffset.Now) return;
         SaveReminder(local);
     }
 
@@ -3149,11 +3200,19 @@ public partial class NoteWindow : Window
         }
     }
 
+    private void OnCopyTextClick(object sender, RoutedEventArgs e)
+    {
+        ActionsPopup.IsOpen = false;
+        Flush();
+        if (_repository.GetById(_note.Id) is { } saved) _coordinator.CopyNoteText(saved);
+    }
+
     private void OnArchiveClick(object sender, RoutedEventArgs e)
     {
         Flush();
+        var was = _repository.GetById(_note.Id)?.State ?? NoteState.Active;
         _repository.SetState(_note.Id, NoteState.Archived);
-        _coordinator.NotifyLinkedFilesKept([_note.Id], AppCoordinator.LinkedLeave.Archived);
+        _coordinator.NotifyNotesLeft([(_note.Id, was)], AppCoordinator.LinkedLeave.Archived);
         _coordinator.PlaySound(SoundEvent.NoteArchived);
         _coordinator.RefreshAll();
         Close();
@@ -3162,8 +3221,9 @@ public partial class NoteWindow : Window
     private void OnTrashClick(object sender, RoutedEventArgs e)
     {
         _hasPendingEdit = false; // discard any pending edit — the note is being trashed, not saved
+        var was = _repository.GetById(_note.Id)?.State ?? NoteState.Active;
         _repository.SetState(_note.Id, NoteState.Trashed);
-        _coordinator.NotifyLinkedFilesKept([_note.Id], AppCoordinator.LinkedLeave.Trashed);
+        _coordinator.NotifyNotesLeft([(_note.Id, was)], AppCoordinator.LinkedLeave.Trashed);
         _coordinator.PlaySound(SoundEvent.NoteDeleted);
         _coordinator.RefreshAll();
         Close();

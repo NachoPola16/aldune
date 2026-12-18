@@ -129,11 +129,11 @@ public sealed class AppSettings
             : HotkeyBinding.ManagerDefault;
 
     /// <summary>
-    /// Global shortcut for the quick-find palette (a small search window over any program). Off by default, because a global shortcut
-    /// takes the combination from another app that already uses it; a settings.json from before this field simply loads with it off.
+    /// Global shortcut for the quick-find palette (a small search window over any program). On by default since 4.0.0 (owner's decision, 2026-12-18:
+    /// search is the quickest way back to a note); a settings.json that saved it off keeps it off, one from before the field loads it on.
     /// Nulls = the factory combination.
     /// </summary>
-    public bool QuickFindHotkeyEnabled { get; set; }
+    public bool QuickFindHotkeyEnabled { get; set; } = true;
     public uint? QuickFindHotkeyModifiers { get; set; }
     public uint? QuickFindHotkeyKey { get; set; }
 

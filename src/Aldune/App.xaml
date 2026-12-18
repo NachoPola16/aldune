@@ -8,7 +8,7 @@
          ultima nota no debe cerrar la app. Se sale por "Salir" del menu de la bandeja, o por los
          Shutdown(1) explicitos de los fallos de arranque. -->
     <Application.Resources>
-        <!-- Escala tipográfica del chrome (ventanas, diálogos, avisos): cuatro tamaños y nada más. Los
+        <!-- Escala tipográfica del chrome (ventanas, diálogos, avisos): estos siete tamaños y nada más. Los
              textos usan estas claves, no números sueltos. Quedan fuera las notas (su cuerpo y sus
              controles tienen medidas propias, ligadas a la piel) y los glifos de icono. -->
         <sys:Double x:Key="AlduneTextSmall">11</sys:Double>   <!-- pistas, subtítulos, estados -->

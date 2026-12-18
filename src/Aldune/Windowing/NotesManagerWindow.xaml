@@ -547,11 +547,11 @@
         <Border Grid.Row="1" Background="{DynamicResource AlduneSurfaceBrush}" CornerRadius="{DynamicResource AlduneRadius7}" Margin="20,12,20,0">
             <Grid>
                 <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                           Foreground="{DynamicResource AlduneTextFaintBrush}" FontSize="13"
+                           Foreground="{DynamicResource AlduneHintBrush}" FontSize="13"
                            Margin="10,0,0,0"
                            HorizontalAlignment="Left" VerticalAlignment="Center" />
                 <TextBlock x:Name="SearchPlaceholder" Text="{x:Static res:Strings.SearchPlaceholder}"
-                           Foreground="{DynamicResource AlduneTextFaintBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                           Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextBody}"
                            Margin="28,0,0,0"
                            HorizontalAlignment="Left" VerticalAlignment="Center"
                            IsHitTestVisible="False" />
@@ -785,7 +785,7 @@
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
-                                                <TextBlock Text="{x:Static res:Strings.AddTags}" FontSize="{DynamicResource AlduneTextSmall}" Opacity="0.6">
+                                                <TextBlock Text="{x:Static res:Strings.AddTags}" FontSize="{DynamicResource AlduneTextSmall}" Opacity="0.72">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -809,7 +809,7 @@
 
             <!-- Estado vacío: dice qué pasa y por qué, en vez de dejar un hueco en blanco. -->
             <TextBlock x:Name="EmptyState"
-                       Foreground="{DynamicResource AlduneTextFaintBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                       Foreground="{DynamicResource AlduneMutedTextBrush}" FontSize="{DynamicResource AlduneTextBody}"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        TextAlignment="Center" TextWrapping="Wrap"
                        MaxWidth="260"

@@ -79,10 +79,10 @@
                 </Border.Style>
                 <Grid>
                     <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"
-                               Foreground="{DynamicResource AlduneTextFaintBrush}" Margin="12,0,0,0"
+                               Foreground="{DynamicResource AlduneHintBrush}" Margin="12,0,0,0"
                                HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
                     <TextBlock x:Name="Placeholder" Text="{x:Static res:Strings.QuickFindPlaceholder}"
-                               Foreground="{DynamicResource AlduneTextFaintBrush}" FontSize="{DynamicResource AlduneTextLarge}"
+                               Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextLarge}"
                                Margin="40,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False" />
                     <TextBox x:Name="SearchBox" AutomationProperties.Name="{x:Static res:Strings.QuickFindPlaceholder}"
                              Background="Transparent" Foreground="{DynamicResource AlduneTextStrongBrush}"
