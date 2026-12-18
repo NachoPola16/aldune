@@ -35,6 +35,41 @@ public static class ListPrefix
         return null;
     }
 
+    /// <summary>
+    /// Pasting a copied task («☐ milk») into a line that already has its box («☐ |») used to leave «☐ ☐ milk». When the caret
+    /// is past the line's own box (or arrow) and the pasted text's first line starts with one, that first line loses its prefix
+    /// (indent and list marker included): the target line's prefix, ticked or not, is the one that stays. Later lines are kept
+    /// as they are, so pasting several tasks into an empty task still gives several tasks.
+    /// </summary>
+    public static string AdaptPaste(string text, int caret, string pasted)
+    {
+        if (caret < 0 || caret > text.Length || pasted.Length == 0) return pasted;
+
+        int start = LineText.Start(text, caret);
+        var line = text[start..LineText.End(text, caret)];
+        int caretInLine = caret - start;
+
+        int firstEnd = pasted.IndexOfAny(['\r', '\n']);
+        var first = firstEnd < 0 ? pasted : pasted[..firstEnd];
+
+        int glyph = TaskLines.GlyphIndex(line);
+        if (glyph >= 0)
+        {
+            if (caretInLine < glyph + TaskLines.PrefixLength(line, glyph)) return pasted;
+            int copied = TaskLines.GlyphIndex(first);
+            return copied < 0 ? pasted : pasted[(copied + TaskLines.PrefixLength(first, copied))..];
+        }
+
+        glyph = BulletLines.GlyphIndex(line);
+        if (glyph >= 0 && caretInLine >= glyph + BulletLines.PrefixLength(line, glyph))
+        {
+            int copied = BulletLines.GlyphIndex(first);
+            if (copied >= 0) return pasted[(copied + BulletLines.PrefixLength(first, copied))..];
+        }
+
+        return pasted;
+    }
+
     /// <summary>Cuántos espacios o tabuladores hay al principio de <paramref name="line"/>.</summary>
     internal static int IndentLength(string line)
     {

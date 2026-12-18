@@ -1681,7 +1681,13 @@ public sealed class AppCoordinator
             if (page is not null) created.ShowOption(page, option);
             _settingsWindow = created;
             if (settingsDock is not null) settingsDock.PlaceFixedWindowOnThisMonitor(created);
-            else created.Height = Math.Min(created.Height, SystemParameters.WorkArea.Height * 0.9);
+            else
+            {
+                // No dock yet (they are being rebuilt after a screen change): centred on the main screen rather than wherever Windows
+                // drops a «Manual» window with no position.
+                created.Height = Math.Min(created.Height, SystemParameters.WorkArea.Height * 0.9);
+                created.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
             created.Closed += (_, _) =>
             {
                 if (ReferenceEquals(_settingsWindow, created)) _settingsWindow = null;

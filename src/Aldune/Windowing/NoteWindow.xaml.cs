@@ -2241,7 +2241,7 @@ public partial class NoteWindow : Window
     private void OnBodyPasting(object sender, DataObjectPastingEventArgs e)
     {
         if (e.DataObject.GetData(DataFormats.UnicodeText) is not string pasted) return;
-        var converted = TaskLists.ConvertMarkdownTasks(pasted);
+        var converted = ListPrefix.AdaptPaste(TextBody.Text, TextBody.SelectionStart, TaskLists.ConvertMarkdownTasks(pasted));
         if (converted == pasted) return;
 
         var data = new DataObject();

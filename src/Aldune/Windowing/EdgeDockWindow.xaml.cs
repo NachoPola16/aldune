@@ -3429,6 +3429,16 @@ public partial class EdgeDockWindow : Window
         var height = ToPixels(window.Height);
         window.SourceInitialized += (_, _) =>
             NativeMethods.SetBounds(new WindowInteropHelper(window).Handle, x, y, width, height);
+        // Once more after the first frame: when the HWND is born on a screen with another DPI, moving it here sends WM_DPICHANGED and WPF
+        // may apply Windows' suggested rect after ours, which once left Settings straddling two screens with an odd size (owner's PC,
+        // 2026-12). By the first frame the window is on this monitor, so setting the same bounds again triggers no further DPI change.
+        window.ContentRendered += ReapplyOnce;
+        void ReapplyOnce(object? sender, EventArgs e)
+        {
+            window.ContentRendered -= ReapplyOnce;
+            if (window.WindowState == WindowState.Normal)
+                NativeMethods.SetBounds(new WindowInteropHelper(window).Handle, x, y, width, height);
+        }
 
         int ToPixels(double value) => (int)Math.Round(value * _monitorDpiScale);
     }

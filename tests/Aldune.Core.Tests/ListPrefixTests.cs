@@ -58,4 +58,23 @@ public class ListPrefixTests
         Assert.Equal("☐ x", text);
         Assert.Equal(0, caret);
     }
+
+    // --- Pasting a copied task into a line that already has its box ---------------------------------------
+
+    [Theory]
+    [InlineData("☐ ", 2, "☐ leche", "leche")]             // empty task: the copied box is not doubled
+    [InlineData("☐ ", 2, "☒ leche", "leche")]             // the target's box decides, ticked or not
+    [InlineData("  ☐ x", 5, "  - ☐ leche", "leche")]      // indent and a list marker go with the box
+    [InlineData("→ ☐ ", 4, "→ ☐ leche", "leche")]         // arrow and box
+    [InlineData("→ ", 2, "→ leche", "leche")]             // arrow line, copied arrow
+    [InlineData("→ ", 2, "☐ leche", "☐ leche")]           // a box after an arrow is a valid line
+    [InlineData("☐ ", 2, "leche", "leche")]               // nothing to strip
+    [InlineData("hola ", 5, "☐ leche", "☐ leche")]        // not a task line: the box is kept
+    [InlineData("☐ x", 0, "☐ leche", "☐ leche")]          // caret before the box: the box is kept
+    [InlineData("☐ ", 2, "☐ a\r\n☐ b", "a\r\n☐ b")]       // only the first line merges; the rest stay tasks
+    [InlineData("a\n☐ ", 4, "☐ leche\n", "leche\n")]      // caret on a later line
+    public void AdaptPaste_StripsTheCopiedPrefixWhenTheLineAlreadyHasOne(string text, int caret, string pasted, string expected)
+    {
+        Assert.Equal(expected, ListPrefix.AdaptPaste(text, caret, pasted));
+    }
 }
