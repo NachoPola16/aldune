@@ -760,4 +760,6 @@
     <string name="update_failed_notnewer">The downloaded version is not newer than the one you have.</string>
     <string name="update_failed_install">Android did not install the update. You can try again or use the release page.</string>
     <string name="whatsnew_400_selfupdate">Update from inside the app: the notice has an Update button that downloads the new version, checks it and installs it.</string>
+    <string name="whatsnew_400_undo">Undo: after archiving a note or sending it to the trash, one tap brings it back. A new note you leave empty is discarded on its own.</string>
+    <string name="whatsnew_400_reminders">Easier reminders: ready-made times (in 15 minutes, in an hour, tonight, tomorrow, this weekend) and quick hours, and times already past are refused.</string>
 </resources>

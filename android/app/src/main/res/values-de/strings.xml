@@ -760,4 +760,6 @@
     <string name="update_failed_notnewer">Die heruntergeladene Version ist nicht neuer als die vorhandene.</string>
     <string name="update_failed_install">Android hat das Update nicht installiert. Versuche es erneut oder nutze die Release-Seite.</string>
     <string name="whatsnew_400_selfupdate">Aktualisiere direkt in der App: Der Hinweis hat eine Schaltfläche Aktualisieren, die die neue Version herunterlädt, prüft und installiert.</string>
+    <string name="whatsnew_400_undo">Rückgängig: Nach dem Archivieren oder Löschen einer Notiz bringt ein Tipp sie zurück. Eine neue Notiz, die du leer lässt, wird von selbst verworfen.</string>
+    <string name="whatsnew_400_reminders">Einfachere Erinnerungen: vorbereitete Zeiten (in 15 Minuten, in einer Stunde, heute Abend, morgen, dieses Wochenende) und Schnellzeiten; vergangene Zeiten werden abgelehnt.</string>
 </resources>

@@ -760,4 +760,6 @@
     <string name="update_failed_notnewer">La version téléchargée n’est pas plus récente que celle que tu as.</string>
     <string name="update_failed_install">Android n’a pas installé la mise à jour. Tu peux réessayer ou utiliser la page de la version.</string>
     <string name="whatsnew_400_selfupdate">Mets à jour depuis l’appli : l’avis a un bouton Mettre à jour qui télécharge la nouvelle version, la vérifie et l’installe.</string>
+    <string name="whatsnew_400_undo">Annuler : après avoir archivé une note ou l\'avoir mise à la corbeille, un geste la ramène. Une nouvelle note laissée vide est supprimée toute seule.</string>
+    <string name="whatsnew_400_reminders">Rappels plus simples : des heures toutes prêtes (dans 15 minutes, dans une heure, ce soir, demain, ce week-end) et des heures rapides ; une heure déjà passée est refusée.</string>
 </resources>

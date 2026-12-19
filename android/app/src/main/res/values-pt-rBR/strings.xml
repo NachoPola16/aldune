@@ -760,4 +760,6 @@
     <string name="update_failed_notnewer">A versão baixada não é mais nova que a que você tem.</string>
     <string name="update_failed_install">O Android não instalou a atualização. Você pode tentar de novo ou usar a página da versão.</string>
     <string name="whatsnew_400_selfupdate">Atualize pelo próprio app: o aviso tem um botão Atualizar que baixa a nova versão, a verifica e a instala.</string>
+    <string name="whatsnew_400_undo">Desfazer: depois de arquivar uma nota ou enviá-la para a lixeira, um toque a traz de volta. Uma nota nova deixada vazia é descartada sozinha.</string>
+    <string name="whatsnew_400_reminders">Lembretes mais fáceis: horários prontos (em 15 minutos, em uma hora, esta noite, amanhã, neste fim de semana) e horas rápidas; um horário já passado é recusado.</string>
 </resources>

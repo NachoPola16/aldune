@@ -760,4 +760,6 @@
     <string name="update_failed_notnewer">下载的版本并不比当前版本新。</string>
     <string name="update_failed_install">Android 未安装该更新。你可以重试或使用发布页面。</string>
     <string name="whatsnew_400_selfupdate">在应用内更新：提示中的“更新”按钮会下载新版本、校验并安装。</string>
+    <string name="whatsnew_400_undo">撤销：归档笔记或移入回收站后，点一下即可恢复。留空的新笔记会自动丢弃。</string>
+    <string name="whatsnew_400_reminders">提醒更简单：现成的时间（15 分钟后、1 小时后、今晚、明天、本周末）和快捷小时；已过去的时间不会被接受。</string>
 </resources>

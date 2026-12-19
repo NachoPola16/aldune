@@ -760,4 +760,6 @@
     <string name="update_failed_notnewer">ダウンロードした版は、現在の版より新しくありません。</string>
     <string name="update_failed_install">Android はアップデートをインストールしませんでした。もう一度試すか、リリースページを使ってください。</string>
     <string name="whatsnew_400_selfupdate">アプリ内でアップデート：お知らせの「アップデート」ボタンで、新しい版をダウンロードし、確認してインストールします。</string>
+    <string name="whatsnew_400_undo">元に戻す：ノートをアーカイブしたりゴミ箱に移したりしても、ワンタップで戻せます。空のまま閉じた新しいノートは自動的に破棄されます。</string>
+    <string name="whatsnew_400_reminders">リマインダーが簡単に：あらかじめ用意された時刻（15分後、1時間後、今夜、明日、今週末）とクイック時刻。過ぎた時刻は受け付けません。</string>
 </resources>

@@ -1088,6 +1088,33 @@ public static class Strings
         "Impostazioni > Aspetto mostra ogni aspetto con una piccola anteprima, e Gestisci note ha righe più sobrie e i tasti P e T (fissa, tag).",
         "設定 > 外観 では各テーマが小さなプレビューで表示され、ノート管理は行が落ち着いた見た目になり、P と T のキー（固定、タグ）が使えます。",
         "“设置 > 外观”以小预览显示每种外观；笔记管理器的行更柔和，并支持 P 和 T 键（置顶、标签）。");
+    public static string WhatsNew400Undo => T(
+        "Undo: after archiving a note or sending it to the trash, one tap brings it back. A new note you leave empty is discarded on its own.",
+        "Deshacer: tras archivar una nota o mandarla a la papelera, un toque la devuelve. Una nota nueva que dejas vacía se descarta sola.",
+        "Rückgängig: Nach dem Archivieren oder Löschen einer Notiz bringt ein Tipp sie zurück. Eine neue Notiz, die du leer lässt, wird von selbst verworfen.",
+        "Annuler : après avoir archivé une note ou l'avoir mise à la corbeille, un geste la ramène. Une nouvelle note laissée vide est supprimée toute seule.",
+        "Desfazer: depois de arquivar uma nota ou enviá-la para a lixeira, um toque a traz de volta. Uma nota nova deixada vazia é descartada sozinha.",
+        "Annulla: dopo aver archiviato una nota o averla spostata nel cestino, un tocco la riporta. Una nuova nota lasciata vuota viene scartata da sola.",
+        "元に戻す：ノートをアーカイブしたりゴミ箱に移したりしても、ワンタップで戻せます。空のまま閉じた新しいノートは自動的に破棄されます。",
+        "撤销：归档笔记或移入回收站后，点一下即可恢复。留空的新笔记会自动丢弃。");
+    public static string WhatsNew400Reminders => T(
+        "Easier reminders: ready-made times (in 15 minutes, in an hour, tonight, tomorrow, this weekend) and quick hours, and times already past are refused.",
+        "Recordatorios más fáciles: horas ya preparadas (en 15 minutos, en una hora, esta noche, mañana, este fin de semana) y horas rápidas; una hora ya pasada se rechaza.",
+        "Einfachere Erinnerungen: vorbereitete Zeiten (in 15 Minuten, in einer Stunde, heute Abend, morgen, dieses Wochenende) und Schnellzeiten; vergangene Zeiten werden abgelehnt.",
+        "Rappels plus simples : des heures toutes prêtes (dans 15 minutes, dans une heure, ce soir, demain, ce week-end) et des heures rapides ; une heure déjà passée est refusée.",
+        "Lembretes mais fáceis: horários prontos (em 15 minutos, em uma hora, esta noite, amanhã, neste fim de semana) e horas rápidas; um horário já passado é recusado.",
+        "Promemoria più semplici: orari già pronti (tra 15 minuti, tra un'ora, stasera, domani, questo fine settimana) e ore rapide; un orario già passato viene rifiutato.",
+        "リマインダーが簡単に：あらかじめ用意された時刻（15分後、1時間後、今夜、明日、今週末）とクイック時刻。過ぎた時刻は受け付けません。",
+        "提醒更简单：现成的时间（15 分钟后、1 小时后、今晚、明天、本周末）和快捷小时；已过去的时间不会被接受。");
+    public static string WhatsNew400Groups => T(
+        "Settings is organised into named groups, and Sync keeps its advanced actions (device code, share, QR, import) under «More».",
+        "Ajustes se organiza en grupos con nombre, y Sincronización guarda sus acciones avanzadas (código del dispositivo, compartir, QR, importar) bajo «Más».",
+        "Die Einstellungen sind in benannte Gruppen gegliedert, und die Synchronisierung hält ihre erweiterten Aktionen (Gerätecode, Teilen, QR, Import) unter «Mehr» bereit.",
+        "Les réglages sont organisés en groupes nommés, et la synchronisation range ses actions avancées (code d'appareil, partage, QR, import) sous « Plus ».",
+        "As Configurações estão organizadas em grupos com nome, e a Sincronização guarda suas ações avançadas (código do dispositivo, compartilhar, QR, importar) em «Mais».",
+        "Le Impostazioni sono organizzate in gruppi con nome, e la Sincronizzazione tiene le azioni avanzate (codice del dispositivo, condivisione, QR, importazione) sotto «Altro».",
+        "設定は名前付きのグループに整理され、同期の詳細操作（デバイスコード、共有、QR、インポート）は「その他」にまとめられました。",
+        "设置按命名分组整理，同步的高级操作（设备代码、共享、二维码、导入）收在“更多”里。");
     public static string WhatsNew400QuickFind => T(
         "Quick find: switch on the shortcut in Settings (Ctrl+Alt+F) to search your notes from any program. Enter opens a note, Ctrl+Enter copies it, and screen readers announce the results.",
         "Búsqueda rápida: activa el atajo en Ajustes (Ctrl+Alt+F) para buscar tus notas desde cualquier programa. Intro abre una nota, Ctrl+Intro la copia y los lectores de pantalla anuncian los resultados.",
