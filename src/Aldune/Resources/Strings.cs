@@ -2712,6 +2712,7 @@ public static class Strings
         $"Die Notiz behält ihren Text und folgt der Datei nicht mehr. Die Datei bleibt unverschlüsselt auf dem Datenträger:\n{path}",
         $"La note garde son texte et ne suit plus le fichier. Le fichier reste sur le disque, en clair :\n{path}",
         $"A nota mantém o texto e deixa de acompanhar o arquivo. O arquivo continua no disco, sem criptografia:\n{path}", $"La nota mantiene il suo testo e smette di seguire il file. Il file resta sul disco, come testo semplice:\n{path}", $"ノートはテキストを保ったまま、ファイルとの連動を終了します。ファイルはプレーンテキストとしてディスクに残ります:\n{path}", $"笔记会保留其文本，并不再跟随该文件。文件仍以纯文本形式保留在磁盘上：\n{path}");
+    public static string DeleteForever => T("Delete forever", "Eliminar para siempre", "Endgültig löschen", "Supprimer définitivement", "Excluir permanentemente", "Elimina definitivamente", "完全に削除", "永久删除");
     public static string CopyNoteText => T("Copy text", "Copiar texto", "Text kopieren", "Copier le texte", "Copiar texto", "Copia testo", "テキストをコピー", "复制文本");
     public static string Undo => T("Undo", "Deshacer", "Rückgängig", "Annuler", "Desfazer", "Annulla", "元に戻す", "撤销");
     public static string NotesArchivedToast(int count) => count == 1

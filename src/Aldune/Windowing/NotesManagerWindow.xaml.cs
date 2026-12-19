@@ -997,12 +997,14 @@ public partial class NotesManagerWindow : Window
             menu.Items.Add(item);
         }
 
+        // Same words as the dock tab menu and the note's own menu: «Copy text», «Move to trash», and «Delete forever» for what cannot be undone.
         Add(Strings.OpenNote, (_, _) => _coordinator.OpenNoteById(row.Note.Id));
+        Add(Strings.CopyNoteText, (_, _) => { if (_repository.GetById(row.Note.Id) is { } saved) _coordinator.CopyNoteText(saved); });
         Add(Strings.Export, OnExportSelectedClick);
         if (_filter == Filter.Active) Add(Strings.Archive, OnArchiveSelectedClick);
         if (_filter != Filter.Active) Add(Strings.Restore, OnRestoreSelectedClick);
-        if (_filter == Filter.Trashed) Add(Strings.Delete, OnDeleteSelectedClick);
-        else Add(Strings.Trash, OnTrashSelectedClick);
+        if (_filter == Filter.Trashed) Add(Strings.DeleteForever, OnDeleteSelectedClick);
+        else Add(Strings.MoveToTrash, OnTrashSelectedClick);
         menu.IsOpen = true;
         e.Handled = true;
     }
