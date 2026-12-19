@@ -47,6 +47,9 @@ object AspectPalettes {
         return p
     }
 
+    private fun brighterEnd(bar: String): String =
+        OklchColor.fromHex(bar)?.let { c -> OklchColor((c.l + 0.10).coerceIn(0.0, 1.0), c.c * 1.3, (c.h + 345.0) % 360.0).toHex() } ?: bar
+
     private fun xpDark(bar: String, accent: String): Map<String, String> {
         // Grafito neutro, sin el marrón/naranja de Royale Noir (decidido con el usuario en Windows).
         val p = LinkedHashMap(AppPalette.tint(AppPalette.dark, neutralHue = 255.0, neutralChroma = 0.012, accentHue = hue(accent)))
@@ -54,7 +57,9 @@ object AspectPalettes {
         // Degradado horizontal de Windows 98: oscuro a la izquierda, el color elegido más claro a la derecha.
         // Marcado como el de Windows 98 (marino profundo a azul vivo): con el 0,12/0,08 de antes el degradado casi no se veía.
         p["TitleBar"] = ColorFit.background(ColorFit.darker(bar, 0.20), WHITE, 4.5)
-        p["TitleBarEnd"] = ColorFit.background(ColorFit.lighter(bar, 0.10), WHITE, 4.5)
+        // El de verdad iba de marino (#000080) a un azul más claro, más saturado y algo cian (#1084D0): aclarar sin más dejaba el extremo derecho
+        // en un gris azulado apagado, así que se le sube el croma y se le desplaza el matiz hacia el cian antes del ajuste de contraste.
+        p["TitleBarEnd"] = ColorFit.background(brighterEnd(bar), WHITE, 4.5)
         p["OnTitleBar"] = WHITE
         p["BevelLight"] = "#6A6E76"
         p["BevelDark"] = "#121316"
