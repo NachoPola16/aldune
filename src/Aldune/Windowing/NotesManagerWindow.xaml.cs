@@ -1006,7 +1006,7 @@ public partial class NotesManagerWindow : Window
             Add(Strings.HistoryMenu, (_, _) => _coordinator.OpenNoteThen(row.Note.Id, window => window.ShowHistory()));
         }
         Add(Strings.CopyNoteText, (_, _) => { if (_repository.GetById(row.Note.Id) is { } saved) _coordinator.CopyNoteText(saved); });
-        Add(Strings.Export, OnExportSelectedClick);
+        Add(Strings.ExportToMarkdown, OnExportSelectedClick);
         if (_filter == Filter.Active) Add(Strings.Archive, OnArchiveSelectedClick);
         if (_filter != Filter.Active) Add(Strings.Restore, OnRestoreSelectedClick);
         if (_filter == Filter.Trashed) Add(Strings.DeleteForever, OnDeleteSelectedClick);

@@ -1089,13 +1089,13 @@ public static class Strings
         "設定 > 外観 では各テーマが小さなプレビューで表示され、ノート管理は行が落ち着いた見た目になり、P と T のキー（固定、タグ）が使えます。",
         "“设置 > 外观”以小预览显示每种外观；笔记管理器的行更柔和，并支持 P 和 T 键（置顶、标签）。");
     public static string WhatsNew400Undo => T(
-        "Undo: after archiving a note or sending it to the trash, one tap brings it back. A new note you leave empty is discarded on its own.",
-        "Deshacer: tras archivar una nota o mandarla a la papelera, un toque la devuelve. Una nota nueva que dejas vacía se descarta sola.",
-        "Rückgängig: Nach dem Archivieren oder Löschen einer Notiz bringt ein Tipp sie zurück. Eine neue Notiz, die du leer lässt, wird von selbst verworfen.",
-        "Annuler : après avoir archivé une note ou l'avoir mise à la corbeille, un geste la ramène. Une nouvelle note laissée vide est supprimée toute seule.",
-        "Desfazer: depois de arquivar uma nota ou enviá-la para a lixeira, um toque a traz de volta. Uma nota nova deixada vazia é descartada sozinha.",
-        "Annulla: dopo aver archiviato una nota o averla spostata nel cestino, un tocco la riporta. Una nuova nota lasciata vuota viene scartata da sola.",
-        "元に戻す：ノートをアーカイブしたりゴミ箱に移したりしても、ワンタップで戻せます。空のまま閉じた新しいノートは自動的に破棄されます。",
+        "Undo: after archiving a note or sending it to the trash, one click brings it back. A new note you leave empty is discarded on its own.",
+        "Deshacer: tras archivar una nota o mandarla a la papelera, un clic la devuelve. Una nota nueva que dejas vacía se descarta sola.",
+        "Rückgängig: Nach dem Archivieren oder Löschen einer Notiz bringt ein Klick sie zurück. Eine neue Notiz, die du leer lässt, wird von selbst verworfen.",
+        "Annuler : après avoir archivé une note ou l'avoir mise à la corbeille, un clic la ramène. Une nouvelle note laissée vide est supprimée toute seule.",
+        "Desfazer: depois de arquivar uma nota ou enviá-la para a lixeira, um clique a traz de volta. Uma nota nova deixada vazia é descartada sozinha.",
+        "Annulla: dopo aver archiviato una nota o averla spostata nel cestino, un clic la riporta. Una nuova nota lasciata vuota viene scartata da sola.",
+        "元に戻す：ノートをアーカイブしたりゴミ箱に移したりしても、ワンクリックで戻せます。空のまま閉じた新しいノートは自動的に破棄されます。",
         "撤销：归档笔记或移入回收站后，点一下即可恢复。留空的新笔记会自动丢弃。");
     public static string WhatsNew400Reminders => T(
         "Easier reminders: ready-made times (in 15 minutes, in an hour, tonight, tomorrow, this weekend) and quick hours, and times already past are refused.",
@@ -2713,6 +2713,8 @@ public static class Strings
         $"La note garde son texte et ne suit plus le fichier. Le fichier reste sur le disque, en clair :\n{path}",
         $"A nota mantém o texto e deixa de acompanhar o arquivo. O arquivo continua no disco, sem criptografia:\n{path}", $"La nota mantiene il suo testo e smette di seguire il file. Il file resta sul disco, come testo semplice:\n{path}", $"ノートはテキストを保ったまま、ファイルとの連動を終了します。ファイルはプレーンテキストとしてディスクに残ります:\n{path}", $"笔记会保留其文本，并不再跟随该文件。文件仍以纯文本形式保留在磁盘上：\n{path}");
     public static string DeleteForever => T("Delete forever", "Eliminar para siempre", "Endgültig löschen", "Supprimer définitivement", "Excluir permanentemente", "Elimina definitivamente", "完全に削除", "永久删除");
+    public static string ShortcutConvertToTask => T("Ctrl+L", "Ctrl+L", "Strg+L", "Ctrl+L", "Ctrl+L", "Ctrl+L", "Ctrl+L", "Ctrl+L");
+    public static string ShortcutConvertToBullet => T("Ctrl+Shift+L", "Ctrl+Mayús+L", "Strg+Umschalt+L", "Ctrl+Maj+L", "Ctrl+Shift+L", "Ctrl+Maiusc+L", "Ctrl+Shift+L", "Ctrl+Shift+L");
     public static string CopyNoteText => T("Copy text", "Copiar texto", "Text kopieren", "Copier le texte", "Copiar texto", "Copia testo", "テキストをコピー", "复制文本");
     public static string Undo => T("Undo", "Deshacer", "Rückgängig", "Annuler", "Desfazer", "Annulla", "元に戻す", "撤销");
     public static string NotesArchivedToast(int count) => count == 1

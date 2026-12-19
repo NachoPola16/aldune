@@ -332,7 +332,7 @@
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="MenuHint" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{x:Static res:Strings.ConvertToTask}" />
-                                <TextBlock Grid.Column="1" Margin="24,0,0,0" Text="Ctrl+L" Foreground="{DynamicResource AlduneHintBrush}" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="1" Margin="24,0,0,0" Text="{x:Static res:Strings.ShortcutConvertToTask}" Foreground="{DynamicResource AlduneHintBrush}" HorizontalAlignment="Right" />
                             </Grid>
                         </Button>
 
@@ -344,7 +344,7 @@
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="MenuHint" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{x:Static res:Strings.ConvertToBullet}" />
-                                <TextBlock Grid.Column="1" Margin="24,0,0,0" Text="Ctrl+Shift+L" Foreground="{DynamicResource AlduneHintBrush}" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Column="1" Margin="24,0,0,0" Text="{x:Static res:Strings.ShortcutConvertToBullet}" Foreground="{DynamicResource AlduneHintBrush}" HorizontalAlignment="Right" />
                             </Grid>
                         </Button>
                         <!-- Solo con alguna tarea hecha (se decide al abrir el menú). Pensadas para una
