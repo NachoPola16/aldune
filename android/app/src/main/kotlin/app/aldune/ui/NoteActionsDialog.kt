@@ -34,8 +34,8 @@ import app.aldune.syncclient.ProtectionResult
 import kotlinx.coroutines.launch
 
 /**
- * El menú de una nota de la lista, al mantenerla pulsada (o con «Más opciones» de TalkBack). Archivar, la papelera y borrar **no** están
- * aquí: ya se hacen deslizando la fila y con las acciones de accesibilidad; esto es lo que el deslizamiento no cubre.
+ * El menú de una nota de la lista, al mantenerla pulsada (o con «Más opciones» de TalkBack). Archivar, la papelera, restaurar y borrar
+ * para siempre también están aquí, además de deslizando la fila y de las acciones de accesibilidad, para quien no desliza.
  *
  * Proteger y quitar la protección reutilizan [PasswordDialog] sin pasar por el editor. Si la nota es la que está abierta al lado (tableta)
  * no se ofrecen: el editor tiene su propio estado de protección y se quedaría con el viejo; ahí se hacen desde su menú de opciones.
@@ -86,6 +86,8 @@ fun NoteActionsDialog(
                         onTrash?.let { Action(stringResource(R.string.move_to_trash)) { onClose(); it() } }
                     } else {
                         onRestore?.let { Action(stringResource(R.string.restore)) { onClose(); it() } }
+                        // An archived note can go to the trash from here too, as it can by swiping or with TalkBack.
+                        if (item.state == NoteState.ARCHIVED) onTrash?.let { Action(stringResource(R.string.move_to_trash)) { onClose(); it() } }
                         if (item.state == NoteState.TRASHED) onDeleteForever?.let { Action(stringResource(R.string.delete_forever)) { onClose(); it() } }
                     }
                     if (item.isProtected) {
