@@ -762,4 +762,13 @@
     <string name="whatsnew_400_selfupdate">Aktualisiere direkt in der App: Der Hinweis hat eine Schaltfläche Aktualisieren, die die neue Version herunterlädt, prüft und installiert.</string>
     <string name="whatsnew_400_undo">Rückgängig: Nach dem Archivieren oder Löschen einer Notiz bringt ein Tipp sie zurück. Eine neue Notiz, die du leer lässt, wird von selbst verworfen.</string>
     <string name="whatsnew_400_reminders">Einfachere Erinnerungen: vorbereitete Zeiten (in 15 Minuten, in einer Stunde, heute Abend, morgen, dieses Wochenende) und Schnellzeiten; vergangene Zeiten werden abgelehnt.</string>
+    <string name="reminder_set_toast">Erinnerung für %1$s</string>
+    <string name="reminder_notifications_off">Erinnerung gespeichert, aber die Benachrichtigungen von Aldune sind aus, sie wird nicht klingeln.</string>
+    <string name="save_retry">Wiederholen</string>
+    <string name="clear_filter">Alle Notizen zeigen</string>
+    <string name="sync_details">Details</string>
+    <string name="sync_connect_empty">Synchronisierung verbinden</string>
+    <string name="exact_alarm_denied">Android hat genaue Alarme nicht erlaubt, Erinnerungen können daher einige Minuten zu spät kommen.</string>
+    <string name="tips_open">Tipps</string>
+    <string name="welcome_keys">Mit Tastatur: Tab und Umschalt+Tab rücken eine Zeile ein, Alt+↑ und Alt+↓ verschieben sie, Strg+Eingabe hakt eine Aufgabe ab.</string>
 </resources>

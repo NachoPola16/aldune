@@ -44,6 +44,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.aldune.R
+import android.content.Intent
+import android.provider.Settings
+import app.aldune.domain.NoteState
 import app.aldune.domain.ReminderLabel
 import app.aldune.domain.ReminderPresets
 import java.time.Instant
@@ -72,13 +75,37 @@ fun ReminderSheet(noteId: String, viewModel: NotesViewModel, onClose: () -> Unit
     fun permissionMissing() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     var needsPermission by remember { mutableStateOf(permissionMissing()) }
+    val setTemplate = stringResource(R.string.reminder_set_toast)
+    val notificationsOffText = stringResource(R.string.reminder_notifications_off)
+    val settingsLabel = stringResource(R.string.settings)
+    var pending by remember { mutableStateOf<ZonedDateTime?>(null) }
+    // The reminder is saved silently otherwise: say when it will ring (with Undo), or, if Android will not let it ring, say that and offer the way out.
+    fun confirm(at: ZonedDateTime, before: Instant?) {
+        if (permissionMissing()) {
+            viewModel.notify(NotesViewModel.UndoNotice(notificationsOffText, noteId, NoteState.ACTIVE, settingsLabel) {
+                context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            })
+            return
+        }
+        val whenText = if (at.toLocalDate() == LocalDate.now()) DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(at)
+        else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale).format(at)
+        viewModel.notify(NotesViewModel.UndoNotice(String.format(setTemplate, whenText), noteId, NoteState.ACTIVE) {
+            if (before != null) viewModel.setReminder(noteId, before) else viewModel.clearReminder(noteId)
+        })
+    }
     // The sheet closes in the result callback: closing first would drop the launcher with the sheet before the answer came back.
-    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { needsPermission = permissionMissing(); onClose() }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        needsPermission = permissionMissing()
+        pending?.let { confirm(it, due) }
+        onClose()
+    }
 
     // Without the permission (API 33+) the alert would never show, so it is asked when the first reminder is set, after the sheet has said why.
     fun set(at: ZonedDateTime) {
+        val before = due
         viewModel.setReminder(noteId, at.toInstant())
-        if (permissionMissing()) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) else onClose()
+        if (permissionMissing()) { pending = at; notifications.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        else { confirm(at, before); onClose() }
     }
 
     var otherOpen by remember { mutableStateOf(false) }

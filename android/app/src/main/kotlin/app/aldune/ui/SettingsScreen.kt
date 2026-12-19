@@ -145,6 +145,8 @@ fun SettingsScreen(viewModel: NotesViewModel, onClose: () -> Unit) {
     val searching = tabs && searchOpen && searchQuery.isNotBlank()
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(searchOpen) { if (searchOpen) searchFocus.requestFocus() }
+    // Back closes the search first (the last BackHandler composed wins), so one back does not throw away the whole screen with the search in it.
+    BackHandler(enabled = searchOpen) { searchOpen = false; searchQuery = "" }
     fun inTab(index: Int) = !searching && (!tabs || tab == index)
 
     // En una pantalla ancha (tableta) los ajustes van en una columna centrada, no estirados a todo el ancho.
@@ -433,6 +435,10 @@ fun SettingsScreen(viewModel: NotesViewModel, onClose: () -> Unit) {
                     // The news of the last two versions, on demand.
                     var showNews by remember { mutableStateOf(false) }
                     OutlinedButton(onClick = { showNews = true }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Text(stringResource(R.string.whatsnew_open)) }
+                    // The welcome hints, again: they only showed once, on an empty first start, so a phone that got its notes by sync never saw them.
+                    var showTips by remember { mutableStateOf(false) }
+                    OutlinedButton(onClick = { showTips = true }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Text(stringResource(R.string.tips_open)) }
+                    if (showTips) WelcomeDialog(onDismiss = { showTips = false }, withKeys = true)
                     if (showNews) {
                         val currentCode = WhatsNew.currentCode(androidx.compose.ui.platform.LocalContext.current)
                         WhatsNewDialog(WhatsNew.codes.filter { it <= currentCode }.sortedDescending().take(2), onDismiss = { showNews = false })
@@ -600,6 +606,7 @@ private fun CaptureSection(viewModel: NotesViewModel, notificationOn: Boolean) {
 private fun RemindersSection(viewModel: NotesViewModel, exactOn: Boolean) {
     val context = LocalContext.current
     var waiting by remember { mutableStateOf(false) }
+    var exactDenied by remember { mutableStateOf(false) }
     // Read again on every return from the system screen, so the row disappears as soon as the restriction is lifted.
     var batteryRestricted by remember { mutableStateOf(isBatteryRestricted(context)) }
     fun apply(on: Boolean) {
@@ -610,7 +617,7 @@ private fun RemindersSection(viewModel: NotesViewModel, exactOn: Boolean) {
         batteryRestricted = isBatteryRestricted(context)
         if (waiting) {
             waiting = false
-            if (ReminderScheduler.canScheduleExact(context)) apply(true)
+            if (ReminderScheduler.canScheduleExact(context)) { exactDenied = false; apply(true) } else exactDenied = true
         }
     }
 
@@ -628,6 +635,10 @@ private fun RemindersSection(viewModel: NotesViewModel, exactOn: Boolean) {
                 context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
             }
         }
+    }
+    // The switch just stays off when Android says no: say why, and what it means for the reminders.
+    if (exactDenied && !ReminderScheduler.canScheduleExact(context)) {
+        Text(stringResource(R.string.exact_alarm_denied), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (batteryRestricted) {
         // The list of apps, not a direct "allow" prompt: the direct one needs REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, which stores restrict, and the

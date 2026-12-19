@@ -762,4 +762,13 @@
     <string name="whatsnew_400_selfupdate">Mets à jour depuis l’appli : l’avis a un bouton Mettre à jour qui télécharge la nouvelle version, la vérifie et l’installe.</string>
     <string name="whatsnew_400_undo">Annuler : après avoir archivé une note ou l\'avoir mise à la corbeille, un geste la ramène. Une nouvelle note laissée vide est supprimée toute seule.</string>
     <string name="whatsnew_400_reminders">Rappels plus simples : des heures toutes prêtes (dans 15 minutes, dans une heure, ce soir, demain, ce week-end) et des heures rapides ; une heure déjà passée est refusée.</string>
+    <string name="reminder_set_toast">Rappel pour %1$s</string>
+    <string name="reminder_notifications_off">Rappel enregistré, mais les notifications d’Aldune sont désactivées : il ne sonnera pas.</string>
+    <string name="save_retry">Réessayer</string>
+    <string name="clear_filter">Afficher toutes les notes</string>
+    <string name="sync_details">Détails</string>
+    <string name="sync_connect_empty">Connecter la synchronisation</string>
+    <string name="exact_alarm_denied">Android n’a pas autorisé les alarmes exactes : les rappels peuvent arriver avec quelques minutes de retard.</string>
+    <string name="tips_open">Astuces</string>
+    <string name="welcome_keys">Au clavier : Tab et Maj+Tab décalent une ligne, Alt+↑ et Alt+↓ la déplacent, Ctrl+Entrée coche une tâche.</string>
 </resources>

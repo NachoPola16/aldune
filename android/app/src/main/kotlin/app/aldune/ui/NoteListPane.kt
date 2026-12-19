@@ -254,12 +254,12 @@ fun NoteListPane(
             else -> Modifier.animateItem()
         }
     }
-    fun announce(message: String, undo: () -> Unit) {
+    fun announce(message: String, label: String = undoLabel, undo: () -> Unit) {
         calmUntil = System.currentTimeMillis() + MENU_CALM_MS
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
             // Long (10 s), like the desktop's 8 s undo toast: 4 s is too short to read and reach Undo.
-            if (snackbar.showSnackbar(message, undoLabel, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+            if (snackbar.showSnackbar(message, label, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
                 calmUntil = System.currentTimeMillis() + MENU_CALM_MS
                 undo()
             }
@@ -268,7 +268,13 @@ fun NoteListPane(
 
     // Notices raised by the editor (archive or trash from inside a note): shown here, with the same «Undo» as the list's own actions.
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        viewModel.notices.collect { notice -> announce(notice.message) { viewModel.setState(notice.noteId, notice.restoreTo) } }
+        viewModel.notices.collect { notice ->
+            // Most notices are an «Undo» of a state change; a reminder's own notice carries its action (undo it, or open the notification settings).
+            announce(notice.message, notice.label ?: undoLabel) {
+                val action = notice.onAction
+                if (action != null) action() else viewModel.setState(notice.noteId, notice.restoreTo)
+            }
+        }
     }
 
     // A phone on its side with the keyboard up (typing a search, or a note beside the list) leaves the results no height at all: the state tabs
@@ -329,6 +335,17 @@ fun NoteListPane(
                 if (hasProfile && status != null) {
                     val line = formatStatus(status, rememberNow())
                     IconButton(onClick = { showSyncDetail = true }, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { SyncIcon(line.icon, stringResource(R.string.sync_status_cd)) }
+                }
+            }
+            // A failed sync said itself only as a small icon: one line under the tabs with its reason and a way to the details (dismissible).
+            if (hasProfile && status != null && picked.isEmpty() && !tight) {
+                val failedLine = formatStatus(status, rememberNow())
+                val failedText = if (failedLine.failure != null) statusText(failedLine) else null
+                var bannerDismissed by remember(failedText) { mutableStateOf(false) }
+                if (failedText != null && !bannerDismissed) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(failedText, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error, maxLines = 2)
+                    TextButton(onClick = { showSyncDetail = true }) { Text(stringResource(R.string.sync_details)) }
+                    IconButton(onClick = { bannerDismissed = true }) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.back)) }
                 }
             }
             if (state.filter == NoteState.TRASHED && picked.isEmpty() && state.items.isNotEmpty() && state.query.isBlank() && state.tag == null) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
@@ -432,7 +449,7 @@ fun NoteListPane(
                 },
             ) {
             if (state.items.isEmpty()) {
-                EmptyMessage(state)
+                EmptyMessage(state, viewModel, firstRun = !hasProfile, onOpenSettings = onOpenSettings)
             } else {
                 // Reordenar: mantener pulsada una nota y arrastrarla (o Subir/Bajar, para quien no puede arrastrar); `reorderable` arriba.
                 val listState = rememberLazyListState()
@@ -1117,7 +1134,7 @@ private fun TagRow(
 }
 
 @Composable
-private fun EmptyMessage(state: UiState.Ready) {
+private fun EmptyMessage(state: UiState.Ready, viewModel: NotesViewModel, firstRun: Boolean, onOpenSettings: () -> Unit) {
     val text = when {
         state.query.isNotBlank() || state.tag != null -> R.string.empty_search
         state.myNotesOnly -> R.string.empty_my_notes
@@ -1127,7 +1144,16 @@ private fun EmptyMessage(state: UiState.Ready) {
     }
     // Desplazable aunque no haya nada que desplazar: sin eso, «tirar para sincronizar» no engancha en una lista vacía.
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp), Alignment.Center) {
-        Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // The next step, not a dead end: a search that found nothing can be cleared, a tag with nothing can be left, and an empty first
+            // start with no sync profile points at where sync is connected.
+            if (state.query.isNotBlank()) TextButton(onClick = { viewModel.setQuery("") }) { Text(stringResource(R.string.clear_search)) }
+            if (state.tag != null) TextButton(onClick = { viewModel.setTag(null) }) { Text(stringResource(R.string.clear_filter)) }
+            if (firstRun && state.query.isBlank() && state.tag == null && state.filter == NoteState.ACTIVE && !state.myNotesOnly) {
+                TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.sync_connect_empty)) }
+            }
+        }
     }
 }
 

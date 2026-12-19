@@ -831,10 +831,14 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
             }
         }
         if (saveState == SaveIndicator.State.FAILED) {
-            Text(
-                stringResource(R.string.save_state_failed), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
-            )
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.save_state_failed), Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
+                )
+                // A failed save was only a red line: one tap tries again.
+                androidx.compose.material3.TextButton(onClick = { viewModel.flushAll() }) { Text(stringResource(R.string.save_retry)) }
+            }
         }
         reminderNoteId?.let { ReminderSheet(it, viewModel, onClose = { reminderNoteId = null }) }
         if (doneRuleOpen) {

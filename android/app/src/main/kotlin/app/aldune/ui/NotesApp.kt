@@ -225,7 +225,7 @@ private fun NotesScaffold(state: UiState.Ready, viewModel: NotesViewModel, onOpe
 
 /** Tres cosas, no un recorrido: crear una nota, hacer una lista y sincronizar. */
 @Composable
-private fun WelcomeDialog(onDismiss: () -> Unit) {
+internal fun WelcomeDialog(onDismiss: () -> Unit, withKeys: Boolean = false) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.welcome_title), Modifier.semantics { heading() }) },
@@ -234,6 +234,7 @@ private fun WelcomeDialog(onDismiss: () -> Unit) {
                 Text(stringResource(R.string.welcome_add))
                 Text(stringResource(R.string.welcome_lists))
                 Text(stringResource(R.string.welcome_sync))
+                if (withKeys) Text(stringResource(R.string.welcome_keys))
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.welcome_ok)) } },

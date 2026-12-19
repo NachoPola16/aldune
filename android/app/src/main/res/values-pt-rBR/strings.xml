@@ -762,4 +762,13 @@
     <string name="whatsnew_400_selfupdate">Atualize pelo próprio app: o aviso tem um botão Atualizar que baixa a nova versão, a verifica e a instala.</string>
     <string name="whatsnew_400_undo">Desfazer: depois de arquivar uma nota ou enviá-la para a lixeira, um toque a traz de volta. Uma nota nova deixada vazia é descartada sozinha.</string>
     <string name="whatsnew_400_reminders">Lembretes mais fáceis: horários prontos (em 15 minutos, em uma hora, esta noite, amanhã, neste fim de semana) e horas rápidas; um horário já passado é recusado.</string>
+    <string name="reminder_set_toast">Lembrete para %1$s</string>
+    <string name="reminder_notifications_off">Lembrete salvo, mas as notificações do Aldune estão desativadas: ele não vai tocar.</string>
+    <string name="save_retry">Tentar de novo</string>
+    <string name="clear_filter">Mostrar todas as notas</string>
+    <string name="sync_details">Detalhes</string>
+    <string name="sync_connect_empty">Conectar a sincronização</string>
+    <string name="exact_alarm_denied">O Android não permitiu alarmes exatos, então os lembretes podem chegar com alguns minutos de atraso.</string>
+    <string name="tips_open">Dicas</string>
+    <string name="welcome_keys">Com teclado: Tab e Shift+Tab recuam uma linha, Alt+↑ e Alt+↓ a movem, e Ctrl+Enter marca uma tarefa.</string>
 </resources>

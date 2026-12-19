@@ -762,4 +762,13 @@
     <string name="whatsnew_400_selfupdate">Update from inside the app: the notice has an Update button that downloads the new version, checks it and installs it.</string>
     <string name="whatsnew_400_undo">Undo: after archiving a note or sending it to the trash, one tap brings it back. A new note you leave empty is discarded on its own.</string>
     <string name="whatsnew_400_reminders">Easier reminders: ready-made times (in 15 minutes, in an hour, tonight, tomorrow, this weekend) and quick hours, and times already past are refused.</string>
+    <string name="reminder_set_toast">Reminder set for %1$s</string>
+    <string name="reminder_notifications_off">Reminder saved, but Aldune’s notifications are off, so it will not ring.</string>
+    <string name="save_retry">Retry</string>
+    <string name="clear_filter">Show all notes</string>
+    <string name="sync_details">Details</string>
+    <string name="sync_connect_empty">Connect sync</string>
+    <string name="exact_alarm_denied">Android did not allow exact alarms, so reminders may arrive a few minutes late.</string>
+    <string name="tips_open">Tips</string>
+    <string name="welcome_keys">With a keyboard: Tab and Shift+Tab indent a line, Alt+Up and Alt+Down move it, and Ctrl+Enter ticks a task.</string>
 </resources>

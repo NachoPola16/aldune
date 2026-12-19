@@ -762,4 +762,13 @@
     <string name="whatsnew_400_selfupdate">アプリ内でアップデート：お知らせの「アップデート」ボタンで、新しい版をダウンロードし、確認してインストールします。</string>
     <string name="whatsnew_400_undo">元に戻す：ノートをアーカイブしたりゴミ箱に移したりしても、ワンタップで戻せます。空のまま閉じた新しいノートは自動的に破棄されます。</string>
     <string name="whatsnew_400_reminders">リマインダーが簡単に：あらかじめ用意された時刻（15分後、1時間後、今夜、明日、今週末）とクイック時刻。過ぎた時刻は受け付けません。</string>
+    <string name="reminder_set_toast">リマインダーを %1$s に設定しました</string>
+    <string name="reminder_notifications_off">リマインダーを保存しましたが、Aldune の通知がオフのため鳴りません。</string>
+    <string name="save_retry">再試行</string>
+    <string name="clear_filter">すべてのノートを表示</string>
+    <string name="sync_details">詳細</string>
+    <string name="sync_connect_empty">同期を接続</string>
+    <string name="exact_alarm_denied">Android が正確なアラームを許可しなかったため、リマインダーが数分遅れることがあります。</string>
+    <string name="tips_open">ヒント</string>
+    <string name="welcome_keys">キーボードでは、Tab と Shift+Tab で行を字下げ、Alt+↑／↓ で行を移動、Ctrl+Enter でタスクにチェックを付けられます。</string>
 </resources>

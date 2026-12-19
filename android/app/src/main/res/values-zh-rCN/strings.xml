@@ -762,4 +762,13 @@
     <string name="whatsnew_400_selfupdate">在应用内更新：提示中的“更新”按钮会下载新版本、校验并安装。</string>
     <string name="whatsnew_400_undo">撤销：归档笔记或移入回收站后，点一下即可恢复。留空的新笔记会自动丢弃。</string>
     <string name="whatsnew_400_reminders">提醒更简单：现成的时间（15 分钟后、1 小时后、今晚、明天、本周末）和快捷小时；已过去的时间不会被接受。</string>
+    <string name="reminder_set_toast">已设置提醒：%1$s</string>
+    <string name="reminder_notifications_off">提醒已保存，但 Aldune 的通知已关闭，不会响铃。</string>
+    <string name="save_retry">重试</string>
+    <string name="clear_filter">显示全部笔记</string>
+    <string name="sync_details">详情</string>
+    <string name="sync_connect_empty">连接同步</string>
+    <string name="exact_alarm_denied">Android 未允许精确闹钟，因此提醒可能会晚几分钟。</string>
+    <string name="tips_open">小提示</string>
+    <string name="welcome_keys">使用键盘时：Tab 和 Shift+Tab 缩进一行，Alt+↑／↓ 移动该行，Ctrl+Enter 勾选任务。</string>
 </resources>

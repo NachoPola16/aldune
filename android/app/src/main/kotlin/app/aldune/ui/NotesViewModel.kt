@@ -543,7 +543,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** A notice with an «Undo» that the list shows (the editor cannot: it is closing). It waits in the channel until the list is on screen. */
-    class UndoNotice(val message: String, val noteId: String, val restoreTo: NoteState)
+    class UndoNotice(val message: String, val noteId: String, val restoreTo: NoteState, val label: String? = null, val onAction: (() -> Unit)? = null)
 
     private val _notices = kotlinx.coroutines.channels.Channel<UndoNotice>(kotlinx.coroutines.channels.Channel.BUFFERED)
     val notices: Flow<UndoNotice> = _notices.receiveAsFlow()
