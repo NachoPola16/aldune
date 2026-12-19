@@ -732,6 +732,14 @@
     <string name="sync_join_need_link">Schlüsselcode erhalten. Füge jetzt den Einladungslink ein oder scanne ihn.</string>
     <string name="sync_join_key_mismatch">Dieser Schlüsselcode gehört nicht zu dieser Einladung. Es wurde nichts verbraucht: Bitte um den richtigen Schlüsselcode.</string>
     <string name="space_on_other_server">Du hast diesen Bereich bereits auf einem anderen Server. Entferne zuerst dieses Profil, wenn du ihn wirklich verschieben möchtest.</string>
+    <string name="whatsnew_345_sync">Sync: Eine geöffnete Notiz übernimmt jede Minute, was deine anderen Geräte geschrieben haben; zwei Geräte mit derselben offenen Notiz geraten so nicht mehr in Konflikt. Die Synchronisierung ist außerdem standardmäßig automatisch.</string>
+    <string name="whatsnew_345_fold">Tags: Wer einen Tag einklappt, während er darin weit unten ist, bleibt bei diesem Tag in der Liste, und die Zeilen fliegen nicht mehr von der alten Scrollposition herein.</string>
+    <string name="whatsnew_345_win98">Aussehen: Windows 98 dunkel hat eine tieferblaue Titelleiste und ein neues Standardblau.</string>
+    <string name="whatsnew_346_notice">Update-Hinweis: Die Karte „Neue Version verfügbar“ ist jetzt eine einzelne kompakte Zeile mit Aktion und Schließen-Schaltfläche, in den Farben der App.</string>
+    <string name="whatsnew_346_fold">Tags: Beim Einklappen eines Tags bleiben seine Notizen nicht mehr als Geist über dem Titel des nächsten Tags stehen, während die Liste nach oben rutscht.</string>
+    <string name="whatsnew_350_polish">Aufgaben und Sync: Kästchen, Ziehgriff und Pfeil einer Aufgabe richten sich an der ersten Textzeile aus, und die Zeilen des Sync-Panels werden beim Drücken über die volle Breite hervorgehoben.</string>
+    <string name="whatsnew_351_tasks">Erledigte Aufgaben: Es gibt eine neue Option, erledigte Aufgaben zu löschen (standardmäßig aus), und die Fristen zum Ausblenden oder Löschen sind eine Zahl plus Einheit, von Minuten bis Wochen, wie unter Windows.</string>
+    <string name="whatsnew_351_rule">Erledigte Aufgaben: Eine Notiz kann ihre erledigten Aufgaben jetzt nach einer eigenen Frist (1 Stunde bis 1 Jahr) selbst löschen, auf allen Geräten, die sie haben: ideal für eine geteilte Liste. Du wählst es im Menü der Notiz unter „Erledigte Aufgaben“. Alle, die die Notiz teilen, müssen aktualisieren.</string>
     <string name="whatsnew_360_spaces">Gemeinsame Bereiche: Deine privaten Notizen stehen unter Meine Notizen. Lade andere per Link oder QR-Code ein.</string>
     <string name="whatsnew_361_trash">Der Papierkorb ist jetzt eine flache Liste: Lange drücken wählt mehrere Notizen aus, die sich endgültig löschen lassen, oder leere den Papierkorb.</string>
     <string name="sync_rejoin_button">Erneut beitreten</string>

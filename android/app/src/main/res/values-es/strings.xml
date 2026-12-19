@@ -732,6 +732,14 @@
     <string name="sync_join_need_link">Código de clave recibido. Ahora pega o escanea el enlace de invitación.</string>
     <string name="sync_join_key_mismatch">Ese código de clave no corresponde a esta invitación. No se ha gastado nada: pide el código de clave correcto.</string>
     <string name="space_on_other_server">Ya tienes este espacio en otro servidor. Quita antes ese perfil si de verdad quieres moverlo.</string>
+    <string name="whatsnew_345_sync">Sync: una nota que dejas abierta recoge cada minuto lo que escribieron tus otros dispositivos, así que dos dispositivos con la misma nota abierta ya no acaban en conflicto. La sincronización también es automática por defecto.</string>
+    <string name="whatsnew_345_fold">Etiquetas: al plegar una etiqueta estando desplazado dentro de ella, la lista se queda en esa etiqueta y las filas ya no entran volando desde donde estaban.</string>
+    <string name="whatsnew_345_win98">Aspectos: Windows 98 oscuro tiene la barra de título en un azul más profundo y un azul por defecto nuevo.</string>
+    <string name="whatsnew_346_notice">Aviso de actualización: la tarjeta de «nueva versión disponible» es ahora una sola fila compacta, con la acción y un botón de cerrar, con los colores de la app.</string>
+    <string name="whatsnew_346_fold">Etiquetas: al plegar una etiqueta, sus notas ya no se quedan como un fantasma sobre el título de la siguiente mientras la lista sube.</string>
+    <string name="whatsnew_350_polish">Tareas y Sync: la casilla, el asa de arrastre y la flecha de una tarea se alinean con la primera línea de texto, y las filas del panel Sync se resaltan en todo su ancho al pulsarlas.</string>
+    <string name="whatsnew_351_tasks">Tareas hechas: hay una opción nueva para borrar las tareas completadas (desactivada por defecto), y los plazos para ocultarlas o borrarlas son un número y una unidad, de minutos a semanas, como en Windows.</string>
+    <string name="whatsnew_351_rule">Tareas hechas: una nota puede borrar ahora sus propias tareas hechas pasado un plazo suyo (de 1 hora a 1 año), en todos los dispositivos que la tengan: ideal para una lista compartida. Se elige en el menú de la nota, en «Tareas hechas». Quien comparta la nota tiene que actualizar.</string>
     <string name="whatsnew_360_spaces">Espacios compartidos: encuentra tus notas privadas en Mis notas e invita a otras personas a un espacio con un enlace o un QR.</string>
     <string name="whatsnew_361_trash">La papelera ahora es una lista plana: mantén pulsada una nota para seleccionar varias, borrarlas para siempre o vaciar la papelera.</string>
     <string name="sync_rejoin_button">Volver a unirse</string>
