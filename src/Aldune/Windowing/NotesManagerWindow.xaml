@@ -579,7 +579,7 @@
                             <!-- TextElement.Foreground, no Foreground a secas: Border no es un
                                  Control y no tiene esa propiedad, pero la adjunta sí se hereda por
                                  el árbol, que es lo que hace falta para tenir toda la fila. -->
-                            <Border Background="{Binding Note.Color, Converter={StaticResource ManagerRowFaceConverter}}"
+                            <local:ManagerRowBorder Background="{Binding Note.Color, Converter={StaticResource ManagerRowFaceConverter}}"
                                     TextElement.Foreground="{Binding Note.Color, Converter={StaticResource ManagerRowInkConverter}}"
                                     CornerRadius="{DynamicResource AlduneRadius8}" Margin="0,0,0,8" Padding="12,8"
                                     Cursor="Hand"
@@ -750,7 +750,7 @@
                                     </Grid>
 
                                 </Grid>
-                            </Border>
+                            </local:ManagerRowBorder>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
