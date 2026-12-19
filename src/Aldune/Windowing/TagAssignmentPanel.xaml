@@ -35,7 +35,7 @@
                        IsHitTestVisible="False" />
             <Button x:Name="AddTagButton" Grid.Column="1"
                     FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                    Margin="8,0,0,0" Padding="11,8" IsEnabled="False"
+                    Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}" IsEnabled="False"
                     ToolTip="{x:Static res:Strings.CreateTag}"
                     AutomationProperties.Name="{x:Static res:Strings.CreateTag}"
                     Style="{StaticResource ColorDialogButtonStyle}" Click="OnAddClick">

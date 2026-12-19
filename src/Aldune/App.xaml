@@ -11,6 +11,10 @@
         <!-- Escala tipográfica del chrome (ventanas, diálogos, avisos): estos siete tamaños y nada más. Los
              textos usan estas claves, no números sueltos. Quedan fuera las notas (su cuerpo y sus
              controles tienen medidas propias, ligadas a la piel) y los glifos de icono. -->
+        <!-- Button padding scale: three steps, nothing in between (compact rows, normal, roomy dialogs). -->
+        <Thickness x:Key="AlduneButtonPaddingSmall">8,5,8,5</Thickness>
+        <Thickness x:Key="AlduneButtonPaddingMedium">10,6,10,6</Thickness>
+        <Thickness x:Key="AlduneButtonPaddingLarge">12,7,12,7</Thickness>
         <sys:Double x:Key="AlduneTextSmall">11</sys:Double>   <!-- pistas, subtítulos, estados -->
         <sys:Double x:Key="AlduneTextCaption">12</sys:Double> <!-- botones, filas y controles compactos -->
         <sys:Double x:Key="AlduneTextBody">13</sys:Double>    <!-- el texto normal y las etiquetas -->
@@ -250,7 +254,7 @@
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource AlduneFocusVisual}" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
-            <Setter Property="Padding" Value="9,7" />
+            <Setter Property="Padding" Value="{StaticResource AlduneButtonPaddingMedium}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -478,7 +482,7 @@
             <Setter Property="Foreground" Value="{DynamicResource AlduneTextBrush}" />
             <Setter Property="Background" Value="{DynamicResource AlduneRaisedBrush}" />
             <Setter Property="FontSize" Value="{DynamicResource AlduneTextCaption}" />
-            <Setter Property="Padding" Value="13,8" />
+            <Setter Property="Padding" Value="{StaticResource AlduneButtonPaddingLarge}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource AlduneFocusVisual}" />

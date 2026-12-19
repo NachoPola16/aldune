@@ -393,7 +393,7 @@
                 <!-- El gestor sigue siendo su propia ventana (se usa a diario; Ajustes, poco), pero a
                      un clic desde aquí, igual que el gestor tiene su botón a Ajustes. -->
                 <Button DockPanel.Dock="Bottom" Content="{x:Static res:Strings.TrayManageNotes}"
-                        Click="OnManageNotesClick" Padding="10,7" HorizontalAlignment="Stretch"
+                        Click="OnManageNotesClick" Padding="{StaticResource AlduneButtonPaddingMedium}" HorizontalAlignment="Stretch"
                         Style="{StaticResource RecordButtonStyle}" />
                 <StackPanel DockPanel.Dock="Top">
                     <!-- Search: fuzzy (accents, typos, half-typed words); Ctrl+F focuses it. While it has text the page list gives way to the results. -->
@@ -474,7 +474,7 @@
                             </StackPanel>
                             <Button x:Name="InterfaceModeButton" Grid.Column="1"
                                     HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Padding="12,7" Click="OnInterfaceModeClick"
+                                    Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnInterfaceModeClick"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </Grid>
                     </Border>
@@ -500,10 +500,10 @@
                                  escoger modificador y tecla en dos desplegables obliga a traducir
                                  mentalmente lo que uno ya sabe pulsar. -->
                             <Button x:Name="HotkeyButton" Click="OnRecordHotkeyClick"
-                                    MinWidth="150" Padding="12,7"
+                                    MinWidth="150" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="HotkeyResetButton" Content="{x:Static res:Strings.HotkeyResetButton}" Click="OnResetHotkeyClick"
-                                    Margin="8,0,0,0" Padding="12,7"
+                                    Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </StackPanel>
 
@@ -519,10 +519,10 @@
 
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <Button x:Name="RecentHotkeyButton" Click="OnRecordRecentHotkeyClick"
-                                    MinWidth="150" Padding="12,7"
+                                    MinWidth="150" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="RecentHotkeyResetButton" Content="{x:Static res:Strings.HotkeyResetButton}" Click="OnResetRecentHotkeyClick"
-                                    Margin="8,0,0,0" Padding="12,7"
+                                    Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </StackPanel>
 
@@ -538,10 +538,10 @@
 
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <Button x:Name="ManagerHotkeyButton" Click="OnRecordManagerHotkeyClick"
-                                    MinWidth="150" Padding="12,7"
+                                    MinWidth="150" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="ManagerHotkeyResetButton" Content="{x:Static res:Strings.HotkeyResetButton}" Click="OnResetManagerHotkeyClick"
-                                    Margin="8,0,0,0" Padding="12,7"
+                                    Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </StackPanel>
 
@@ -557,10 +557,10 @@
 
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <Button x:Name="QuickFindHotkeyButton" Click="OnRecordQuickFindHotkeyClick"
-                                    MinWidth="150" Padding="12,7"
+                                    MinWidth="150" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="QuickFindHotkeyResetButton" Content="{x:Static res:Strings.HotkeyResetButton}" Click="OnResetQuickFindHotkeyClick"
-                                    Margin="8,0,0,0" Padding="12,7"
+                                    Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </StackPanel>
 
@@ -582,7 +582,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="{x:Static res:Strings.LanguageRestartNotice}" VerticalAlignment="Center" TextWrapping="Wrap"
                                        Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextSmall}" />
-                            <Button Grid.Column="1" Content="{x:Static res:Strings.RestartNowButton}" Margin="12,0,0,0" Padding="12,7"
+                            <Button Grid.Column="1" Content="{x:Static res:Strings.RestartNowButton}" Margin="12,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Click="OnRestartClick" Style="{StaticResource RecordButtonStyle}" />
                         </Grid>
                     </StackPanel>
@@ -654,7 +654,7 @@
                         <TextBlock Text="{x:Static res:Strings.RememberSizesHint}"
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
                         <Button Content="{x:Static res:Strings.RestoreAllPlacementsButton}" HorizontalAlignment="Left" Margin="0,16,0,0"
-                                Padding="12,7" Click="OnRestoreAllPlacementsClick" Style="{StaticResource RecordButtonStyle}" />
+                                Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnRestoreAllPlacementsClick" Style="{StaticResource RecordButtonStyle}" />
                         <TextBlock Text="{x:Static res:Strings.RestoreAllPlacementsHint}"
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
                     </StackPanel>
@@ -682,11 +682,11 @@
                                   ItemContainerStyle="{StaticResource SyncProfileItemStyle}" HorizontalAlignment="Left" MinWidth="260"
                                   SelectionChanged="OnNoteFontSelectionChanged" />
                         <WrapPanel Margin="0,8,0,0">
-                            <Button Content="{x:Static res:Strings.NoteFontInstalledButton}" Padding="12,7" Margin="0,0,8,0"
+                            <Button Content="{x:Static res:Strings.NoteFontInstalledButton}" Padding="{StaticResource AlduneButtonPaddingLarge}" Margin="0,0,8,0"
                                     Click="OnNoteFontInstalledClick" Style="{StaticResource RecordButtonStyle}" />
-                            <Button Content="{x:Static res:Strings.NoteFontImportButton}" Padding="12,7" Margin="0,0,8,0"
+                            <Button Content="{x:Static res:Strings.NoteFontImportButton}" Padding="{StaticResource AlduneButtonPaddingLarge}" Margin="0,0,8,0"
                                     Click="OnNoteFontImportClick" Style="{StaticResource RecordButtonStyle}" />
-                            <Button x:Name="NoteFontRemoveButton" Content="{x:Static res:Strings.NoteFontRemoveButton}" Padding="12,7"
+                            <Button x:Name="NoteFontRemoveButton" Content="{x:Static res:Strings.NoteFontRemoveButton}" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Click="OnNoteFontRemoveClick" Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
                         <Border x:Name="NoteFontLookNoticeBox" Visibility="Collapsed" Margin="0,10,56,0" Padding="12,8"
@@ -771,7 +771,7 @@
                             <Border x:Name="UniformColorSwatch" Width="22" Height="16" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="OnUniformPreviewClick"
                                     BorderBrush="{DynamicResource AlduneBorderBrush}" BorderThickness="1" />
                             <Button x:Name="UniformColorButton" Content="{x:Static res:Strings.AppearanceUniformColorPick}"
-                                    Click="OnPickUniformColorClick" Margin="8,0,0,0" Padding="12,7"
+                                    Click="OnPickUniformColorClick" Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </StackPanel>
                         <StackPanel x:Name="UniformSwatches" Margin="0,8,0,0" />
@@ -821,7 +821,7 @@
                                     TickFrequency="10" Background="{DynamicResource AlduneTrackBrush}" VerticalAlignment="Center"
                                     AutomationProperties.Name="{x:Static res:Strings.SoundVolumeLabel}"
                                     ValueChanged="OnSoundVolumeChanged" />
-                            <Button Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" HorizontalAlignment="Left" Padding="10,5"
+                            <Button Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" HorizontalAlignment="Left" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Content="{x:Static res:Strings.SoundPaperAndPenButton}"
                                     Style="{StaticResource RecordButtonStyle}" Click="OnSoundPaperAndPenClick" />
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
@@ -1011,13 +1011,13 @@
                         <StackPanel x:Name="ThemeAdvancedPanel">
                         <WrapPanel Margin="0,8,0,0">
                             <Button Content="{x:Static res:Strings.ThemeNew}" Click="OnThemeNewClick"
-                                    Padding="10,6" Margin="0,0,6,6" Style="{StaticResource RecordButtonStyle}" />
+                                    Padding="{StaticResource AlduneButtonPaddingMedium}" Margin="0,0,6,6" Style="{StaticResource RecordButtonStyle}" />
                             <Button Content="{x:Static res:Strings.ThemeDuplicate}" Click="OnThemeDuplicateClick"
-                                    Padding="10,6" Margin="0,0,6,6" Style="{StaticResource RecordButtonStyle}" />
+                                    Padding="{StaticResource AlduneButtonPaddingMedium}" Margin="0,0,6,6" Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="ThemeEditButton" Content="{x:Static res:Strings.ThemeEdit}" Click="OnThemeEditClick"
-                                    Padding="10,6" Margin="0,0,6,6" Style="{StaticResource RecordButtonStyle}" />
+                                    Padding="{StaticResource AlduneButtonPaddingMedium}" Margin="0,0,6,6" Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="ThemeDeleteButton" Content="{x:Static res:Strings.ThemeDeleteButton}" Click="OnThemeDeleteClick"
-                                    Padding="10,6" Margin="0,0,6,6" Style="{StaticResource RecordButtonStyle}" />
+                                    Padding="{StaticResource AlduneButtonPaddingMedium}" Margin="0,0,6,6" Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
 
                         <TextBlock Text="{x:Static res:Strings.NewNoteToneLabel}"
@@ -1030,7 +1030,7 @@
                         <StackPanel x:Name="FixedColorSwatches" Margin="22,4,0,0" />
 
                         <Button x:Name="ApplyThemeButton" Content="{x:Static res:Strings.ApplyThemeButton}" Click="OnApplyThemeClick"
-                                HorizontalAlignment="Left" Padding="12,7" Margin="0,14,0,0"
+                                HorizontalAlignment="Left" Padding="{StaticResource AlduneButtonPaddingLarge}" Margin="0,14,0,0"
                                 Style="{StaticResource RecordButtonStyle}" />
                         </StackPanel>
                     </StackPanel>
@@ -1060,10 +1060,10 @@
                                       SelectionChanged="OnSyncProfileChanged" />
                             <Button x:Name="SyncNewProfileButton" Grid.Column="2"
                                     Content="{x:Static res:Strings.SyncNewProfile}" Click="OnSyncNewProfileClick"
-                                    Margin="6,0,0,0" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                                    Margin="6,0,0,0" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncDeleteProfileButton" Grid.Column="3"
                                     Content="{x:Static res:Strings.SyncDeleteProfile}" Click="OnSyncDeleteProfileClick"
-                                    Margin="6,0,0,0" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                                    Margin="6,0,0,0" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                         </Grid>
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
@@ -1103,7 +1103,7 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
                             <Button x:Name="SyncChooseNotesButton" Content="{x:Static res:Strings.SyncChooseNotes}"
-                                    Click="OnSyncChooseNotesClick" Padding="10,6"
+                                    Click="OnSyncChooseNotesClick" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <TextBlock x:Name="SyncSelectionSummary" Foreground="{DynamicResource AlduneHintBrush}"
                                        FontSize="{DynamicResource AlduneTextSmall}" VerticalAlignment="Center" Margin="10,0,0,0" />
@@ -1140,7 +1140,7 @@
                                      Padding="7,6" TextChanged="OnSyncValueChanged" />
                             <Button x:Name="SyncBrowseButton" Grid.Column="2"
                                     Content="{x:Static res:Strings.SyncBrowseButton}" Click="OnSyncBrowseClick"
-                                    Margin="8,0,0,0" Padding="10,6" Style="{StaticResource RecordButtonStyle}" />
+                                    Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingMedium}" Style="{StaticResource RecordButtonStyle}" />
                         </Grid>
 
                         <Grid Margin="0,8,0,0">
@@ -1206,25 +1206,25 @@
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,0,56,10" />
                         <WrapPanel Margin="0,0,0,2">
                             <Button x:Name="SyncJoinInviteButton" Content="{x:Static res:Strings.InviteJoinButton}" Click="OnSyncJoinInviteClick"
-                                    Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                                    Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncCreateInviteButton" Content="{x:Static res:Strings.InviteCreateButton}" Click="OnSyncCreateInviteClick"
-                                    Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                                    Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncPeopleButton" Content="{x:Static res:Strings.PeopleButton}" Click="OnSyncPeopleClick"
-                                    Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                                    Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
 
                         <TextBlock Text="{x:Static res:Strings.SharedSpaces}" Foreground="{DynamicResource AlduneTextStrongBrush}"
                                    FontWeight="SemiBold" Margin="0,10,0,6" />
                         <WrapPanel>
                             <Button Content="{x:Static res:Strings.SharedSpaceCreate}" Click="OnSyncCreateSpaceClick"
-                                    Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                                    Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                             <Button Content="{x:Static res:Strings.SharedSpaceInvite}" Click="OnSyncInviteToSpaceClick"
-                                    Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
+                                    Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
 
                         <WrapPanel Margin="0,12,0,0">
                             <Button x:Name="SyncNowButton" Content="{x:Static res:Strings.SyncNowButton}"
-                                    Click="OnSyncNowClick" Margin="0,0,7,6" Padding="10,6"
+                                    Click="OnSyncNowClick" Margin="0,0,7,6" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
                         <TextBlock x:Name="SyncStatusText" Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}"
@@ -1255,10 +1255,10 @@
                                        VerticalAlignment="Center" />
                             <Button x:Name="SyncConflictsButton"
                                     Content="{x:Static res:Strings.SyncConflictsButton}"
-                                    Click="OnSyncConflictsClick" Margin="10,0,0,0" Padding="9,5"
+                                    Click="OnSyncConflictsClick" Margin="10,0,0,0" Padding="{StaticResource AlduneButtonPaddingSmall}"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </StackPanel>
-                        <Button x:Name="SyncMoreButton" Click="OnSyncMoreClick" HorizontalAlignment="Left" Margin="0,14,0,6" Padding="10,5"
+                        <Button x:Name="SyncMoreButton" Click="OnSyncMoreClick" HorizontalAlignment="Left" Margin="0,14,0,6" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                 Style="{StaticResource RecordButtonStyle}" AutomationProperties.Name="{x:Static res:Strings.SyncMore}" />
                         <StackPanel x:Name="SyncMoreDetails" Visibility="Collapsed">
                         <TextBlock Text="{x:Static res:Strings.SyncCodeLabel}" Foreground="{DynamicResource AlduneTextBrush}"
@@ -1272,24 +1272,24 @@
                                    FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,3,56,0" />
                         <WrapPanel Margin="0,8,0,0">
                             <Button x:Name="SyncGenerateCodeButton" Content="{x:Static res:Strings.SyncGenerateCodeButton}"
-                                    Click="OnSyncGenerateCodeClick" Margin="0,0,7,6" Padding="10,6"
+                                    Click="OnSyncGenerateCodeClick" Margin="0,0,7,6" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncShareProfileButton" Content="{x:Static res:Strings.SyncShareProfileButton}"
-                                    Click="OnSyncShareProfileClick" Margin="0,0,7,6" Padding="10,6"
+                                    Click="OnSyncShareProfileClick" Margin="0,0,7,6" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncShowQrButton" Content="{x:Static res:Strings.SyncShowQrButton}"
-                                    Click="OnSyncShowQrClick" Margin="0,0,7,6" Padding="10,6"
+                                    Click="OnSyncShowQrClick" Margin="0,0,7,6" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncRevokeAccessButton" Content="{x:Static res:Strings.SyncRevokeAccessButton}"
-                                    Click="OnSyncRevokeAccessClick" Margin="0,0,7,6" Padding="10,6"
+                                    Click="OnSyncRevokeAccessClick" Margin="0,0,7,6" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Style="{StaticResource DangerRecordButtonStyle}" />
                             <Button x:Name="SyncImportCodeButton" Content="{x:Static res:Strings.SyncImportCodeButton}"
-                                    Click="OnSyncImportCodeClick" Margin="0,0,7,6" Padding="10,6"
+                                    Click="OnSyncImportCodeClick" Margin="0,0,7,6" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncCopyReportButton" Content="{x:Static res:Strings.SyncCopyReportButton}"
                                     ToolTip="{x:Static res:Strings.SyncCopyReportTooltip}"
                                     AutomationProperties.HelpText="{x:Static res:Strings.SyncCopyReportTooltip}"
-                                    Click="OnSyncCopyReportClick" Margin="0,0,7,6" Padding="10,6"
+                                    Click="OnSyncCopyReportClick" Margin="0,0,7,6" Padding="{StaticResource AlduneButtonPaddingMedium}"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
                         <TextBlock Text="{x:Static res:Strings.SyncRevokeAccessHint}" Foreground="{DynamicResource AlduneHintBrush}"
@@ -1308,7 +1308,7 @@
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
                         <StackPanel x:Name="AutoExportDetails" Margin="0,12,0,0">
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="{x:Static res:Strings.AutoExportChooseFolder}" Padding="10,5" Style="{StaticResource RecordButtonStyle}"
+                                <Button Content="{x:Static res:Strings.AutoExportChooseFolder}" Padding="{StaticResource AlduneButtonPaddingMedium}" Style="{StaticResource RecordButtonStyle}"
                                         Click="OnAutoExportChooseFolderClick" />
                                 <TextBlock x:Name="AutoExportFolderText" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="{DynamicResource AlduneTextBody}" TextTrimming="CharacterEllipsis" MaxWidth="360"
                                            Foreground="{DynamicResource AlduneTextBrush}" />
@@ -1344,18 +1344,18 @@
                         </StackPanel>
                         <WrapPanel Margin="0,12,0,-8">
                             <Button Content="{x:Static res:Strings.TrayCheckForUpdates}"
-                                Margin="0,0,8,8" Padding="12,7" Click="OnCheckForUpdatesClick"
+                                Margin="0,0,8,8" Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnCheckForUpdatesClick"
                                 Style="{StaticResource RecordButtonStyle}" />
                             <Button Content="{x:Static res:Strings.WhatsNewButton}"
-                                Margin="0,0,8,8" Padding="12,7" Click="OnWhatsNewClick"
+                                Margin="0,0,8,8" Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnWhatsNewClick"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button Content="{x:Static res:Strings.RestartApplicationButton}"
-                                Margin="0,0,8,8" Padding="12,7" Click="OnRestartClick"
+                                Margin="0,0,8,8" Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnRestartClick"
                                     ToolTip="{x:Static res:Strings.RestartAppTooltip}"
                                     AutomationProperties.Name="{x:Static res:Strings.RestartAppTooltip}"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button Content="{x:Static res:Strings.ExitApplicationButton}"
-                                    Margin="0,0,0,8" Padding="12,7" Click="OnExitClick"
+                                    Margin="0,0,0,8" Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnExitClick"
                                     ToolTip="{x:Static res:Strings.ExitAppTooltip}"
                                     AutomationProperties.Name="{x:Static res:Strings.ExitAppTooltip}"
                                     Style="{StaticResource RecordButtonStyle}" />
@@ -1367,10 +1367,10 @@
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,0,0" />
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <Button x:Name="ExportConfigButton" Content="{x:Static res:Strings.ConfigExportButton}"
-                                    Padding="12,7" Click="OnExportConfigClick"
+                                    Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnExportConfigClick"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="ImportConfigButton" Content="{x:Static res:Strings.ConfigImportButton}"
-                                    Margin="8,0,0,0" Padding="12,7" Click="OnImportConfigClick"
+                                    Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnImportConfigClick"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </StackPanel>
                     </StackPanel>
@@ -1380,13 +1380,13 @@
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
                         <WrapPanel Margin="0,10,0,0">
                             <Button x:Name="BackupNowButton" Content="{x:Static res:Strings.BackupNowButton}"
-                                    Margin="0,0,8,6" Padding="12,7" Click="OnBackupNowClick"
+                                    Margin="0,0,8,6" Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnBackupNowClick"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="BackupRestoreFileButton" Content="{x:Static res:Strings.BackupRestoreFileButton}"
-                                    Margin="0,0,8,6" Padding="12,7" Click="OnBackupRestoreFileClick"
+                                    Margin="0,0,8,6" Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnBackupRestoreFileClick"
                                     Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="BackupRestoreDailyButton" Content="{x:Static res:Strings.BackupRestoreDailyButton}"
-                                    Margin="0,0,8,6" Padding="12,7" Click="OnBackupRestoreDailyClick"
+                                    Margin="0,0,8,6" Padding="{StaticResource AlduneButtonPaddingLarge}" Click="OnBackupRestoreDailyClick"
                                     Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
                     </StackPanel>

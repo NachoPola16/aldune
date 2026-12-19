@@ -35,11 +35,11 @@
 
             <WrapPanel Margin="0,14,0,0">
                 <Button x:Name="UseWindowsButton" Content="{x:Static res:Strings.ImportUseWindows}"
-                        Style="{StaticResource ColorDialogButtonStyle}" Padding="12,6" Margin="0,0,8,4" Click="OnUseWindowsClick" />
+                        Style="{StaticResource ColorDialogButtonStyle}" Padding="{StaticResource AlduneButtonPaddingLarge}" Margin="0,0,8,4" Click="OnUseWindowsClick" />
                 <Button x:Name="ChooseFileButton" Content="{x:Static res:Strings.ImportChooseFile}"
-                        Style="{StaticResource ColorDialogButtonStyle}" Padding="12,6" Margin="0,0,8,4" Click="OnChooseFileClick" />
+                        Style="{StaticResource ColorDialogButtonStyle}" Padding="{StaticResource AlduneButtonPaddingLarge}" Margin="0,0,8,4" Click="OnChooseFileClick" />
                 <Button x:Name="ChooseFolderButton" Content="{x:Static res:Strings.ImportChooseFolder}"
-                        Style="{StaticResource ColorDialogButtonStyle}" Padding="12,6" Margin="0,0,8,4" Click="OnChooseFolderClick" />
+                        Style="{StaticResource ColorDialogButtonStyle}" Padding="{StaticResource AlduneButtonPaddingLarge}" Margin="0,0,8,4" Click="OnChooseFolderClick" />
             </WrapPanel>
             <TextBlock x:Name="PathText" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                        Foreground="{DynamicResource AlduneTextSoftBrush}" FontSize="{DynamicResource AlduneTextSmall}"
