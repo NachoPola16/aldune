@@ -999,6 +999,12 @@ public partial class NotesManagerWindow : Window
 
         // Same words as the dock tab menu and the note's own menu: «Copy text», «Move to trash», and «Delete forever» for what cannot be undone.
         Add(Strings.OpenNote, (_, _) => _coordinator.OpenNoteById(row.Note.Id));
+        // Active notes only, as in the dock: a reminder or a history on a note in the trash or the archive is of little use from here.
+        if (_filter == Filter.Active)
+        {
+            Add(Strings.ReminderMenuEntry, (_, _) => _coordinator.OpenNoteThen(row.Note.Id, window => window.ShowReminderPanel()));
+            Add(Strings.HistoryMenu, (_, _) => _coordinator.OpenNoteThen(row.Note.Id, window => window.ShowHistory()));
+        }
         Add(Strings.CopyNoteText, (_, _) => { if (_repository.GetById(row.Note.Id) is { } saved) _coordinator.CopyNoteText(saved); });
         Add(Strings.Export, OnExportSelectedClick);
         if (_filter == Filter.Active) Add(Strings.Archive, OnArchiveSelectedClick);

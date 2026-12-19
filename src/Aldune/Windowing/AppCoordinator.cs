@@ -957,6 +957,11 @@ public sealed class AppCoordinator
     /// <summary>Opens the note (or brings it forward) and, once it is laid out, runs <paramref name="then"/> on its window: the dock's tab
     /// menu uses it to land straight on the reminder panel or the version history. Nothing runs if the note did not open (a protected one
     /// whose password was not given).</summary>
+    internal void OpenNoteThen(Guid noteId, Action<NoteWindow> then)
+    {
+        if (DockNearCursor() is { } dock && _repository.GetById(noteId) is { } note) OpenNoteThen(note, dock, then);
+    }
+
     internal void OpenNoteThen(Note note, EdgeDockWindow dock, Action<NoteWindow> then)
     {
         OpenOrActivateNote(note, dock);
