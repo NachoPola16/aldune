@@ -98,6 +98,24 @@ class MigrationTest {
         }
     }
 
+    @Test fun migration5To6AddsTheDoneTasksPolicyAndTheVersionHistoryAndKeepsRows() {
+        helper.createDatabase("migration-56", 5).use { db ->
+            db.execSQL(
+                "INSERT INTO note (id, textCipher, nonce, tag, color, createdAt, updatedAt, state, lineEnding, tags, dockPosition, " +
+                    "screenOrigin, syncAuthorDeviceId, isProtected, protectedContent, protectedTitle, pinnedToTop) VALUES ('x', x'00', x'00', x'00', " +
+                    "'#EBD38B', 't', 't', 0, 0, '[]', NULL, '', NULL, 0, NULL, NULL, 1)",
+            )
+        }
+        helper.runMigrationsAndValidate("migration-56", 6, true, MIGRATION_5_6).use { db ->
+            db.query("SELECT pinnedToTop, completedTasks FROM note WHERE id = 'x'").use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(1, c.getInt(0)) // what it had is untouched
+                assertEquals(0, c.getInt(1)) // 0 = follow this device's settings
+            }
+            db.execSQL("INSERT INTO note_version (noteId, savedAt, textCipher, nonce, tag) VALUES ('x', 't', x'00', x'00', x'00')")
+        }
+    }
+
     @Test fun migration6To7AddsTheBaseColumnsAndKeepsRows() {
         helper.createDatabase("migration-67", 6).use { db ->
             db.execSQL("INSERT INTO sync_base (profileId, noteId, updatedAt, deviceId) VALUES ('p', 'x', '2026-10-17T10:00:00Z', 'pc')")

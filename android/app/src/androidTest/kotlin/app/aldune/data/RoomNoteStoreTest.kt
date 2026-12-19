@@ -117,6 +117,26 @@ class RoomNoteStoreTest {
         assertEquals(1, store.tombstones().size)
     }
 
+    @Test fun deletingANoteDropsItsMergeBaseContentButKeepsTheBaseVersion() {
+        store.put(note())
+        // Two profiles may hold a base for the same note; each carries the encrypted content of the agreed version.
+        for (profile in listOf("p1", "p2")) {
+            db.sync().putBase(SyncBaseEntity(profile, "n1", "2026-10-17T10:30:15.1234567Z", "pc", byteArrayOf(1, 2), byteArrayOf(3), byteArrayOf(4)))
+        }
+        db.sync().putBase(SyncBaseEntity("p1", "n2", "2026-10-17T10:30:15.1234567Z", "pc", byteArrayOf(9), byteArrayOf(9), byteArrayOf(9)))
+
+        assertTrue(store.delete("n1", Instant.parse("2026-10-17T12:00:00Z")))
+
+        for (profile in listOf("p1", "p2")) {
+            val base = db.sync().base(profile, "n1")!!
+            assertNull("the copy of the deleted note must not linger", base.baseCipher)
+            assertNull(base.baseNonce)
+            assertNull(base.baseTag)
+            assertEquals("the agreed version itself stays: the sync pass still needs it", "pc", base.deviceId)
+        }
+        assertTrue("another note's copy is untouched", db.sync().base("p1", "n2")!!.baseCipher != null)
+    }
+
     @Test fun anUnknownStateCodeIsNotReadAsActive() {
         store.put(note())
         db.notes().upsert(copyRow(db.notes().get("n1")!!, state = 9))

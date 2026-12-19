@@ -17,6 +17,10 @@ interface SyncDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun putBase(base: SyncBaseEntity)
 
+    /** The encrypted content of a note's agreed version, in every profile. The base row (version and device) stays: the next pass settles it. */
+    @Query("UPDATE sync_base SET baseCipher = NULL, baseNonce = NULL, baseTag = NULL WHERE noteId = :noteId")
+    fun dropBaseContent(noteId: String): Int
+
     @Query("DELETE FROM sync_base WHERE profileId = :profileId")
     fun clearBases(profileId: String): Int
 

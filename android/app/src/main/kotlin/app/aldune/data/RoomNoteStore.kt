@@ -31,6 +31,8 @@ class RoomNoteStore(private val database: AldunaDatabase, private val cipher: No
             false
         } else {
             dao.putTombstone(TombstoneEntity(id, deletedAt.toString(), Tombstone.LOCAL_DEVICE))
+            // The copy kept as merge base is the deleted note's text: it must not outlive the note (Windows clears it at once too).
+            database.sync().dropBaseContent(id)
             true
         }
     }
