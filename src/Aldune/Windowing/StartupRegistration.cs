@@ -15,6 +15,8 @@ namespace Aldune.Windowing;
 internal static class StartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    // Task Manager > Startup keeps its on/off switch here, not in Run (see StartupApproval).
+    private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     private const string ValueName = BrandIdentity.StartupRegistryKey;
 
     /// <summary>
@@ -38,8 +40,11 @@ internal static class StartupRegistration
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
             if (key is null) return false;
+            if (key.GetValue(ValueName) is null) return false;
 
-            return key.GetValue(ValueName) is not null;
+            // A Run value that Task Manager has switched off does not start: report it as off so the box tells the truth.
+            using var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey);
+            return !StartupApproval.IsDisabled(approved?.GetValue(ValueName) as byte[]);
         }
         catch (Exception)
         {
@@ -63,6 +68,9 @@ internal static class StartupRegistration
             if (enabled)
             {
                 key.SetValue(ValueName, command!);
+                // Ticking the box again must also lift a «disabled» flag from Task Manager, or it would change nothing.
+                using var approved = Registry.CurrentUser.OpenSubKey(ApprovedKey, writable: true);
+                approved?.DeleteValue(ValueName, throwOnMissingValue: false);
             }
             else
             {
