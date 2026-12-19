@@ -732,7 +732,16 @@
     <string name="sync_join_need_link">已收到密钥码。现在请粘贴或扫描邀请链接。</string>
     <string name="sync_join_key_mismatch">该密钥码与此邀请不匹配。没有消耗任何内容：请向对方索取正确的密钥码。</string>
     <string name="space_on_other_server">你已在另一台服务器上拥有此空间。如果确实要移动，请先删除那个配置。</string>
+    <string name="whatsnew_345_sync">同步：保持打开的便笺每分钟会拉取其他设备写入的内容，因此两台设备同时打开同一便笺不再产生冲突。同步现在默认自动进行。</string>
+    <string name="whatsnew_345_fold">标签：在标签内滚动后折叠该标签时，列表会停留在该标签处，各行也不再从原来的滚动位置飞入。</string>
+    <string name="whatsnew_345_win98">外观：Windows 98 深色的标题栏蓝色更深，默认蓝色也已更新。</string>
+    <string name="whatsnew_346_notice">更新提示：“有新版本”卡片现在是单行紧凑样式，带操作和关闭按钮，并使用应用的配色。</string>
+    <string name="whatsnew_346_fold">标签：折叠标签时，列表上滑过程中其便笺不再作为残影停留在下一个标签的标题上。</string>
+    <string name="whatsnew_350_polish">任务与同步：任务的复选框、拖动手柄和箭头与第一行文字对齐；同步面板的各行在按下时会整行高亮。</string>
+    <string name="whatsnew_351_tasks">已完成的任务：新增“删除已完成任务”选项（默认关闭）；隐藏或删除的等待时间改为数字加单位（从分钟到周），与 Windows 一致。</string>
+    <string name="whatsnew_351_rule">已完成的任务：便笺现在可以在各自设定的时间（1 小时到 1 年）后自动删除已完成的任务，并对所有拥有该便笺的设备生效，非常适合共享清单。在便笺菜单的“已完成的任务”中选择。共享该便笺的所有人都需要更新。</string>
     <string name="whatsnew_360_spaces">共享空间：在“我的便笺”中查看私人便笺，并通过链接或二维码邀请他人。</string>
+    <string name="whatsnew_361_trash">回收站现在是平铺列表：长按可选择多条笔记，将其永久删除或清空回收站。</string>
     <string name="sync_rejoin_button">重新加入</string>
     <string name="sync_rejoin_title">重新加入空间</string>
     <string name="sync_rejoin_hint">你在此空间中的位置已失效。请粘贴新的邀请链接：密钥保留在本手机上，笔记也会保留。</string>
@@ -771,4 +780,5 @@
     <string name="exact_alarm_denied">Android 未允许精确闹钟，因此提醒可能会晚几分钟。</string>
     <string name="tips_open">小提示</string>
     <string name="welcome_keys">使用键盘时：Tab 和 Shift+Tab 缩进一行，Alt+↑／↓ 移动该行，Ctrl+Enter 勾选任务。</string>
+    <string name="whatsnew_371_retry">保存失败的笔记现在用笔记自己的字色显示提示和“重试”按钮，任何颜色下都清晰可读。</string>
 </resources>

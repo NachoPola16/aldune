@@ -732,7 +732,16 @@
     <string name="sync_join_need_link">Codice della chiave ricevuto. Ora incolla o scansiona il link di invito.</string>
     <string name="sync_join_key_mismatch">Questo codice della chiave non corrisponde a questo invito. Non è stato consumato nulla: chiedi il codice corretto.</string>
     <string name="space_on_other_server">Hai già questo spazio su un altro server. Rimuovi prima quel profilo se vuoi davvero spostarlo.</string>
+    <string name="whatsnew_345_sync">Sync: una nota lasciata aperta riceve ogni minuto ciò che hanno scritto i tuoi altri dispositivi, così due dispositivi con la stessa nota aperta non finiscono più in conflitto. La sincronizzazione è anche automatica per impostazione predefinita.</string>
+    <string name="whatsnew_345_fold">Etichette: richiudendo un’etichetta mentre sei scorso al suo interno, l’elenco resta su quell’etichetta e le righe non arrivano più in volo dalla posizione precedente.</string>
+    <string name="whatsnew_345_win98">Aspetti: Windows 98 scuro ha la barra del titolo di un blu più profondo e un nuovo blu predefinito.</string>
+    <string name="whatsnew_346_notice">Avviso di aggiornamento: la scheda «nuova versione disponibile» ora è una sola riga compatta, con l’azione e un pulsante di chiusura, nei colori dell’app.</string>
+    <string name="whatsnew_346_fold">Etichette: richiudendo un’etichetta, le sue note non restano più come un fantasma sul titolo di quella successiva mentre l’elenco scorre verso l’alto.</string>
+    <string name="whatsnew_350_polish">Attività e sync: la casella, la maniglia di trascinamento e la freccia di un\'attività si allineano alla prima riga di testo, e le righe del pannello Sync si evidenziano a tutta larghezza al tocco.</string>
+    <string name="whatsnew_351_tasks">Attività completate: c\'è una nuova opzione per eliminare le attività completate (disattivata per impostazione predefinita), e i tempi per nasconderle o eliminarle sono un numero più un\'unità, da minuti a settimane, come su Windows.</string>
+    <string name="whatsnew_351_rule">Attività completate: una nota può ora eliminare da sola le proprie attività completate dopo un tempo suo (da 1 ora a 1 anno), su tutti i dispositivi che la hanno: ideale per una lista condivisa. Si sceglie nel menu della nota, sotto «Attività completate». Chi condivide la nota deve aggiornare.</string>
     <string name="whatsnew_360_spaces">Spazi condivisi: trova le note private in Le mie note e invita altre persone tramite link o codice QR.</string>
+    <string name="whatsnew_361_trash">Il cestino ora è un elenco semplice: tieni premuto per selezionare più note, eliminarle per sempre o svuotare il cestino.</string>
     <string name="sync_rejoin_button">Unisciti di nuovo</string>
     <string name="sync_rejoin_title">Unisciti di nuovo allo spazio</string>
     <string name="sync_rejoin_hint">Il tuo posto in questo spazio non c\'è più. Incolla un nuovo link di invito: la chiave resta su questo telefono e le note vengono conservate.</string>
@@ -771,4 +780,5 @@
     <string name="exact_alarm_denied">Android non ha consentito le sveglie esatte, quindi i promemoria possono arrivare con qualche minuto di ritardo.</string>
     <string name="tips_open">Suggerimenti</string>
     <string name="welcome_keys">Con la tastiera: Tab e Maiusc+Tab rientrano una riga, Alt+↑ e Alt+↓ la spostano, Ctrl+Invio spunta un’attività.</string>
+    <string name="whatsnew_371_retry">Una nota che non è stato possibile salvare mostra ora l\'avviso e il pulsante Riprova con l\'inchiostro della nota stessa, leggibili su ogni colore.</string>
 </resources>
