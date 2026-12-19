@@ -22,6 +22,9 @@ internal static class LinkedFileActions
         }
     }
 
+    public static void OpenFolder(string folder) =>
+        System.Diagnostics.Process.Start("explorer.exe", $"\"{folder}\"");
+
     public static void ShowInExplorer(string path) =>
         System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{path}\"");
 

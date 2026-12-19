@@ -1322,11 +1322,11 @@ public static class Strings
             $"Keine Notiz enthält „{query}“.",
             $"Aucune note ne contient « {query} ».",
             $"Nenhuma nota contém “{query}”.", $"Nessuna nota contiene “{query}”.", $"「{query}」を含むノートはありません。", $"没有笔记包含“{query}”。");
-    public static string EmptyActive => T("No active notes. Create one with the + button on the screen edge.", "No hay notas activas. Crea una con el botón + del borde de la pantalla.",
+    public static string EmptyActive => T("No active notes. Create one with New note above or the + button on the screen edge.", "No hay notas activas. Crea una con Nueva nota (arriba) o con el botón + del borde de la pantalla.",
         "Keine aktiven Notizen. Erstelle eine mit dem +-Knopf am Bildschirmrand.",
         "Aucune note active. Créez-en une avec le bouton + sur le bord de l'écran.",
         "Nenhuma nota ativa. Crie uma com o botão + na borda da tela.", "Nessuna nota attiva. Creane una con il pulsante + sul bordo dello schermo.", "アクティブなノートはありません。画面の端にある + ボタンで作成してください。", "没有活动笔记。请用屏幕边缘的 + 按钮创建一条。");
-    public static string EmptyArchived => T("You haven't archived any notes yet.", "No has archivado ninguna nota todavía.",
+    public static string EmptyArchived => T("You haven't archived any notes yet. Archive one from its row menu (right-click) or select it and press Archive.", "No has archivado ninguna nota todavía. Archiva una desde el menú de su fila (clic derecho) o márcala y pulsa Archivar.",
         "Du hast noch keine Notizen archiviert.",
         "Vous n'avez pas encore archivé de notes.",
         "Você ainda não arquivou nenhuma nota.", "Non hai ancora archiviato nessuna nota.", "アーカイブしたノートはまだありません。", "您还没有归档任何笔记。");
@@ -2717,6 +2717,26 @@ public static class Strings
     public static string ShortcutConvertToBullet => T("Ctrl+Shift+L", "Ctrl+Mayús+L", "Strg+Umschalt+L", "Ctrl+Maj+L", "Ctrl+Shift+L", "Ctrl+Maiusc+L", "Ctrl+Shift+L", "Ctrl+Shift+L");
     public static string CopyNoteText => T("Copy text", "Copiar texto", "Text kopieren", "Copier le texte", "Copiar texto", "Copia testo", "テキストをコピー", "复制文本");
     public static string Undo => T("Undo", "Deshacer", "Rückgängig", "Annuler", "Desfazer", "Annulla", "元に戻す", "撤销");
+    public static string SyncOpenSettingsPrompt => T("Open the sync settings to check it?", "¿Abrir los ajustes de sincronización para revisarlo?",
+        "Synchronisierungseinstellungen öffnen, um es zu prüfen?", "Ouvrir les réglages de synchronisation pour vérifier ?", "Abrir as configurações de sincronização para verificar?",
+        "Aprire le impostazioni di sincronizzazione per controllare?", "同期の設定を開いて確認しますか？", "要打开同步设置检查一下吗？");
+    public static string NoteFontRemoveConfirm => T("Remove the imported font? Its file is deleted from this PC (you can import it again later).",
+        "¿Quitar la fuente importada? Su archivo se borra de este equipo (puedes importarla otra vez más tarde).",
+        "Die importierte Schrift entfernen? Ihre Datei wird von diesem PC gelöscht (du kannst sie später erneut importieren).",
+        "Retirer la police importée ? Son fichier est supprimé de ce PC (vous pourrez la réimporter plus tard).",
+        "Remover a fonte importada? O arquivo dela é excluído deste computador (você pode importá-la de novo depois).",
+        "Rimuovere il carattere importato? Il suo file viene eliminato da questo PC (potrai importarlo di nuovo in seguito).",
+        "インポートしたフォントを削除しますか？ファイルはこの PC から削除されます（後でもう一度インポートできます）。",
+        "要移除导入的字体吗？它的文件会从此电脑删除（以后可以再次导入）。");
+    public static string EmptyTrash => T("Empty trash", "Vaciar la papelera", "Papierkorb leeren", "Vider la corbeille", "Esvaziar a lixeira", "Svuota il cestino", "ごみ箱を空にする", "清空回收站");
+    public static string NotesRestoredToast(int count) => count == 1
+        ? T("Note restored", "Nota restaurada", "Notiz wiederhergestellt", "Note restaurée", "Nota restaurada", "Nota ripristinata", "ノートを復元しました", "笔记已恢复")
+        : string.Format(T("{0} notes restored", "{0} notas restauradas", "{0} Notizen wiederhergestellt", "{0} notes restaurées", "{0} notas restauradas",
+            "{0} note ripristinate", "{0} 件のノートを復元しました", "已恢复 {0} 条笔记"), count);
+    public static string ExportDoneToast(int count) => count == 1
+        ? T("Note exported", "Nota exportada", "Notiz exportiert", "Note exportée", "Nota exportada", "Nota esportata", "ノートをエクスポートしました", "笔记已导出")
+        : string.Format(T("{0} notes exported", "{0} notas exportadas", "{0} Notizen exportiert", "{0} notes exportées", "{0} notas exportadas",
+            "{0} note esportate", "{0} 件のノートをエクスポートしました", "已导出 {0} 条笔记"), count);
     public static string NotesArchivedToast(int count) => count == 1
         ? T("Note archived", "Nota archivada", "Notiz archiviert", "Note archivée", "Nota arquivada", "Nota archiviata", "ノートをアーカイブしました", "笔记已归档")
         : string.Format(T("{0} notes archived", "{0} notas archivadas", "{0} Notizen archiviert", "{0} notes archivées", "{0} notas arquivadas",

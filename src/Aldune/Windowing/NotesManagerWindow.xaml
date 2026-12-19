@@ -783,7 +783,7 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                    VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <TextBlock Text="{x:Static res:Strings.Delete}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="DeleteButtonLabel" Text="{x:Static res:Strings.DeleteForever}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
 

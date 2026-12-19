@@ -118,6 +118,9 @@ public partial class SettingsWindow
 
     private void OnNoteFontRemoveClick(object sender, RoutedEventArgs e)
     {
+        // The file is deleted from disk, so ask first, as deleting a theme does.
+        if (AppDialog.Show(this, Strings.NoteFontRemoveConfirm, Strings.NoteFontLabel, MessageBoxButton.OKCancel, MessageBoxImage.Question,
+                MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
         var file = _settings.NoteFontFile;
         if (_settings.NoteFontChoice == NoteFontChoice.Imported) _settings.NoteFontChoice = NoteFontChoice.System;
         _settings.NoteFontFile = null;

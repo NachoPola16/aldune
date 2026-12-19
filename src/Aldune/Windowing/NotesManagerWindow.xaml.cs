@@ -241,8 +241,6 @@ public partial class NotesManagerWindow : Window
             .ToList();
         RowsList.ItemsSource = _rows;
 
-        // Borrar del todo solo tiene sentido sobre lo que ya esta en la papelera.
-        DeleteButton.Visibility = _filter == Filter.Trashed ? Visibility.Visible : Visibility.Collapsed;
         UpdateSelectionState();
     }
 
@@ -271,6 +269,13 @@ public partial class NotesManagerWindow : Window
         TrashButton.IsEnabled = any;
         // Exportar no depende de haber marcado algo: sin selección exporta el filtro entero.
         ExportButton.IsEnabled = _rows.Count > 0;
+
+        // Deleting for good only makes sense on what is already in the trash. With rows marked the button deletes them; with none it empties the
+        // whole trash (not while a search narrows the list: «Empty trash» would then lie about what it removes).
+        bool trash = _filter == Filter.Trashed;
+        bool canEmpty = _rows.Count > 0 && _searchText.Trim().Length == 0;
+        DeleteButton.Visibility = trash && (any || canEmpty) ? Visibility.Visible : Visibility.Collapsed;
+        DeleteButtonLabel.Text = any ? Strings.DeleteForever : Strings.EmptyTrash;
 
         SelectAllCheck.IsEnabled = _rows.Count > 0;
         // Indeterminada cuando hay algo pero no todo: es justo lo que una casilla de tres estados
@@ -346,7 +351,27 @@ public partial class NotesManagerWindow : Window
     /// </summary>
     private void OnWindowKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || e.Handled) return;
+        if (e.Handled) return;
+        // Ctrl+A selects every note in view and Delete removes the selection for good (Trash only, after the usual confirmation). Neither is taken
+        // while a text box has the keyboard: there they keep meaning «select the text» and «delete a character».
+        if (e.OriginalSource is not System.Windows.Controls.TextBox)
+        {
+            if (e.Key == Key.A && Keyboard.Modifiers == ModifierKeys.Control && _rows.Count > 0)
+            {
+                foreach (var row in _rows) row.IsSelected = true;
+                _selectionAnchor = null;
+                UpdateSelectionState();
+                e.Handled = true;
+                return;
+            }
+            if (e.Key == Key.Delete && _filter == Filter.Trashed && _rows.Any(r => r.IsSelected))
+            {
+                OnDeleteSelectedClick(this, new RoutedEventArgs());
+                e.Handled = true;
+                return;
+            }
+        }
+        if (e.Key != Key.Escape) return;
         e.Handled = true;
 
         if (TagEditorPopup.IsOpen) TagEditorPopup.IsOpen = false;
@@ -985,9 +1010,11 @@ public partial class NotesManagerWindow : Window
         var targets = row.IsSelected ? _rows.Where(r => r.IsSelected).ToList() : [row];
 
         var menu = new ContextMenu { PlacementTarget = rowElement, Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint };
-        void Add(string header, RoutedEventHandler handler)
+        void Add(string header, RoutedEventHandler handler, Key? shortcut = null)
         {
             var item = new MenuItem { Header = header };
+            // Shown only where the key really does the same thing with the row focused (Enter opens, Delete removes in the trash).
+            if (shortcut is { } key) item.InputGestureText = new KeyGesture(key).GetDisplayStringForCulture(System.Globalization.CultureInfo.CurrentUICulture);
             item.Click += (s, args) =>
             {
                 _menuTargets = row.IsSelected ? null : targets;
@@ -998,14 +1025,15 @@ public partial class NotesManagerWindow : Window
         }
 
         // Same words as the dock tab menu and the note's own menu: «Copy text», «Move to trash», and «Delete forever» for what cannot be undone.
-        Add(Strings.OpenNote, (_, _) => _coordinator.OpenNoteById(row.Note.Id));
+        Add(Strings.OpenNote, (_, _) => _coordinator.OpenNoteById(row.Note.Id), Key.Enter);
         // Active notes only, as in the dock: a reminder or a history on a note in the trash or the archive is of little use from here.
         if (_filter == Filter.Active)
         {
             Add(Strings.ReminderMenuEntry, (_, _) => _coordinator.OpenNoteThen(row.Note.Id, window => window.ShowReminderPanel()));
             Add(Strings.HistoryMenu, (_, _) => _coordinator.OpenNoteThen(row.Note.Id, window => window.ShowHistory()));
         }
-        Add(Strings.CopyNoteText, (_, _) => { if (_repository.GetById(row.Note.Id) is { } saved) _coordinator.CopyNoteText(saved); });
+        // A protected note's text is encrypted, so there is nothing to copy: the entry would do nothing.
+        if (!row.Note.IsProtected) Add(Strings.CopyNoteText, (_, _) => { if (_repository.GetById(row.Note.Id) is { } saved) _coordinator.CopyNoteText(saved); });
         Add(Strings.ExportToMarkdown, OnExportSelectedClick);
         if (_filter == Filter.Active) Add(Strings.Archive, OnArchiveSelectedClick);
         if (_filter != Filter.Active) Add(Strings.Restore, OnRestoreSelectedClick);
@@ -1194,6 +1222,7 @@ public partial class NotesManagerWindow : Window
             {
                 _repository.SetState(row.Note.Id, NoteState.Active);
             }
+            if (targets.Count > 0) _coordinator.ShowDoneToast(Strings.NotesRestoredToast(targets.Count));
             LoadRows();
             _coordinator.RefreshAll();
         });
@@ -1206,6 +1235,8 @@ public partial class NotesManagerWindow : Window
     private void OnDeleteSelectedClick(object sender, RoutedEventArgs e)
     {
         var selected = ActionRows();
+        // Nothing marked in the trash: the button reads «Empty trash» and takes everything in view (same confirmation, with the count).
+        if (selected.Count == 0 && _filter == Filter.Trashed && _menuTargets is null && _searchText.Trim().Length == 0) selected = _rows.ToList();
         if (selected.Count == 0) return;
 
         var message = selected.Count == 1
@@ -1295,6 +1326,8 @@ public partial class NotesManagerWindow : Window
                     name => File.Exists(Path.Combine(dialog.FolderName, name)));
                 File.WriteAllText(Path.Combine(dialog.FolderName, fileName), MarkdownExport.ToMarkdown(row.Note.Text));
             }
+            var folder = dialog.FolderName;
+            _coordinator.ShowDoneToast(Strings.ExportDoneToast(toExport.Count), new ToastAction(Strings.LinkedShowInExplorer, () => LinkedFileActions.OpenFolder(folder)));
         }
         catch (Exception ex)
         {
@@ -1324,6 +1357,8 @@ public partial class NotesManagerWindow : Window
                 using var writer = new StreamWriter(archive.CreateEntry(fileName).Open());
                 writer.Write(MarkdownExport.ToMarkdown(row.Note.Text));
             }
+            var zipPath = dialog.FileName;
+            _coordinator.ShowDoneToast(Strings.ExportDoneToast(toExport.Count), new ToastAction(Strings.LinkedShowInExplorer, () => LinkedFileActions.ShowInExplorer(zipPath)));
         }
         catch (Exception ex)
         {

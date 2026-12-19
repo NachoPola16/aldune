@@ -1103,6 +1103,10 @@ public sealed class AppCoordinator
     /// click instead of a trip to Manage notes. A note linked to a file adds that the file is untouched (what <see cref="NotifyLinkedFilesKept"/>
     /// says). Undo leaves alone a note that changed state again in the meantime (restored by hand, or by another device).
     /// </summary>
+    /// <summary>A short notice in the corner for something that finished quietly (export done, notes restored), with an optional action.</summary>
+    internal void ShowDoneToast(string message, ToastAction? action = null) =>
+        ToastSink?.Invoke(new ToastContent(Strings.AppName, message, action is null ? null : [action], AutoDismiss: TimeSpan.FromSeconds(action is null ? 6 : 10)));
+
     internal void NotifyNotesLeft(IReadOnlyList<(Guid Id, NoteState Was)> notes, LinkedLeave leave)
     {
         if (notes.Count == 0 || leave == LinkedLeave.Deleted) return;

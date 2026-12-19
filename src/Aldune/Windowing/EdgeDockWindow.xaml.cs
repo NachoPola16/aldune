@@ -3037,15 +3037,21 @@ public partial class EdgeDockWindow : Window
 
             // The status line already says it; a dialog on top only for a rejected token, the one error the person has to act on.
             if (result.Error?.Contains("401", StringComparison.Ordinal) == true)
-                AppDialog.Show(Strings.SyncUnauthorizedStatus, Strings.SyncErrorTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                OfferSyncSettings(Strings.SyncUnauthorizedStatus);
         }
         catch (Exception ex)
         {
             SetSyncBusy(false);
             ShowSyncResult(ok: false, Strings.SyncErrorStatus(ex.Message));
-            AppDialog.Show(Strings.SyncErrorStatus(ex.Message), Strings.SyncErrorTitle,
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            OfferSyncSettings(Strings.SyncErrorStatus(ex.Message));
         }
+    }
+
+    /// <summary>A sync error the person has to act on: say what happened and offer the place where it is fixed instead of a bare OK.</summary>
+    private void OfferSyncSettings(string message)
+    {
+        var answer = AppDialog.Show(message + "\n\n" + Strings.SyncOpenSettingsPrompt, Strings.SyncErrorTitle, MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer == MessageBoxResult.Yes) _coordinator.OpenSettings("Sync");
     }
 
     private void OnSyncRightClick(object sender, MouseButtonEventArgs e)
