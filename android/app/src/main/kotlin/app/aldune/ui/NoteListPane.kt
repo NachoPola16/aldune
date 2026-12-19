@@ -1586,7 +1586,8 @@ private fun GroupHeader(header: ListEntry.Header, modifier: Modifier = Modifier,
             )
             // Arrow on the edge of the cards and title on the text of the cards, with the room between them that the 14 dp arrow leaves.
             Spacer(Modifier.width(4.dp))
-            Text(header.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            // Medium weight on the 15 sp title step: the group name guides the eye without out-shouting the cards under it.
+            Text(header.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
             Text(header.count.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // A 48 dp column on the right with the options of the tag (three dots); the headers without options («No tag») leave it empty, so every count
