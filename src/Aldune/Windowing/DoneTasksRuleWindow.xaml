@@ -90,7 +90,7 @@
             <Grid>
                 <TextBlock Text="{x:Static res:Strings.DoneRuleTitle}" Margin="0,0,36,0"
                            Foreground="{DynamicResource AlduneTextStrongBrush}" FontSize="{DynamicResource AlduneTextHeading}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <Button Content="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Width="27" Height="27" HorizontalAlignment="Right" VerticalAlignment="Top"
+                <Button Content="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Width="28" Height="28" HorizontalAlignment="Right" VerticalAlignment="Top"
                         Style="{StaticResource ColorDialogButtonStyle}" Padding="0"
                         WindowChrome.IsHitTestVisibleInChrome="True" Focusable="False"
                         Click="OnCancelClick" ToolTip="{x:Static res:Strings.CloseTooltip}"
