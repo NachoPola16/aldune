@@ -57,12 +57,19 @@ internal static class AspectPalettes
         // Degradado horizontal de Windows 98: oscuro a la izquierda, el color elegido más claro a la derecha.
         // Marked like Windows 98 (deep navy to a vivid blue): with the 0.12 / 0.08 it had, the gradient hardly showed.
         p["TitleBar"] = ColorFit.Background(ColorFit.Darker(bar, 0.20), White, 4.5);
-        p["TitleBarEnd"] = ColorFit.Background(ColorFit.Lighter(bar, 0.10), White, 4.5);
+        // The real one ran from navy (#000080) to a lighter, more saturated, slightly cyan blue (#1084D0). Lightening alone at the same chroma
+        // left the right end a washed-out grey-blue, so the end gets extra chroma and a hue nudge towards cyan before the contrast fit.
+        p["TitleBarEnd"] = ColorFit.Background(BrighterEnd(bar), White, 4.5);
         p["OnTitleBar"] = White;
         p["BevelLight"] = "#6A6E76";
         p["BevelDark"] = "#121316";
         return p;
     }
+
+    private static string BrighterEnd(string bar) =>
+        OklchColor.TryFromHex(bar, out var c)
+            ? (c with { L = Math.Clamp(c.L + 0.10, 0, 1), C = c.C * 1.3, H = (c.H + 345) % 360 }).ToHex()
+            : bar;
 
     private static Dictionary<string, string> TelecomLight(string ink, string accent)
     {

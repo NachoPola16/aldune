@@ -1992,6 +1992,21 @@ public partial class SettingsWindow : Window
         }
     }
 
+    // Sync's advanced actions (device code, share, QR, revoke, import, report) sit behind «More»; a search hit or notice inside opens it.
+    private bool _syncMoreOpen;
+
+    private void OnSyncMoreClick(object sender, RoutedEventArgs e)
+    {
+        _syncMoreOpen = !_syncMoreOpen;
+        ApplySyncMore();
+    }
+
+    private void ApplySyncMore()
+    {
+        SyncMoreDetails.Visibility = _syncMoreOpen ? Visibility.Visible : Visibility.Collapsed;
+        SyncMoreButton.Content = Strings.SyncMore + (_syncMoreOpen ? "  \u25B4" : "  \u25BE");
+    }
+
     private void UpdateSyncUi()
     {
         bool enabled = SyncEnabledCheck.IsChecked == true;
@@ -2000,6 +2015,7 @@ public partial class SettingsWindow : Window
         bool webDav = SyncWebDavRadio.IsChecked == true;
         bool editableScope = enabled && !IsLockedSpaceProfile;
         SyncDetails.Visibility = enabled || _peekSyncDetails ? Visibility.Visible : Visibility.Collapsed;
+        ApplySyncMore();
         SyncFolderRadio.IsEnabled = editableScope;
         SyncServerRadio.IsEnabled = editableScope;
         SyncWebDavRadio.IsEnabled = editableScope;

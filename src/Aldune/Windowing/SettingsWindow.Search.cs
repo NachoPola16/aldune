@@ -49,7 +49,7 @@ public partial class SettingsWindow
                 // A row or notice that is hidden right now (the «Sync is on…» warning under the done-tasks switch only shows with that switch and sync
                 // on) would lead nowhere: the result opened the page and lit a dot at its corner. The sync details are the exception: they are
                 // collapsed while sync is off and a result inside them shows them (see PeekSyncDetails).
-                if (child is UIElement { Visibility: not Visibility.Visible } && !ReferenceEquals(child, SyncDetails)) continue;
+                if (child is UIElement { Visibility: not Visibility.Visible } && !ReferenceEquals(child, SyncDetails) && !ReferenceEquals(child, SyncMoreDetails)) continue;
                 string? text = child switch
                 {
                     TextBlock block => block.Text,
@@ -137,6 +137,7 @@ public partial class SettingsWindow
     private void PeekSyncDetails(FrameworkElement? target)
     {
         _peekSyncDetails = target is not null && target.IsDescendantOf(SyncDetails);
+        if (target is not null && target.IsDescendantOf(SyncMoreDetails)) _syncMoreOpen = true;
         if (_peekSyncDetails) UpdateSyncUi();
     }
 

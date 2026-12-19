@@ -1877,6 +1877,7 @@ public static class Strings
         "Meine Geräte", "Mes appareils", "Meus dispositivos", "I miei dispositivi", "マイデバイス", "我的设备") : name;
     public static string SyncProfileNameLabel => T("Name:", "Nombre:",
         "Name:", "Nom :", "Nome:", "Nome:", "名前:", "名称：");
+    public static string SyncMore => T("More", "Más", "Mehr", "Plus", "Mais", "Altro", "その他", "更多");
     public static string SyncCopyReportButton => T("Copy sync report", "Copiar informe de sincronización",
         "Synchronisierungsbericht kopieren", "Copier le rapport de synchronisation", "Copiar relatório de sincronização", "Copia rapporto di sincronizzazione", "同期レポートをコピー", "复制同步报告");
     public static string SyncCopyReportTooltip => T("Copies the last sync attempts (times, counts, errors) to paste into a message. It has no notes, keys or full addresses.",

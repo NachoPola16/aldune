@@ -1222,42 +1222,11 @@
                                     Margin="0,0,6,6" Padding="8,5" Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
 
-                        <TextBlock Text="{x:Static res:Strings.SyncCodeLabel}" Foreground="{DynamicResource AlduneTextBrush}"
-                                   Margin="0,12,0,0" />
-                        <TextBox x:Name="SyncCodeBox" AutomationProperties.Name="{x:Static res:Strings.SyncCodeLabel}" Margin="0,6,0,0"
-                                 Background="{DynamicResource AlduneSurfaceBrush}" Foreground="{DynamicResource AlduneTextBrush}" BorderThickness="0"
-                                 Padding="7,6" />
-                        <TextBlock Text="{x:Static res:Strings.SyncCodeHint}" Foreground="{DynamicResource AlduneHintBrush}"
-                                   FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,5,56,0" />
-                        <TextBlock Text="{x:Static res:Strings.SyncShareCodeHint}" Foreground="{DynamicResource AlduneHintBrush}"
-                                   FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,3,56,0" />
-                        <WrapPanel Margin="0,8,0,0">
-                            <Button x:Name="SyncGenerateCodeButton" Content="{x:Static res:Strings.SyncGenerateCodeButton}"
-                                    Click="OnSyncGenerateCodeClick" Margin="0,0,7,6" Padding="10,6"
-                                    Style="{StaticResource RecordButtonStyle}" />
-                            <Button x:Name="SyncShareProfileButton" Content="{x:Static res:Strings.SyncShareProfileButton}"
-                                    Click="OnSyncShareProfileClick" Margin="0,0,7,6" Padding="10,6"
-                                    Style="{StaticResource RecordButtonStyle}" />
-                            <Button x:Name="SyncShowQrButton" Content="{x:Static res:Strings.SyncShowQrButton}"
-                                    Click="OnSyncShowQrClick" Margin="0,0,7,6" Padding="10,6"
-                                    Style="{StaticResource RecordButtonStyle}" />
-                            <Button x:Name="SyncRevokeAccessButton" Content="{x:Static res:Strings.SyncRevokeAccessButton}"
-                                    Click="OnSyncRevokeAccessClick" Margin="0,0,7,6" Padding="10,6"
-                                    Style="{StaticResource DangerRecordButtonStyle}" />
-                            <Button x:Name="SyncImportCodeButton" Content="{x:Static res:Strings.SyncImportCodeButton}"
-                                    Click="OnSyncImportCodeClick" Margin="0,0,7,6" Padding="10,6"
-                                    Style="{StaticResource RecordButtonStyle}" />
+                        <WrapPanel Margin="0,12,0,0">
                             <Button x:Name="SyncNowButton" Content="{x:Static res:Strings.SyncNowButton}"
                                     Click="OnSyncNowClick" Margin="0,0,7,6" Padding="10,6"
                                     Style="{StaticResource RecordButtonStyle}" />
-                            <Button x:Name="SyncCopyReportButton" Content="{x:Static res:Strings.SyncCopyReportButton}"
-                                    ToolTip="{x:Static res:Strings.SyncCopyReportTooltip}"
-                                    AutomationProperties.HelpText="{x:Static res:Strings.SyncCopyReportTooltip}"
-                                    Click="OnSyncCopyReportClick" Margin="0,0,7,6" Padding="10,6"
-                                    Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
-                        <TextBlock Text="{x:Static res:Strings.SyncRevokeAccessHint}" Foreground="{DynamicResource AlduneHintBrush}"
-                                   FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,5,56,0" />
                         <TextBlock x:Name="SyncStatusText" Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}"
                                    AutomationProperties.LiveSetting="Polite"
                                    TextWrapping="Wrap" Margin="0,8,56,0" />
@@ -1288,6 +1257,43 @@
                                     Content="{x:Static res:Strings.SyncConflictsButton}"
                                     Click="OnSyncConflictsClick" Margin="10,0,0,0" Padding="9,5"
                                     Style="{StaticResource RecordButtonStyle}" />
+                        </StackPanel>
+                        <Button x:Name="SyncMoreButton" Click="OnSyncMoreClick" HorizontalAlignment="Left" Margin="0,14,0,6" Padding="10,5"
+                                Style="{StaticResource RecordButtonStyle}" AutomationProperties.Name="{x:Static res:Strings.SyncMore}" />
+                        <StackPanel x:Name="SyncMoreDetails" Visibility="Collapsed">
+                        <TextBlock Text="{x:Static res:Strings.SyncCodeLabel}" Foreground="{DynamicResource AlduneTextBrush}"
+                                   Margin="0,12,0,0" />
+                        <TextBox x:Name="SyncCodeBox" AutomationProperties.Name="{x:Static res:Strings.SyncCodeLabel}" Margin="0,6,0,0"
+                                 Background="{DynamicResource AlduneSurfaceBrush}" Foreground="{DynamicResource AlduneTextBrush}" BorderThickness="0"
+                                 Padding="7,6" />
+                        <TextBlock Text="{x:Static res:Strings.SyncCodeHint}" Foreground="{DynamicResource AlduneHintBrush}"
+                                   FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,5,56,0" />
+                        <TextBlock Text="{x:Static res:Strings.SyncShareCodeHint}" Foreground="{DynamicResource AlduneHintBrush}"
+                                   FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,3,56,0" />
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button x:Name="SyncGenerateCodeButton" Content="{x:Static res:Strings.SyncGenerateCodeButton}"
+                                    Click="OnSyncGenerateCodeClick" Margin="0,0,7,6" Padding="10,6"
+                                    Style="{StaticResource RecordButtonStyle}" />
+                            <Button x:Name="SyncShareProfileButton" Content="{x:Static res:Strings.SyncShareProfileButton}"
+                                    Click="OnSyncShareProfileClick" Margin="0,0,7,6" Padding="10,6"
+                                    Style="{StaticResource RecordButtonStyle}" />
+                            <Button x:Name="SyncShowQrButton" Content="{x:Static res:Strings.SyncShowQrButton}"
+                                    Click="OnSyncShowQrClick" Margin="0,0,7,6" Padding="10,6"
+                                    Style="{StaticResource RecordButtonStyle}" />
+                            <Button x:Name="SyncRevokeAccessButton" Content="{x:Static res:Strings.SyncRevokeAccessButton}"
+                                    Click="OnSyncRevokeAccessClick" Margin="0,0,7,6" Padding="10,6"
+                                    Style="{StaticResource DangerRecordButtonStyle}" />
+                            <Button x:Name="SyncImportCodeButton" Content="{x:Static res:Strings.SyncImportCodeButton}"
+                                    Click="OnSyncImportCodeClick" Margin="0,0,7,6" Padding="10,6"
+                                    Style="{StaticResource RecordButtonStyle}" />
+                            <Button x:Name="SyncCopyReportButton" Content="{x:Static res:Strings.SyncCopyReportButton}"
+                                    ToolTip="{x:Static res:Strings.SyncCopyReportTooltip}"
+                                    AutomationProperties.HelpText="{x:Static res:Strings.SyncCopyReportTooltip}"
+                                    Click="OnSyncCopyReportClick" Margin="0,0,7,6" Padding="10,6"
+                                    Style="{StaticResource RecordButtonStyle}" />
+                        </WrapPanel>
+                        <TextBlock Text="{x:Static res:Strings.SyncRevokeAccessHint}" Foreground="{DynamicResource AlduneHintBrush}"
+                                   FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,5,56,0" />
                         </StackPanel>
                         </StackPanel>
                     </StackPanel>
