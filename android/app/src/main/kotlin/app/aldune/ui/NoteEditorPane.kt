@@ -742,7 +742,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                 androidx.compose.animation.AnimatedVisibility(saveState != SaveIndicator.State.HIDDEN, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
                     if (saveState == SaveIndicator.State.FAILED) {
-                        Icon(Icons.Default.Warning, contentDescription = stringResource(R.string.save_state_failed), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
+                        Icon(Icons.Default.Warning, contentDescription = stringResource(R.string.save_state_failed), Modifier.size(16.dp), tint = ink)
                     } else {
                         Icon(Icons.Default.Check, contentDescription = stringResource(R.string.save_state_saved), Modifier.size(16.dp), tint = muted)
                     }
@@ -832,12 +832,16 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
         }
         if (saveState == SaveIndicator.State.FAILED) {
             androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                // In the note's own ink, not the theme's error colour: that one is a light pink in the dark theme and vanished on a yellow note.
                 Text(
                     stringResource(R.string.save_state_failed), Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, color = ink,
                 )
                 // A failed save was only a red line: one tap tries again.
-                androidx.compose.material3.TextButton(onClick = { viewModel.flushAll() }) { Text(stringResource(R.string.save_retry)) }
+                androidx.compose.material3.TextButton(
+                    onClick = { viewModel.flushAll() },
+                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = ink),
+                ) { Text(stringResource(R.string.save_retry), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
             }
         }
         reminderNoteId?.let { ReminderSheet(it, viewModel, onClose = { reminderNoteId = null }) }
