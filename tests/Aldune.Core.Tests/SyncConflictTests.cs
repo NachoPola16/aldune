@@ -122,6 +122,28 @@ public sealed class SyncConflictTests : IDisposable
     }
 
     [Fact]
+    public void ADeletionFromTheSameDeviceAgainstALocalUnsyncedEdit_StaysAConflict()
+    {
+        // The same-device rule is for successive edits only: a deletion would otherwise erase text nobody had a chance to keep.
+        var note = _deviceA.Repository.Create("compra\npan", "#EBD38B", "primary");
+        ShareKeyAndSynchronizeInitialNote(note.Id);
+
+        _deviceB.Repository.UpdateText(note.Id, "compra\npan integral");
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+        _deviceA.Repository.ApplySyncNote(_deviceB.Repository.GetById(note.Id)!, "device-b");
+
+        Thread.Sleep(20);
+        Assert.True(_deviceB.Repository.Delete(note.Id));
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+
+        var result = _deviceA.Sync.Synchronize();
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal(1, result.ConflictsResolved);
+        Assert.Single(_deviceA.Sync.GetConflicts());
+    }
+
+    [Fact]
     public void SameChangeOnBothDevices_IsNotAConflict()
     {
         // La migración de temas recolorea la misma nota en cada equipo que actualiza: mismo

@@ -20,6 +20,7 @@ public static class SyncProfileStore
         }
 
         AssignBaseKeys(settings);
+        UnifyDeviceIds(settings);
 
         var active = settings.SyncProfiles.FirstOrDefault(profile => profile.Id == settings.ActiveSyncProfileId)
                      ?? settings.SyncProfiles[0];
@@ -54,6 +55,35 @@ public static class SyncProfileStore
             var profile = settings.SyncProfiles[i];
             if (profile.BaseKey.Length == 0) profile.BaseKey = profile.Id;
         }
+    }
+
+    /// <summary>
+    /// One device signs with one id in every profile (Android has always done so). Profiles used to get an id each, so a note
+    /// edited here and relayed by another device through the other profile carried two authors, and the check that two versions of
+    /// the same device are never concurrent could not recognise them. The first id found (profile order) wins; empty ones are filled.
+    /// Returns whether anything changed, so the caller knows to save.
+    /// </summary>
+    public static bool UnifyDeviceIds(AppSettings settings)
+    {
+        var profiles = settings.SyncProfiles;
+        if (profiles is null || profiles.Count == 0) return false;
+
+        var shared = profiles.Select(profile => profile.SyncDeviceId).FirstOrDefault(id => !string.IsNullOrWhiteSpace(id));
+        if (shared is null) return false;
+
+        bool changed = false;
+        foreach (var profile in profiles)
+        {
+            if (profile.SyncDeviceId == shared) continue;
+            profile.SyncDeviceId = shared;
+            changed = true;
+        }
+        if (settings.SyncDeviceId != shared)
+        {
+            settings.SyncDeviceId = shared;
+            changed = true;
+        }
+        return changed;
     }
 
     /// <summary>Clave con la que el perfil activo guarda sus bases y conflictos: la suya, o su id si no es el primero y no tiene.</summary>

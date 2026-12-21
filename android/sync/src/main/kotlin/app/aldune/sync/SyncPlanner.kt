@@ -285,7 +285,8 @@ private fun SyncNote.forSync(): SyncNote = if (isProtected && text.isNotEmpty())
  */
 private fun isRealConflict(local: SyncEnvelope, remote: SyncEnvelope, common: SyncBase?): Boolean {
     if (local.updatedAt.toInstant() == remote.updatedAt.toInstant()) return false
-    if (local.deviceId == remote.deviceId) return false
+    // Un borrado contra una edición queda fuera: aplicarlo borraría texto que nunca se sincronizó y no tiene historial.
+    if (local.deviceId == remote.deviceId && !local.tombstone && !remote.tombstone) return false
     if (common == null) return true
     return !common.matches(local) && !onlyMigrated(local, common) &&
         !common.matches(remote) && !onlyMigrated(remote, common)

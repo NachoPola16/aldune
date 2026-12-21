@@ -519,7 +519,12 @@ When both sides changed and that content is there, the engine merges instead of 
 - **Never a conflict: two versions signed by the same device.** They are successive edits, so the newest wins. Bases are kept per profile: a
   note that reached this device through another profile is ahead of this profile's base, and without this rule the device's next edit looks
   concurrent with the one already here (seen on a shared list that sat in two profiles: the phone's own consecutive edits showed up as conflicts).
-  Known gap: Windows signs with one device id per profile, so an edit made on the PC and relayed by its other profile still carries another id.
+  A device therefore signs with **one id in every profile**: Android always did, and Windows unifies the ids of its profiles at load and at the
+  start of each sync pass (`SyncProfileStore.UnifyDeviceIds`; the first profile's id wins). Versions already in a store under an older id
+  converge by themselves: same date means no conflict, and the next pass settles who signed. A deletion against an edit is excluded from the
+  rule and stays a conflict. Limits (accepted): `deviceId` is an unauthenticated header (someone who can write to the store, without the key,
+  could relabel a genuine newer version so it replaces an unsynced local edit, which then goes to the history, except for protected notes), and
+  two installs that share a copied `settings.json` share an id, so their concurrent edits no longer conflict.
 
 The merged note is written locally as an edit of this device with a date strictly newer than both versions, uploaded on the same pass and becomes
 the new agreed version; the other devices receive it as an ordinary newer version, so **the sync format stays 4** and older clients keep working.

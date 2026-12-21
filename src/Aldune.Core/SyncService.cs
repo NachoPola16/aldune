@@ -418,7 +418,9 @@ public sealed class SyncService
         {
             // Lo que haya en los campos del perfil elegido pasa a su perfil: los demás se leen de la lista.
             SyncProfileStore.SaveActiveFromLegacy(_settings);
-            var others = _settings.SyncProfiles
+            // Profiles created or imported since the last start may carry an id of their own: one device, one id.
+            if (SyncProfileStore.UnifyDeviceIds(_settings)) _persist(_settings);
+            var others =_settings.SyncProfiles
                 .Where(profile => profile.SyncEnabled && profile.Id != _settings.ActiveSyncProfileId && (!automaticOnly || profile.SyncAutomatically))
                 .ToList();
             bool runActive = _settings.SyncEnabled && (!automaticOnly || _settings.SyncAutomatically);
@@ -711,7 +713,8 @@ public sealed class SyncService
         // Two versions signed by one device are successive edits, never concurrent ones. Agreed bases are kept per profile,
         // so a note that reached this device through another profile is ahead of this profile's base: both sides then look
         // "changed since the base" although the remote one only continues the local one.
-        if (local.DeviceId == remote.DeviceId) return false;
+        // A deletion against an edit is excluded: applying it would erase text that was never synced and has no history.
+        if (local.DeviceId == remote.DeviceId && !local.Tombstone && !remote.Tombstone) return false;
         if (common is null) return true;
         return !common.Matches(local) && !OnlyMigrated(local, common)
             && !common.Matches(remote) && !OnlyMigrated(remote, common);
@@ -1246,7 +1249,9 @@ public sealed class SyncService
     private string EnsureDeviceId()
     {
         if (!string.IsNullOrWhiteSpace(_settings.SyncDeviceId)) return _settings.SyncDeviceId;
-        _settings.SyncDeviceId = Guid.NewGuid().ToString("N");
+        // A device that already signs in another profile keeps that id here (see SyncProfileStore.UnifyDeviceIds).
+        _settings.SyncDeviceId = _settings.SyncProfiles?.Select(profile => profile.SyncDeviceId)
+            .FirstOrDefault(id => !string.IsNullOrWhiteSpace(id)) ?? Guid.NewGuid().ToString("N");
         _persist(_settings);
         return _settings.SyncDeviceId;
     }
