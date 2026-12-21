@@ -14,8 +14,12 @@ public static class NoteEquivalence
     {
         if (a is null || b is null) return false;
 
-        return a.Text == b.Text
-            && string.Equals(a.Color, b.Color, StringComparison.OrdinalIgnoreCase)
+        return a.Text == b.Text && SameMetadata(a, b);
+    }
+
+    internal static bool SameMetadata(Note a, Note b)
+    {
+        return string.Equals(a.Color, b.Color, StringComparison.OrdinalIgnoreCase)
             && a.State == b.State
             && a.DockPosition == b.DockPosition
             && a.IsPinnedToTop == b.IsPinnedToTop

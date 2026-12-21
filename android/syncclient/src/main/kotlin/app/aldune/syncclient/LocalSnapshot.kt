@@ -16,4 +16,5 @@ data class LocalSnapshot(
     val bases: Map<String, SyncBase>,
     /** El contenido de la última versión acordada de cada nota (la base de la fusión automática), por id de nota. Puede faltar. */
     val baseNotes: Map<String, SyncNote> = emptyMap(),
+    val otherProfileBases: Map<String, List<SyncBase>> = emptyMap(),
 )

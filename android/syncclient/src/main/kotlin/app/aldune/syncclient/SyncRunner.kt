@@ -67,7 +67,10 @@ fun runSync(
     try {
         for (action in plan.actions) {
             when (action) {
-                is SyncAction.Upload -> transport.write(action.envelope)
+                is SyncAction.Upload -> {
+                    action.previousText?.let { store.keepRemoteText(action.envelope.noteId.toString(), it) }
+                    transport.write(action.envelope)
+                }
                 is SyncAction.DeleteRemote -> transport.delete(action.noteId)
                 else -> Unit
             }

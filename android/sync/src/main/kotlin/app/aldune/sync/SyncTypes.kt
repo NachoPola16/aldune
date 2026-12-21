@@ -56,6 +56,7 @@ data class SyncInput(
      * [bases]: una copia de otra versión se ignora. Sin copia, dos ediciones concurrentes siguen siendo un conflicto.
      */
     val baseNotes: Map<UUID, SyncNote> = emptyMap(),
+    val otherProfileBases: Map<UUID, List<SyncBase>> = emptyMap(),
 )
 
 /** Una de las dos versiones de un conflicto. De la ganadora solo importan fecha y dispositivo: la nota viva es ella. */
@@ -76,7 +77,7 @@ data class SyncConflict(
 /** Lo que hay que hacer, en el orden en que `SynchronizeCore` lo haría. */
 sealed interface SyncAction {
     /** Sube una nota o un borrado ya cifrado y firmado (`envelope.tombstone`). */
-    data class Upload(val envelope: SyncEnvelope) : SyncAction
+    data class Upload(val envelope: SyncEnvelope, val previousText: String? = null) : SyncAction
 
     /** Aplica aquí la versión remota; [authorDeviceId] es quien la escribió, para no resubirla después. */
     data class ApplyNote(val note: SyncNote, val authorDeviceId: String) : SyncAction

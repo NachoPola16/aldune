@@ -14,6 +14,9 @@ interface LocalSyncStore {
     /** Notas, lápidas y bases leídas en una sola transacción. */
     fun snapshot(): LocalSnapshot
 
+    /** Preserve a possible branch of the same author's history before writing to the remote store. */
+    fun keepRemoteText(noteId: String, text: String)
+
     /** Solo las bases de este perfil. Como `snapshot().bases` pero sin leer ni descifrar las notas (para quien solo mira fechas). */
     fun bases(): Map<String, SyncBase>
 

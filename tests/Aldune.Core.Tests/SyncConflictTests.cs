@@ -95,7 +95,7 @@ public sealed class SyncConflictTests : IDisposable
     }
 
     [Fact]
-    public void TwoVersionsFromTheSameDevice_NeverConflict_WhenAnotherProfileAdvancedTheLocalNote()
+    public void SuccessiveTextEditsFromAnotherDevice_DoNotConflict_WhenAnotherProfileAdvancedTheLocalNote()
     {
         // Real case (a family list synced through two profiles): the phone's first edit reaches this PC through
         // the OTHER profile, so the note moves ahead but this profile's agreed base stays behind. The phone's second
@@ -119,6 +119,103 @@ public sealed class SyncConflictTests : IDisposable
         Assert.Empty(_deviceA.Sync.GetConflicts());
         Assert.Equal("compra\npan de molde", _deviceA.Repository.GetById(note.Id)!.Text);
         AssertQuietRound();
+    }
+
+    [Fact]
+    public void DivergentProtectedVersionsFromTheSameDevice_StayAConflict()
+    {
+        const string password = "test password";
+        var note = _deviceA.Repository.Create("original", "#EBD38B", "primary");
+        _deviceA.Repository.Protect(note.Id, password);
+        ShareKeyAndSynchronizeInitialNote(note.Id);
+
+        _deviceB.Repository.UpdateProtectedText(note.Id, "first edit", password);
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+        var firstEdit = _deviceB.Repository.GetById(note.Id)!;
+        _deviceA.Repository.ApplySyncNote(firstEdit, "device-b");
+
+        Thread.Sleep(20);
+        _deviceB.Repository.UpdateProtectedText(note.Id, "second edit", password);
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+        var secondEdit = _deviceB.Repository.GetById(note.Id)!;
+
+        var result = _deviceA.Sync.Synchronize();
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal(1, result.ConflictsResolved);
+        var conflict = Assert.Single(_deviceA.Sync.GetConflicts());
+        Assert.Equal(secondEdit.ProtectedContent!.CipherText, _deviceA.Repository.GetById(note.Id)!.ProtectedContent!.CipherText);
+        Assert.Equal(firstEdit.ProtectedContent!.CipherText, conflict.Losing.Note!.ProtectedContent!.CipherText);
+    }
+
+    [Fact]
+    public void TrashAndEditFromTheSameDevice_StayAConflict()
+    {
+        var note = _deviceA.Repository.Create("original", "#EBD38B", "primary");
+        ShareKeyAndSynchronizeInitialNote(note.Id);
+
+        _deviceB.Repository.UpdateText(note.Id, "edited");
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+        _deviceA.Repository.ApplySyncNote(_deviceB.Repository.GetById(note.Id)!, "device-b");
+
+        Thread.Sleep(20);
+        _deviceB.Repository.SetState(note.Id, NoteState.Trashed);
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+
+        var result = _deviceA.Sync.Synchronize();
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal(1, result.ConflictsResolved);
+        var conflict = Assert.Single(_deviceA.Sync.GetConflicts());
+        Assert.Equal(NoteState.Trashed, _deviceA.Repository.GetById(note.Id)!.State);
+        Assert.Equal(NoteState.Active, conflict.Losing.Note!.State);
+        Assert.Equal("edited", conflict.Losing.Note.Text);
+    }
+
+    [Fact]
+    public void LocalEditAndRemoteEditWithOwnDeviceId_StayAConflictWithoutAnotherProfileBase()
+    {
+        var note = _deviceA.Repository.Create("original", "#EBD38B", "primary");
+        ShareKeyAndSynchronizeInitialNote(note.Id);
+
+        // A restored installation can continue from an older copy with the same device id.
+        _deviceB.Settings.SyncDeviceId = _deviceA.Settings.SyncDeviceId;
+        _deviceA.Repository.UpdateText(note.Id, "local edit");
+        Thread.Sleep(20);
+        _deviceB.Repository.UpdateText(note.Id, "remote edit");
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+
+        var result = _deviceA.Sync.Synchronize();
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal(1, result.ConflictsResolved);
+        var conflict = Assert.Single(_deviceA.Sync.GetConflicts());
+        Assert.Equal(_deviceA.Settings.SyncDeviceId, conflict.Winner.DeviceId);
+        Assert.Equal(conflict.Winner.DeviceId, conflict.Losing.DeviceId);
+        Assert.Equal("remote edit", _deviceA.Repository.GetById(note.Id)!.Text);
+        Assert.Equal("local edit", conflict.Losing.Note!.Text);
+    }
+
+    [Fact]
+    public void RestoredDeviceThatAlreadyUploadedElsewhere_KeepsTheOlderRemoteBranch()
+    {
+        var note = _deviceA.Repository.Create("original", "#EBD38B", "primary");
+        ShareKeyAndSynchronizeInitialNote(note.Id);
+        _deviceB.Settings.SyncDeviceId = _deviceA.Settings.SyncDeviceId;
+        _deviceB.Repository.UpdateText(note.Id, "before restore");
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+        Thread.Sleep(20);
+        _deviceA.Repository.UpdateText(note.Id, "after restore");
+        var local = _deviceA.Repository.GetById(note.Id)!;
+        _deviceA.Repository.SetSyncBases(new Dictionary<Guid, SyncBaseVersion>
+        {
+            [note.Id] = new(local.UpdatedAt, _deviceA.Settings.SyncDeviceId!)
+        }, "other-profile");
+
+        var result = _deviceA.Sync.Synchronize();
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Contains(_deviceA.Repository.GetVersions(note.Id), version => version.Text == "before restore");
     }
 
     [Fact]

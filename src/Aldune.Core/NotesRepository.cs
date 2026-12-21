@@ -428,6 +428,23 @@ public sealed partial class NotesRepository
         return results;
     }
 
+    // A restore can fork the history under the same device id. Check what another profile actually settled.
+    internal bool OtherProfileHasVersion(string profileKey, SyncEnvelope local, SyncEnvelope remote)
+    {
+        using var connection = _database.OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT UpdatedAt, DeviceId FROM SyncBase WHERE NoteId = $id AND ProfileKey <> $profile;";
+        command.Parameters.AddWithValue("$id", local.NoteId.ToString());
+        command.Parameters.AddWithValue("$profile", profileKey);
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            var version = new SyncBaseVersion(ParseDate(reader["UpdatedAt"]), reader.GetString(1));
+            if (version.Matches(local) || version.Matches(remote)) return true;
+        }
+        return false;
+    }
+
     /// <summary>La base de una sola nota, sin leer las de todas (la señal de sincronización la pide en
     /// cada autoguardado). Con varios perfiles que la tienen vale la más antigua: si alguno va por detrás, la nota
     /// no se da por sincronizada.</summary>
@@ -1122,12 +1139,14 @@ public sealed partial class NotesRepository
     public void SaveMergedNote(Note merged, string remoteText)
     {
         if (merged.IsProtected) throw new InvalidOperationException("A protected note is never merged.");
-        if (remoteText != merged.Text)
-        {
-            FlushBulkSyncWrite();
-            InsertVersion(merged.Id, remoteText, DateTimeOffset.UtcNow);
-        }
+        if (remoteText != merged.Text) KeepRemoteText(merged.Id, remoteText);
         ApplySyncNote(merged, authorDeviceId: null);
+    }
+
+    internal void KeepRemoteText(Guid id, string text)
+    {
+        FlushBulkSyncWrite();
+        InsertVersion(id, text, DateTimeOffset.UtcNow);
     }
 
     private static void ApplySyncNoteRows(SqliteConnection connection, SqliteTransaction transaction, Note note, string? authorDeviceId, EncryptedContent encrypted)

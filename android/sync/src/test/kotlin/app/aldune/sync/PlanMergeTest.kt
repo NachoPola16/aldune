@@ -1,5 +1,6 @@
 package app.aldune.sync
 
+import app.aldune.core.NoteState
 import app.aldune.core.SyncEnvelope
 import app.aldune.core.SyncEnvelopeCodec
 import app.aldune.core.SyncNote
@@ -87,9 +88,9 @@ class PlanMergeTest {
         assertEquals(1, plan.conflictsResolved)
     }
 
-    @Test fun `dos versiones del mismo dispositivo son ediciones sucesivas, nunca un conflicto`() {
-        // La primera edición de `other` llegó por otro perfil: la nota local va por delante de la base de este perfil y la
-        // segunda edición de `other` es el remoto. Las dos tocan la misma línea, pero una continúa a la otra.
+    @Test fun `dos ediciones de texto sucesivas por otro dispositivo no causan conflicto`() {
+        // The first edit arrived through a different profile, leaving this profile's base behind.
+        // The remote version continues that edit by changing the same line again.
         val v1 = note("a\nB1", 10)
         val v2 = note("a\nB2", 20)
         val plan = planSync(
@@ -104,6 +105,62 @@ class PlanMergeTest {
         assertEquals(0, plan.conflictsResolved)
         assertTrue(plan.actions.none { it is SyncAction.SaveConflict })
         assertEquals("a\nB2", plan.actions.filterIsInstance<SyncAction.ApplyNote>().single().note.text)
+    }
+
+    @Test fun `enviar a la papelera y editar desde el mismo dispositivo sigue siendo un conflicto`() {
+        val base = note("a\nb", 0)
+        val local = note("a\nB1", 10)
+        val remote = note("a\nb", 20).copy(state = NoteState.TRASH)
+        val plan = planSync(
+            SyncInput(
+                deviceId = me, scope = SyncScope.All, localNotes = listOf(LocalNote(local, other)), localTombstones = emptyList(),
+                bases = mapOf(id to SyncBase(at(0), other)), excludedIds = emptySet(), remote = listOf(envelope(remote, other)),
+                now = now, baseNotes = mapOf(id to base),
+            ),
+            key,
+        )
+
+        assertEquals(1, plan.conflictsResolved)
+        val conflict = plan.actions.filterIsInstance<SyncAction.SaveConflict>().single().conflict
+        assertEquals(NoteState.TRASH, conflict.winner.note?.state)
+        assertEquals(local.text, conflict.losing.note?.text)
+    }
+
+    @Test fun `una edición local y otra remota con el id propio siguen siendo un conflicto sin base de otro perfil`() {
+        val local = note("a\nlocal", 10)
+        val remote = note("a\nremote", 20)
+        val plan = planSync(
+            SyncInput(
+                deviceId = me, scope = SyncScope.All, localNotes = listOf(LocalNote(local, null)), localTombstones = emptyList(),
+                bases = mapOf(id to SyncBase(at(0), me)), excludedIds = emptySet(), remote = listOf(envelope(remote, me)),
+                now = now, baseNotes = mapOf(id to note("a\nb", 0)),
+            ),
+            key,
+        )
+
+        assertEquals(1, plan.conflictsResolved)
+        val conflict = plan.actions.filterIsInstance<SyncAction.SaveConflict>().single().conflict
+        assertEquals(remote.text, conflict.winner.note?.text)
+        assertEquals(local.text, conflict.losing.note?.text)
+    }
+
+    @Test fun `la base de otro perfil permite subir la edición propia sin conflicto`() {
+        val remote = note("a\nfirst", 10)
+        val local = note("a\nsecond", 20)
+        val plan = planSync(
+            SyncInput(
+                deviceId = me, scope = SyncScope.All, localNotes = listOf(LocalNote(local, null)), localTombstones = emptyList(),
+                bases = mapOf(id to SyncBase(at(0), me)), excludedIds = emptySet(), remote = listOf(envelope(remote, me)),
+                now = now, baseNotes = mapOf(id to note("a\nb", 0)),
+                otherProfileBases = mapOf(id to listOf(SyncBase(at(10), me))),
+            ),
+            key,
+        )
+
+        assertEquals(0, plan.conflictsResolved)
+        val upload = plan.actions.filterIsInstance<SyncAction.Upload>().single()
+        assertEquals(local.updatedAt.toInstant(), upload.envelope.updatedAt.toInstant())
+        assertEquals(remote.text, upload.previousText)
     }
 
     @Test fun `la misma linea cambiada distinto por dispositivos distintos sigue siendo un conflicto`() {

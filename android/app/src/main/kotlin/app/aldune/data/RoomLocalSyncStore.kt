@@ -31,12 +31,23 @@ class RoomLocalSyncStore(
     private val noteDao = database.notes()
     private val syncDao = database.sync()
 
+    override fun keepRemoteText(noteId: String, text: String) {
+        database.runInTransaction {
+            val local = checkNotNull(notes.get(noteId))
+            check(!local.isProtected)
+            checkNotNull(history).keepBeforeOverwrite(noteId, text, false, local.text, false, java.time.Instant.now())
+        }
+    }
+
     override fun snapshot(): LocalSnapshot = database.runInTransaction<LocalSnapshot> {
         LocalSnapshot(
             notes.all(),
             notes.tombstones(),
             bases(),
             baseNotes(),
+            syncDao.otherProfileBases(profileId).groupBy(
+                { it.noteId }, { SyncBase(OffsetDateTime.parse(it.updatedAt), it.deviceId) },
+            ),
         )
     }
 

@@ -22,6 +22,12 @@ class InMemoryLocalSyncStore(val notes: InMemoryNoteStore = InMemoryNoteStore())
     val bases: Map<String, SyncBase> get() = synchronized(notes) { LinkedHashMap(baseMap) }
     val conflicts: Map<String, SyncConflict> get() = synchronized(notes) { LinkedHashMap(conflictMap) }
 
+    val previousTexts = mutableListOf<Pair<String, String>>()
+
+    override fun keepRemoteText(noteId: String, text: String) {
+        previousTexts.add(noteId to text)
+    }
+
     override fun snapshot(): LocalSnapshot = synchronized(notes) {
         LocalSnapshot(notes.all(), notes.tombstones(), LinkedHashMap(baseMap), LinkedHashMap(baseNoteMap))
     }

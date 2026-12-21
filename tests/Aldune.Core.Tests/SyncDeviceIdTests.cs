@@ -1,4 +1,4 @@
-namespace Aldune.Core.Tests;
+﻿namespace Aldune.Core.Tests;
 
 /// <summary>
 /// One device signs with one id in every sync profile. With a different id per profile, a note edited here and relayed
@@ -102,6 +102,7 @@ public sealed class SyncDeviceIdTests : IDisposable
         Assert.True(result.Succeeded, result.Error);
         Assert.Equal(0, result.ConflictsResolved);
         Assert.Empty(a.Sync.GetConflicts());
+        Assert.Contains(a.Repository.GetVersions(note.Id), version => version.Text == "compra\npan integral");
         Assert.True(b.Sync.Synchronize().Succeeded);
         Assert.Empty(b.Sync.GetConflicts());
         Assert.Equal("compra\npan de molde", b.Repository.GetById(note.Id)!.Text);

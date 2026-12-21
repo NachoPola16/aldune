@@ -5,9 +5,14 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 
+data class BaseStamp(val noteId: String, val updatedAt: String, val deviceId: String)
+
 /** Bases y conflictos de la sync, por perfil. Las notas y las lápidas están en [NoteDao]: son la misma base, y `RoomLocalSyncStore` las toca en una transacción. */
 @Dao
 interface SyncDao {
+    @Query("SELECT noteId, updatedAt, deviceId FROM sync_base WHERE profileId <> :profileId")
+    fun otherProfileBases(profileId: String): List<BaseStamp>
+
     @Query("SELECT * FROM sync_base WHERE profileId = :profileId")
     fun bases(profileId: String): List<SyncBaseEntity>
 

@@ -57,6 +57,7 @@ fun buildSyncInput(
         // El marcador «local» se conserva: el motor lo sustituye por el deviceId al firmar.
         localTombstones = snapshot.tombstones.map { LocalTombstone(noteUuid(it.noteId), it.deletedAt.toWire(), it.deviceId) },
         bases = snapshot.bases.mapKeys { noteUuid(it.key) },
+        otherProfileBases = snapshot.otherProfileBases.mapKeys { noteUuid(it.key) },
         baseNotes = snapshot.baseNotes.mapKeys { noteUuid(it.key) },
         // Android no tiene notas vinculadas a archivos.
         excludedIds = emptySet(),

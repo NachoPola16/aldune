@@ -420,7 +420,7 @@ public sealed class SyncService
             SyncProfileStore.SaveActiveFromLegacy(_settings);
             // Profiles created or imported since the last start may carry an id of their own: one device, one id.
             if (SyncProfileStore.UnifyDeviceIds(_settings)) _persist(_settings);
-            var others =_settings.SyncProfiles
+            var others = _settings.SyncProfiles
                 .Where(profile => profile.SyncEnabled && profile.Id != _settings.ActiveSyncProfileId && (!automaticOnly || profile.SyncAutomatically))
                 .ToList();
             bool runActive = _settings.SyncEnabled && (!automaticOnly || _settings.SyncAutomatically);
@@ -637,7 +637,11 @@ public sealed class SyncService
                     }
 
                     int comparison = SyncVersion.Compare(localEnvelope!, remoteObject!.Envelope);
-                    if (comparison != 0 && IsRealConflict(localEnvelope!, remoteObject.Envelope, bases.GetValueOrDefault(id)))
+                    bool divergent = comparison != 0 && IsRealConflict(localEnvelope!, remoteObject.Envelope, bases.GetValueOrDefault(id));
+                    var relayed = divergent
+                        ? RelayedTextVersion(localEnvelope!, remoteObject.Envelope, localNotes.GetValueOrDefault(id), key, deviceId, baseKey)
+                        : null;
+                    if (divergent && relayed is null)
                     {
                         // Both sides changed since the agreed version: if the changes do not collide, merge them instead of raising a conflict.
                         var attempt = TryMerge(id, localEnvelope!, remoteObject, bases.GetValueOrDefault(id), localNotes, baseKey, key, deviceId);
@@ -666,6 +670,12 @@ public sealed class SyncService
                     }
                     if (comparison > 0)
                     {
+                        // A backup may have forked the same author's history. Keep the remote text before replacing it.
+                        if (relayed is not null && relayed.Text != localNotes[id].Text)
+                        {
+                            if (ChangedSinceSnapshot(id, localNotes, false)) continue;
+                            _repository.KeepRemoteText(id, relayed.Text);
+                        }
                         transport.Write(localEnvelope!);
                         uploaded++;
                     }
@@ -710,14 +720,20 @@ public sealed class SyncService
     private static bool IsRealConflict(SyncEnvelope local, SyncEnvelope remote, SyncBaseVersion? common)
     {
         if (local.UpdatedAt == remote.UpdatedAt) return false;
-        // Two versions signed by one device are successive edits, never concurrent ones. Agreed bases are kept per profile,
-        // so a note that reached this device through another profile is ahead of this profile's base: both sides then look
-        // "changed since the base" although the remote one only continues the local one.
-        // A deletion against an edit is excluded: applying it would erase text that was never synced and has no history.
-        if (local.DeviceId == remote.DeviceId && !local.Tombstone && !remote.Tombstone) return false;
         if (common is null) return true;
         return !common.Matches(local) && !OnlyMigrated(local, common)
             && !common.Matches(remote) && !OnlyMigrated(remote, common);
+    }
+
+    // A foreign author on a local note means it was received unchanged. For our own edits, require
+    // a matching version in another profile: a restored backup can have the same id and divergent text.
+    private Note? RelayedTextVersion(SyncEnvelope local, SyncEnvelope remote, Note? note, byte[] key, string deviceId, string baseKey)
+    {
+        if (local.Tombstone || remote.Tombstone || note is null || note.IsProtected
+            || string.IsNullOrWhiteSpace(local.DeviceId) || local.DeviceId != remote.DeviceId) return null;
+        if (local.DeviceId == deviceId && !_repository.OtherProfileHasVersion(baseKey, local, remote)) return null;
+        var incoming = SyncEnvelopeCodec.DecryptNote(remote, key);
+        return NoteEquivalence.SameMetadata(note, incoming) ? incoming : null;
     }
 
     // La migración de temas de la 1.5 (ThemeMigrations) recolorea con la fecha de la nota + 1 ms. Una

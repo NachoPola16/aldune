@@ -516,15 +516,16 @@ When both sides changed and that content is there, the engine merges instead of 
   text edit, stays a conflict.
 - Still a conflict (today's flow: the newest version wins, the other goes to the conflicts list): the same lines changed differently, a deletion
   against an edit, protected notes, notes with no stored content (or one that is not the version the base points to), and the key-rotation pass.
-- **Never a conflict: two versions signed by the same device.** They are successive edits, so the newest wins. Bases are kept per profile: a
-  note that reached this device through another profile is ahead of this profile's base, and without this rule the device's next edit looks
-  concurrent with the one already here (seen on a shared list that sat in two profiles: the phone's own consecutive edits showed up as conflicts).
-  A device therefore signs with **one id in every profile**: Android always did, and Windows unifies the ids of its profiles at load and at the
-  start of each sync pass (`SyncProfileStore.UnifyDeviceIds`; the first profile's id wins). Versions already in a store under an older id
-  converge by themselves: same date means no conflict, and the next pass settles who signed. A deletion against an edit is excluded from the
-  rule and stays a conflict. Limits (accepted): `deviceId` is an unauthenticated header (someone who can write to the store, without the key,
-  could relabel a genuine newer version so it replaces an unsynced local edit, which then goes to the history, except for protected notes), and
-  two installs that share a copied `settings.json` share an id, so their concurrent edits no longer conflict.
+- **Text edits relayed across profiles.** A shared list can arrive through one profile while another profile still has an older
+  base. During ordinary sync, the newest version wins when only unprotected text differs and both versions name the same
+  nonempty author. A local note attributed to another device was received unchanged. For edits attributed to this device,
+  another profile must have settled one of the two versions (same timestamp and author). Otherwise a restore followed by
+  an offline edit could silently overwrite a different edit made after the backup. Deletions, protected notes, metadata
+  changes and key rotation follow the usual merge and conflict rules.
+  Windows uses one device id across profiles, as Android does. The first nonempty profile id wins at load and before sync.
+  The id is an unauthenticated header. This check is a heuristic: even a matching profile version cannot prove ancestry
+  when a store relabels a version, a backup forks history or multiple installations share an id. Before uploading a relayed edit,
+  both clients keep the replaced text in local history. A download already preserves the previous local text.
 
 The merged note is written locally as an edit of this device with a date strictly newer than both versions, uploaded on the same pass and becomes
 the new agreed version; the other devices receive it as an ordinary newer version, so **the sync format stays 4** and older clients keep working.

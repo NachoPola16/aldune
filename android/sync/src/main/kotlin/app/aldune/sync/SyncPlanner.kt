@@ -154,7 +154,9 @@ fun planSync(input: SyncInput, key: ByteArray): SyncPlan {
 
         val remoteEnvelope = remoteItem.envelope
         val comparison = compareVersions(localEnvelope, remoteEnvelope)
-        if (comparison != 0 && isRealConflict(localEnvelope, remoteEnvelope, input.bases[id])) {
+        val divergent = comparison != 0 && isRealConflict(localEnvelope, remoteEnvelope, input.bases[id])
+        val relayed = divergent && isRelayedTextEdit(input, localEnvelope, remoteEnvelope, localNotes[id]?.note, remoteItem.note)
+        if (divergent && !relayed) {
             tryMerge(id, localEnvelope, remoteItem)?.let { (mergedEnvelope, mergedNote) ->
                 actions += SyncAction.ApplyMerged(mergedNote, remoteItem.note!!.text)
                 actions += SyncAction.Upload(mergedEnvelope)
@@ -177,7 +179,8 @@ fun planSync(input: SyncInput, key: ByteArray): SyncPlan {
             }
         }
         if (comparison > 0) {
-            actions += SyncAction.Upload(localEnvelope)
+            val previous = if (relayed) remoteItem.note?.text?.takeIf { it != localNotes[id]?.note?.text } else null
+            actions += SyncAction.Upload(localEnvelope, previous)
         } else if (comparison < 0) {
             applyRemote(remoteItem)
         }
@@ -280,13 +283,10 @@ private fun SyncNote.forSync(): SyncNote = if (isProtected && text.isNotEmpty())
 /**
  * Solo es conflicto si los dos lados cambiaron desde la última versión común: si uno sigue en la base, la otra
  * es una actualización normal. Sin base se guarda el conflicto por prudencia, salvo con la misma fecha (la misma
- * versión firmada por dispositivos distintos). Dos versiones firmadas por el mismo dispositivo tampoco lo son: son
- * ediciones sucesivas, y las bases van por perfil, así que una nota llegada por otro perfil va por delante de la base de este.
+ * versión firmada por dispositivos distintos).
  */
 private fun isRealConflict(local: SyncEnvelope, remote: SyncEnvelope, common: SyncBase?): Boolean {
     if (local.updatedAt.toInstant() == remote.updatedAt.toInstant()) return false
-    // Un borrado contra una edición queda fuera: aplicarlo borraría texto que nunca se sincronizó y no tiene historial.
-    if (local.deviceId == remote.deviceId && !local.tombstone && !remote.tombstone) return false
     if (common == null) return true
     return !common.matches(local) && !onlyMigrated(local, common) &&
         !common.matches(remote) && !onlyMigrated(remote, common)
@@ -297,11 +297,28 @@ private fun isRealConflict(local: SyncEnvelope, remote: SyncEnvelope, common: Sy
 private fun onlyMigrated(version: SyncEnvelope, common: SyncBase): Boolean =
     version.updatedAt.toInstant() == common.updatedAt.toInstant().plusMillis(1)
 
+// A restored backup keeps our device id. Only skip the conflict for our own edits when another
+// profile has settled one of these versions. A foreign local author already identifies a received note.
+private fun isRelayedTextEdit(
+    input: SyncInput, local: SyncEnvelope, remote: SyncEnvelope, a: SyncNote?, b: SyncNote?,
+): Boolean {
+    if (local.tombstone || remote.tombstone || a == null || b == null || a.isProtected ||
+        local.deviceId.isBlank() || local.deviceId != remote.deviceId
+    ) return false
+    if (local.deviceId == input.deviceId &&
+        input.otherProfileBases[local.noteId].orEmpty().none { it.matches(local) || it.matches(remote) }
+    ) return false
+    return sameMetadata(a, b)
+}
+
 /** `NoteEquivalence.SameContent` de Core: lo que el usuario ve y edita, no la fecha ni quién firmó. */
 private fun sameContent(a: SyncNote?, b: SyncNote?): Boolean {
     if (a == null || b == null) return false
-    return a.text == b.text &&
-        a.color.equals(b.color, ignoreCase = true) &&
+    return a.text == b.text && sameMetadata(a, b)
+}
+
+private fun sameMetadata(a: SyncNote, b: SyncNote): Boolean {
+    return a.color.equals(b.color, ignoreCase = true) &&
         a.state == b.state &&
         a.dockPosition == b.dockPosition &&
         a.pinnedToTop == b.pinnedToTop &&
