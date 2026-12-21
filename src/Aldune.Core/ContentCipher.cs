@@ -62,6 +62,10 @@ public sealed class ContentCipher : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
+        // AesGcm throws ArgumentException on a wrong length; a damaged object must fail like any other one.
+        if (encrypted.Nonce.Length != AesGcm.NonceByteSizes.MaxSize || encrypted.Tag.Length != TagSizeBytes)
+            throw new CryptographicException("The encrypted content has an invalid nonce or tag.");
+
         var plainBytes = new byte[encrypted.CipherText.Length];
         try
         {

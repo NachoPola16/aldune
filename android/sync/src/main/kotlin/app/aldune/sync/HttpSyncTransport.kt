@@ -123,6 +123,9 @@ class HttpSyncTransport(
                 "The sync server rejected the token (401). Paste only the value after ALDUNE_SYNC_TOKEN=.",
             )
         }
+        if (response.code == 413 || response.code == 507) {
+            throw RejectedUploadException("The sync server answered ${response.code} ${response.message}".trim())
+        }
         if (!response.isSuccessful) {
             throw IOException("The sync server answered ${response.code} ${response.message}".trim())
         }

@@ -197,6 +197,9 @@ class WebDavSyncTransport(
         if (response.code == 401) {
             throw IllegalStateException("WebDAV rejected the credentials (401). Check the username and the app password.")
         }
+        if (response.code == 413 || response.code == 507) {
+            throw RejectedUploadException("The WebDAV server answered ${response.code} ${response.message}".trim())
+        }
         if (!response.isSuccessful) {
             throw IOException("The WebDAV server answered ${response.code} ${response.message}".trim())
         }

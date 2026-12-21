@@ -61,7 +61,7 @@ public sealed class FolderSyncTransport : ISyncTransport, ILookStore
                 // Never replace what a newer version wrote: this writer would drop the fields it does not know.
                 throw;
             }
-            catch (FormatException)
+            catch (Exception ex) when (ex is FormatException or JsonException)
             {
                 // Sustituir un archivo inválido es la forma de recuperar el objeto sin intervención.
             }

@@ -8,6 +8,7 @@ import app.aldune.domain.InMemoryNoteStore
 import app.aldune.domain.IdFactory
 import app.aldune.domain.NoteService
 import app.aldune.domain.NoteState
+import app.aldune.sync.RejectedUploadException
 import app.aldune.sync.InMemorySyncTransport
 import app.aldune.sync.NOTHING_READABLE_ERROR
 import app.aldune.sync.SyncBase
@@ -240,6 +241,38 @@ class SyncRunnerTest {
         assertEquals(setOf(ID1), store.conflictedNoteIds())
         assertEquals("edicion del pc", noteStore.get(ID1)!!.text)
         assertEquals("edicion local", store.conflicts.getValue(ID1).losing.note!!.text)
+    }
+
+    private class RefusingTransport(val inner: SyncTransport, val refused: String) : SyncTransport by inner {
+        override fun write(envelope: SyncEnvelope) {
+            if (envelope.noteId.toString() == refused) throw RejectedUploadException("The sync server answered 413")
+            inner.write(envelope)
+        }
+    }
+
+    @Test fun `una nota que el almacen rechaza no para las demas`() {
+        val first = "11111111-1111-1111-1111-111111111111"
+        val second = "22222222-2222-2222-2222-222222222222"
+        localNote(first)
+        localNote(second)
+
+        assertIs<SyncOutcome.Failure>(run(RefusingTransport(remote, first)))
+
+        assertEquals(listOf(second), remote.readAll().map { it.noteId.toString() })
+    }
+
+    @Test fun `un borrado local no pisa un objeto que no se pudo leer`() {
+        localNote(ID1)
+        success(run())
+        store.commit(LocalCommit(listOf(LocalAction.ApplyTombstone(ID1, T0.plusSeconds(60), DEVICE)), emptyMap(), emptyMap(), emptyMap()))
+        val blind = object : SyncTransport by remote {
+            override fun readAll() = emptyList<SyncEnvelope>()
+            override val unreadableIds = setOf(UUID.fromString(ID1))
+        }
+
+        success(run(blind))
+
+        assertEquals(false, remote.readAll().single().tombstone)
     }
 
     @Test fun `un id que no es UUID es un fallo de programa y lanza`() {

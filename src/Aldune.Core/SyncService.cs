@@ -594,6 +594,20 @@ public sealed class SyncService
                 var snapshotStamps = _repository.GetSyncBaseNoteStamps(baseKey);
                 var settledNotes = new Dictionary<Guid, Note>();
                 int merged = 0;
+                int rejected = 0;
+                // A note the store refuses (too large, or no room) is left for later; it must not stop the notes after it.
+                bool Upload(SyncEnvelope envelope)
+                {
+                    try { transport.Write(envelope); }
+                    catch (HttpRequestException ex) when (ex.StatusCode is
+                        System.Net.HttpStatusCode.RequestEntityTooLarge or System.Net.HttpStatusCode.InsufficientStorage)
+                    {
+                        rejected++;
+                        return false;
+                    }
+                    uploaded++;
+                    return true;
+                }
                 void Settle(Guid id, SyncEnvelope agreed, Note? agreedNote = null)
                 {
                     if (!bases.TryGetValue(id, out var known) || !known.Matches(agreed))
@@ -630,9 +644,8 @@ public sealed class SyncService
 
                     if (!hasRemote)
                     {
-                        transport.Write(localEnvelope!);
-                        uploaded++;
-                        Settle(id, localEnvelope!, localNotes.GetValueOrDefault(id));
+                        if (Upload(localEnvelope!))
+                            Settle(id, localEnvelope!, localNotes.GetValueOrDefault(id));
                         continue;
                     }
 
@@ -648,8 +661,7 @@ public sealed class SyncService
                         if (attempt.Deferred) continue; // edited here while the pass was running: the next pass sees it
                         if (attempt.Envelope is { } mergedEnvelope)
                         {
-                            transport.Write(mergedEnvelope);
-                            uploaded++;
+                            if (!Upload(mergedEnvelope)) continue;
                             merged++;
                             Settle(id, mergedEnvelope, attempt.Note);
                             continue;
@@ -676,8 +688,7 @@ public sealed class SyncService
                             if (ChangedSinceSnapshot(id, localNotes, false)) continue;
                             _repository.KeepRemoteText(id, relayed.Text);
                         }
-                        transport.Write(localEnvelope!);
-                        uploaded++;
+                        if (!Upload(localEnvelope!)) continue;
                     }
                     Note? agreedNote = comparison >= 0 ? localNotes.GetValueOrDefault(id) : null;
                     if (comparison < 0)
@@ -694,7 +705,9 @@ public sealed class SyncService
                 bulkWrite.Dispose();
                 if (settled.Count > 0) _repository.SetSyncBases(settled, baseKey);
                 if (settledNotes.Count > 0) _repository.SetSyncBaseNotes(settledNotes, baseKey);
-                var result = new SyncResult(uploaded, downloaded, conflicts, tombstones, Merged: merged);
+                var error = rejected == 0 ? null
+                    : $"The store refused {rejected} note(s): too large, or it is full. The other notes were synced.";
+                var result = new SyncResult(uploaded, downloaded, conflicts, tombstones, error, merged);
                 _settings.LastSyncAt = DateTimeOffset.UtcNow;
                 _persist(_settings);
                 return result;
@@ -1227,7 +1240,7 @@ public sealed class SyncService
                     break;
             }
         }
-        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or TaskCanceledException or IOException)
+        catch (Exception ex) when (IsExpectedSyncFailure(ex))
         {
             // The server is older than the look route, or went away: the notes sync went on, the look waits for the next pass.
         }

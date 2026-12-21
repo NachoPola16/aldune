@@ -151,6 +151,9 @@ interface LocalStore {
     fun setBaseNotes(notes: Map<UUID, SyncNote>) = Unit
 }
 
+/** The store refused one object (413 too large, 507 no room). The rest of the pass can still go on. */
+class RejectedUploadException(message: String) : java.io.IOException(message)
+
 /** El almacén remoto, sea carpeta, servidor o WebDAV. */
 interface SyncTransport {
     /** Los objetos legibles; los de formato desconocido los trata el transporte, no el motor. */

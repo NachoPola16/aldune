@@ -1,6 +1,7 @@
 package app.aldune.syncclient
 
 import app.aldune.domain.Clock
+import app.aldune.sync.RejectedUploadException
 import app.aldune.sync.SyncAction
 import app.aldune.sync.SyncBase
 import app.aldune.sync.SyncTransport
@@ -60,16 +61,33 @@ fun runSync(
         return SyncOutcome.Failure(classifyFailure(e))
     }
 
-    val plan = planSync(input.copy(remote = remote, excludedIds = input.excludedIds + transport.unreadableIds), key)
+    // An object that could not be read is not ours to delete either: its local tombstone waits.
+    val unreadable = transport.unreadableIds
+    val plan = planSync(
+        input.copy(
+            remote = remote,
+            excludedIds = input.excludedIds + unreadable,
+            localTombstones = input.localTombstones.filterNot { it.noteId in unreadable },
+        ),
+        key,
+    )
     plan.error?.let { return SyncOutcome.Failure(classifyPlanError(it)) }
 
     // FASE 1: lo que va al almacén remoto, en el orden del plan.
+    // A note the store refuses is left for later; it must not stop the notes after it.
+    val rejectedIds = HashSet<String>()
+    var rejection: RejectedUploadException? = null
     try {
         for (action in plan.actions) {
             when (action) {
                 is SyncAction.Upload -> {
                     action.previousText?.let { store.keepRemoteText(action.envelope.noteId.toString(), it) }
-                    transport.write(action.envelope)
+                    try {
+                        transport.write(action.envelope)
+                    } catch (e: RejectedUploadException) {
+                        rejectedIds += action.envelope.noteId.toString()
+                        rejection = e
+                    }
                 }
                 is SyncAction.DeleteRemote -> transport.delete(action.noteId)
                 else -> Unit
@@ -99,9 +117,10 @@ fun runSync(
         }
     }
     // Una nota omitida no se aplica entera: ni su conflicto ni su base (con la base vieja, la pasada que sí la entienda la aplicará bien).
-    val actions = local.filter { it.noteId !in omittedIds }
-    val bases: Map<String, SyncBase> = plan.newBases.mapKeys { it.key.toString() }.filterKeys { it !in omittedIds }
-    val baseNotes = plan.newBaseNotes.mapKeys { it.key.toString() }.filterKeys { it !in omittedIds }
+    val skippedIds = omittedIds + rejectedIds
+    val actions = local.filter { it.noteId !in skippedIds }
+    val bases: Map<String, SyncBase> = plan.newBases.mapKeys { it.key.toString() }.filterKeys { it !in skippedIds }
+    val baseNotes = plan.newBaseNotes.mapKeys { it.key.toString() }.filterKeys { it !in skippedIds }
 
     val report = if (actions.isEmpty() && bases.isEmpty() && baseNotes.isEmpty()) {
         CommitReport()
@@ -113,6 +132,9 @@ fun runSync(
             return SyncOutcome.Failure(classifyFailure(e))
         }
     }
+
+    // Everything else is saved by now; the pass still reports the refusal.
+    rejection?.let { return SyncOutcome.Failure(classifyFailure(it)) }
 
     return SyncOutcome.Success(
         uploaded = plan.uploaded,
