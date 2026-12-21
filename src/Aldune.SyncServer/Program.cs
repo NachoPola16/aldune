@@ -12,7 +12,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = MaxObjectBytes);
 var app = builder.Build();
 
-var dataPath = Environment.GetEnvironmentVariable(BrandIdentity.SyncDataDirEnvVar) ?? "/data";
+// Absolute: Results.File resolves a relative path against the web root, not the working directory.
+var dataPath = Path.GetFullPath(Environment.GetEnvironmentVariable(BrandIdentity.SyncDataDirEnvVar) ?? "/data");
 var tokens = SyncTokenSet.Parse(
     Environment.GetEnvironmentVariable(BrandIdentity.SyncTokensEnvVar),
     Environment.GetEnvironmentVariable(BrandIdentity.SyncTokenEnvVar));
@@ -27,10 +28,6 @@ catch (FormatException ex)
 {
     throw new InvalidOperationException($"{BrandIdentity.SyncSpacesEnvVar}: {ex.Message}", ex);
 }
-
-if (tokens.Count == 0 && spaces.Count == 0)
-    throw new InvalidOperationException(
-        $"{BrandIdentity.SyncTokenEnvVar}, {BrandIdentity.SyncTokensEnvVar} or {BrandIdentity.SyncSpacesEnvVar} must be configured.");
 
 // El token de ejemplo de .env.example es público: quien copia el fichero sin editarlo tendría un servidor abierto.
 // Es un valor literal que nadie usa a propósito, así que aquí sí se rechaza (a diferencia de un token corto).
@@ -65,11 +62,17 @@ var maxObjects = int.TryParse(Environment.GetEnvironmentVariable(BrandIdentity.S
 // only an upload that would grow the store past the cap is refused.
 var maxStoreBytes = long.TryParse(Environment.GetEnvironmentVariable(BrandIdentity.SyncMaxStoreBytesEnvVar), out var parsedBytes) && parsedBytes > 0 ? parsedBytes : 200L * 1024 * 1024;
 SyncRegistry? registry = null;
-if (adminToken is not null)
+// The registry is loaded whenever it exists: taking the admin token away stops new invitations, not the spaces already given.
+var registryPath = Path.Combine(dataPath, "registry.json");
+if (adminToken is not null || File.Exists(registryPath))
 {
     Directory.CreateDirectory(dataPath);
-    registry = new SyncRegistry(Path.Combine(dataPath, "registry.json"), TimeProvider.System, maxSpaces);
+    registry = new SyncRegistry(registryPath, TimeProvider.System, maxSpaces);
 }
+
+if (tokens.Count == 0 && spaces.Count == 0 && adminToken is null && registry is not { Spaces.Count: > 0 })
+    throw new InvalidOperationException(
+        $"{BrandIdentity.SyncTokenEnvVar}, {BrandIdentity.SyncTokensEnvVar}, {BrandIdentity.SyncSpacesEnvVar} or {BrandIdentity.SyncAdminTokenEnvVar} must be configured.");
 
 // One gate per store: the version check + write only has to be atomic within a store, and a global gate let a guest
 // with a slow upload (or a big folder to count) delay everyone else's uploads.
@@ -338,7 +341,12 @@ app.MapDelete("/api/v1/objects/{id:guid}", (Guid id, HttpContext http) =>
     return Results.NoContent();
 });
 
+// Under /api, so the token check above already ran: only a valid token gets here. Only a member's token leaves; any other is a 404.
 if (registry is not null)
+    app.MapDelete("/api/v1/space/membership", (HttpContext http) =>
+        registry.LeaveMember(http.Request.Headers.Authorization) ? Results.NoContent() : Results.NotFound());
+
+if (registry is not null && adminToken is not null)
 {
     // These routes sit outside /api on purpose: the store-token check above must not apply to them (a guest has no token yet).
     // Every failed attempt, at either, counts against the same per-address limit as a wrong store token.
@@ -355,11 +363,7 @@ if (registry is not null)
     void Failed(HttpContext http) => limiter.RecordFailure(
         AuthFailureLimiter.ClientAddress(http.Request.Headers["X-Forwarded-For"].ToString(), http.Connection.RemoteIpAddress, trustProxy), DateTimeOffset.UtcNow);
 
-    bool IsAdmin(HttpContext http) => SyncTokenSet.Matches(http.Request.Headers.Authorization, new[] { adminToken! });
-
-    // Under /api, so the token check above already ran: only a valid token gets here. Only a member's token leaves; any other is a 404.
-    app.MapDelete("/api/v1/space/membership", (HttpContext http) =>
-        registry.LeaveMember(http.Request.Headers.Authorization) ? Results.NoContent() : Results.NotFound());
+    bool IsAdmin(HttpContext http) => SyncTokenSet.Matches(http.Request.Headers.Authorization, new[] { adminToken });
 
     app.MapPost("/admin/v1/invites", (HttpContext http, InviteRequest? request) =>
     {

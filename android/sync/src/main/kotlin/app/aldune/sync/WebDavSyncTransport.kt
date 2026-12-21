@@ -94,7 +94,12 @@ class WebDavSyncTransport(
         }
         val objects = parallelMap(fileUrls) { fileUrl ->
             val bytes = try {
-                execute(request(fileUrl).get().build()) { it }
+                client.newCall(request(fileUrl).get().build()).execute().use { response ->
+                    // Borrado por otro dispositivo entre el listado y ahora: ya no es un objeto que leer.
+                    if (response.code == 404) return@parallelMap null
+                    ensureSuccess(response)
+                    response.readLimitedString()
+                }
             } catch (_: ResponseTooLargeException) {
                 // Un objeto enorme (WebDAV no tiene el límite del servidor propio) no debe bloquear la sync de todos, pero existe: se
                 // anota su id para que no se dé por inexistente y se suba encima la copia local.

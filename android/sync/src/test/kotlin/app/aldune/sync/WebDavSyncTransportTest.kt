@@ -77,6 +77,19 @@ class WebDavSyncTransportTest {
     }
 
     @Test
+    fun `un fichero borrado entre el listado y la lectura no rompe la pasada`() {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.method) {
+                "MKCOL" -> MockResponse().setResponseCode(405)
+                "PROPFIND" -> MockResponse().setResponseCode(207)
+                    .setBody(multistatus(folderEntry("/dav/objects/"), fileEntry("/dav/objects/$idN.json")))
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+        assertEquals(emptyList<SyncEnvelope>(), transport().readAll())
+    }
+
+    @Test
     fun `una carpeta vacia devuelve una lista vacia`() {
         serve(multistatus(folderEntry("/dav/objects/")))
         assertEquals(emptyList<SyncEnvelope>(), transport().readAll())
@@ -223,9 +236,15 @@ class WebDavSyncTransportTest {
 
     @Test
     fun `un fallo al descargar un objeto aborta la lectura como en Core`() {
-        serve(multistatus(fileEntry("/dav/objects/$idN.json")), emptyMap())
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.method) {
+                "MKCOL" -> MockResponse().setResponseCode(405)
+                "PROPFIND" -> MockResponse().setResponseCode(207).setBody(multistatus(fileEntry("/dav/objects/$idN.json")))
+                else -> MockResponse().setResponseCode(500)
+            }
+        }
         val error = assertThrows(IOException::class.java) { transport().readAll() }
-        assertTrue(error.message!!.contains("404"), error.message)
+        assertTrue(error.message!!.contains("500"), error.message)
     }
 
     @Test

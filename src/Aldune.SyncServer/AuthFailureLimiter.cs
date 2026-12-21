@@ -55,9 +55,19 @@ public sealed class AuthFailureLimiter
         if (trustProxy && !string.IsNullOrWhiteSpace(forwardedFor))
         {
             var last = forwardedFor.Split(',')[^1].Trim();
-            if (IPAddress.TryParse(last, out var ip)) return ip.ToString();
+            if (IPAddress.TryParse(last, out var ip)) return Key(ip);
         }
-        return remote?.ToString() ?? "unknown";
+        return remote is null ? "unknown" : Key(remote);
+    }
+
+    /// <summary>An IPv6 client owns at least a whole /64, so the limit counts the network and not each address in it.</summary>
+    private static string Key(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6) return address.MapToIPv4().ToString();
+        if (address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetworkV6) return address.ToString();
+        var bytes = address.GetAddressBytes();
+        Array.Clear(bytes, 8, 8);
+        return $"{new IPAddress(bytes)}/64";
     }
 
     /// <summary>Cuánto falta para poder volver a intentarlo, o null si esa dirección no está bloqueada.</summary>

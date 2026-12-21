@@ -22,6 +22,9 @@ public sealed class HttpSyncTransport : ISyncTransport, ILookStore, IDisposable
         if (!System.Uri.TryCreate(serverUrl, UriKind.Absolute, out _baseUri!) ||
             (_baseUri.Scheme is not "http" and not "https"))
             throw new ArgumentException("The sync server URL must be an absolute HTTP(S) URL.", nameof(serverUrl));
+        // Without the final slash a relative route would replace the last segment of a server behind a sub-path.
+        if (!_baseUri.AbsolutePath.EndsWith('/'))
+            _baseUri = new UriBuilder(_baseUri) { Path = _baseUri.AbsolutePath + "/" }.Uri;
         if (string.IsNullOrWhiteSpace(token)) throw new ArgumentException("A sync server token is required.", nameof(token));
 
         _client = new HttpClient { Timeout = timeout ?? DefaultTimeout, MaxResponseContentBufferSize = MaxResponseBytes };

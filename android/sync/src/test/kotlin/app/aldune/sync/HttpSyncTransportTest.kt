@@ -54,6 +54,13 @@ class HttpSyncTransportTest {
         SyncEnvelopeCodec.createNote(note(text, minute, noteId), key, "device-b")
 
     @Test
+    fun `una URL con subruta sin barra final conserva el ultimo segmento`() {
+        server.enqueue(MockResponse().setBody("[]"))
+        HttpSyncTransport(url("/aldune"), "t").readAll()
+        assertEquals("/aldune/api/v1/objects", server.takeRequest().path)
+    }
+
+    @Test
     fun `lee la lista y cada objeto con el token y los ids sin guiones`() {
         val a = envelope("uno", 10)
         val b = envelope("dos", 20, UUID(0, 2))

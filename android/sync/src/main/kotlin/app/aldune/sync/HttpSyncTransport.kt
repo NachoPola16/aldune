@@ -37,8 +37,10 @@ class HttpSyncTransport(
     timeout: Duration = DEFAULT_TIMEOUT,
     client: OkHttpClient = OkHttpClient(),
 ) : SyncTransport, LookStore {
-    private val baseUrl: HttpUrl = serverUrl.trim().toHttpUrlOrNull()
-        ?: throw IllegalArgumentException("The sync server URL must be an absolute HTTP(S) URL.")
+    private val baseUrl: HttpUrl = (serverUrl.trim().toHttpUrlOrNull()
+        ?: throw IllegalArgumentException("The sync server URL must be an absolute HTTP(S) URL."))
+        // Without the final slash a relative route would replace the last segment of a server behind a sub-path.
+        .let { if (it.pathSegments.last().isEmpty()) it else it.newBuilder().addPathSegment("").build() }
     private val authorization: String
     private val client: OkHttpClient
 
@@ -105,8 +107,6 @@ class HttpSyncTransport(
     }
 
     private fun request(relative: String): Request.Builder {
-        // `resolve` aplica RFC 3986 igual que `new Uri(base, relative)` de .NET: sin barra final en la ruta
-        // base, el último segmento se sustituye. Core normaliza el código de perfil para que acabe en «/».
         val url = baseUrl.resolve(relative) ?: throw IllegalArgumentException("Invalid sync server path.")
         return Request.Builder().url(url).header("Authorization", authorization)
     }

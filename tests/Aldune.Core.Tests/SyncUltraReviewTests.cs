@@ -74,4 +74,27 @@ public sealed class SyncUltraReviewTests : IDisposable
 
         Assert.Single(transport.ReadAll());
     }
+
+    [Fact]
+    public void AServerUrlWithASubPath_KeepsItsLastSegment()
+    {
+        using var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var requestLine = Task.Run(() =>
+        {
+            using var client = listener.AcceptTcpClient();
+            using var stream = client.GetStream();
+            using var reader = new StreamReader(stream);
+            var first = reader.ReadLine();
+            while (!string.IsNullOrEmpty(reader.ReadLine())) { }
+            stream.Write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]"u8);
+            return first;
+        });
+        using var transport = new HttpSyncTransport($"http://127.0.0.1:{port}/aldune", "token");
+
+        transport.ReadAll();
+
+        Assert.Equal("GET /aldune/api/v1/objects HTTP/1.1", requestLine.Result);
+    }
 }
