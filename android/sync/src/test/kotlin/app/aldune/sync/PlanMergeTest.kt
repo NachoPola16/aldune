@@ -87,6 +87,38 @@ class PlanMergeTest {
         assertEquals(1, plan.conflictsResolved)
     }
 
+    @Test fun `dos versiones del mismo dispositivo son ediciones sucesivas, nunca un conflicto`() {
+        // La primera edición de `other` llegó por otro perfil: la nota local va por delante de la base de este perfil y la
+        // segunda edición de `other` es el remoto. Las dos tocan la misma línea, pero una continúa a la otra.
+        val v1 = note("a\nB1", 10)
+        val v2 = note("a\nB2", 20)
+        val plan = planSync(
+            SyncInput(
+                deviceId = me, scope = SyncScope.All, localNotes = listOf(LocalNote(v1, other)), localTombstones = emptyList(),
+                bases = mapOf(id to SyncBase(at(0), other)), excludedIds = emptySet(), remote = listOf(envelope(v2, other)), now = now,
+                baseNotes = mapOf(id to note("a\nb", 0)),
+            ),
+            key,
+        )
+
+        assertEquals(0, plan.conflictsResolved)
+        assertTrue(plan.actions.none { it is SyncAction.SaveConflict })
+        assertEquals("a\nB2", plan.actions.filterIsInstance<SyncAction.ApplyNote>().single().note.text)
+    }
+
+    @Test fun `la misma linea cambiada distinto por dispositivos distintos sigue siendo un conflicto`() {
+        val plan = planSync(
+            SyncInput(
+                deviceId = me, scope = SyncScope.All, localNotes = listOf(LocalNote(note("a\nB1", 10), "device-c")), localTombstones = emptyList(),
+                bases = mapOf(id to SyncBase(at(0), other)), excludedIds = emptySet(), remote = listOf(envelope(note("a\nB2", 20), other)), now = now,
+                baseNotes = mapOf(id to note("a\nb", 0)),
+            ),
+            key,
+        )
+
+        assertEquals(1, plan.conflictsResolved)
+    }
+
     @Test fun `lo acordado se guarda como copia base, tambien si la base ya estaba bien`() {
         val local = note("a\nb", 0)
         val plan = planSync(

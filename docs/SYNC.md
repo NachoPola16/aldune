@@ -516,6 +516,10 @@ When both sides changed and that content is there, the engine merges instead of 
   text edit, stays a conflict.
 - Still a conflict (today's flow: the newest version wins, the other goes to the conflicts list): the same lines changed differently, a deletion
   against an edit, protected notes, notes with no stored content (or one that is not the version the base points to), and the key-rotation pass.
+- **Never a conflict: two versions signed by the same device.** They are successive edits, so the newest wins. Bases are kept per profile: a
+  note that reached this device through another profile is ahead of this profile's base, and without this rule the device's next edit looks
+  concurrent with the one already here (seen on a shared list that sat in two profiles: the phone's own consecutive edits showed up as conflicts).
+  Known gap: Windows signs with one device id per profile, so an edit made on the PC and relayed by its other profile still carries another id.
 
 The merged note is written locally as an edit of this device with a date strictly newer than both versions, uploaded on the same pass and becomes
 the new agreed version; the other devices receive it as an ordinary newer version, so **the sync format stays 4** and older clients keep working.

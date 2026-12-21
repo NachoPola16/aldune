@@ -95,6 +95,33 @@ public sealed class SyncConflictTests : IDisposable
     }
 
     [Fact]
+    public void TwoVersionsFromTheSameDevice_NeverConflict_WhenAnotherProfileAdvancedTheLocalNote()
+    {
+        // Real case (a family list synced through two profiles): the phone's first edit reaches this PC through
+        // the OTHER profile, so the note moves ahead but this profile's agreed base stays behind. The phone's second
+        // edit then arrives here as the remote side. Both sides "changed since the base", and the same lines differ,
+        // yet they are two successive edits of one device: there is nothing to choose, the newest simply wins.
+        var note = _deviceA.Repository.Create("compra\npan", "#EBD38B", "primary");
+        ShareKeyAndSynchronizeInitialNote(note.Id);
+
+        _deviceB.Repository.UpdateText(note.Id, "compra\npan integral");
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+        _deviceA.Repository.ApplySyncNote(_deviceB.Repository.GetById(note.Id)!, "device-b");
+
+        Thread.Sleep(20);
+        _deviceB.Repository.UpdateText(note.Id, "compra\npan de molde");
+        Assert.True(_deviceB.Sync.Synchronize().Succeeded);
+
+        var result = _deviceA.Sync.Synchronize();
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal(0, result.ConflictsResolved);
+        Assert.Empty(_deviceA.Sync.GetConflicts());
+        Assert.Equal("compra\npan de molde", _deviceA.Repository.GetById(note.Id)!.Text);
+        AssertQuietRound();
+    }
+
+    [Fact]
     public void SameChangeOnBothDevices_IsNotAConflict()
     {
         // La migración de temas recolorea la misma nota en cada equipo que actualiza: mismo

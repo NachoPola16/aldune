@@ -280,10 +280,12 @@ private fun SyncNote.forSync(): SyncNote = if (isProtected && text.isNotEmpty())
 /**
  * Solo es conflicto si los dos lados cambiaron desde la última versión común: si uno sigue en la base, la otra
  * es una actualización normal. Sin base se guarda el conflicto por prudencia, salvo con la misma fecha (la misma
- * versión firmada por dispositivos distintos).
+ * versión firmada por dispositivos distintos). Dos versiones firmadas por el mismo dispositivo tampoco lo son: son
+ * ediciones sucesivas, y las bases van por perfil, así que una nota llegada por otro perfil va por delante de la base de este.
  */
 private fun isRealConflict(local: SyncEnvelope, remote: SyncEnvelope, common: SyncBase?): Boolean {
     if (local.updatedAt.toInstant() == remote.updatedAt.toInstant()) return false
+    if (local.deviceId == remote.deviceId) return false
     if (common == null) return true
     return !common.matches(local) && !onlyMigrated(local, common) &&
         !common.matches(remote) && !onlyMigrated(remote, common)

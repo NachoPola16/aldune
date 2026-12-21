@@ -708,6 +708,10 @@ public sealed class SyncService
     private static bool IsRealConflict(SyncEnvelope local, SyncEnvelope remote, SyncBaseVersion? common)
     {
         if (local.UpdatedAt == remote.UpdatedAt) return false;
+        // Two versions signed by one device are successive edits, never concurrent ones. Agreed bases are kept per profile,
+        // so a note that reached this device through another profile is ahead of this profile's base: both sides then look
+        // "changed since the base" although the remote one only continues the local one.
+        if (local.DeviceId == remote.DeviceId) return false;
         if (common is null) return true;
         return !common.Matches(local) && !OnlyMigrated(local, common)
             && !common.Matches(remote) && !OnlyMigrated(remote, common);
