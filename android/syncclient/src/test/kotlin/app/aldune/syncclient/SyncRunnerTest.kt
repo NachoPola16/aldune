@@ -264,7 +264,7 @@ class SyncRunnerTest {
     @Test fun `un borrado local no pisa un objeto que no se pudo leer`() {
         localNote(ID1)
         success(run())
-        store.commit(LocalCommit(listOf(LocalAction.ApplyTombstone(ID1, T0.plusSeconds(60), DEVICE)), emptyMap(), emptyMap(), emptyMap()))
+        store.commit(LocalCommit(listOf(LocalAction.ApplyTombstone(ID1, T0.plusSeconds(60), DEVICE)), emptyMap(), mapOf(ID1 to ExpectedVersion.of(store.snapshot(), ID1)), emptyMap()))
         val blind = object : SyncTransport by remote {
             override fun readAll() = emptyList<SyncEnvelope>()
             override val unreadableIds = setOf(UUID.fromString(ID1))
