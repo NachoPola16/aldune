@@ -1088,6 +1088,24 @@ public static class Strings
         "Impostazioni > Aspetto mostra ogni aspetto con una piccola anteprima, e Gestisci note ha righe più sobrie e i tasti P e T (fissa, tag).",
         "設定 > 外観 では各テーマが小さなプレビューで表示され、ノート管理は行が落ち着いた見た目になり、P と T のキー（固定、タグ）が使えます。",
         "“设置 > 外观”以小预览显示每种外观；笔记管理器的行更柔和，并支持 P 和 T 键（置顶、标签）。");
+    public static string WhatsNew372Sync => T(
+        "Shared notes synced through multiple profiles now show fewer false conflicts after consecutive edits on one device.",
+        "Las notas compartidas que se sincronizan con varios perfiles muestran menos conflictos falsos tras varias ediciones seguidas en un mismo dispositivo.",
+        "Bei geteilten Notizen, die über mehrere Profile synchronisiert werden, treten nach aufeinanderfolgenden Änderungen auf einem Gerät weniger Fehlalarme auf.",
+        "Les notes partagées synchronisées via plusieurs profils affichent moins de faux conflits après plusieurs modifications sur un même appareil.",
+        "Notas compartilhadas sincronizadas por vários perfis mostram menos conflitos falsos após edições seguidas no mesmo dispositivo.",
+        "Le note condivise sincronizzate con più profili mostrano meno falsi conflitti dopo modifiche consecutive sullo stesso dispositivo.",
+        "複数のプロファイルで同期する共有ノートを同じ端末で続けて編集したときに、誤って競合と判定されることが少なくなりました。",
+        "通过多个配置文件同步共享笔记时，在同一设备上连续编辑后误报冲突的情况减少了。");
+    public static string WhatsNew371Startup => T(
+        "Start with Windows: the «Open Aldune at sign-in» option now respects the switch in Task Manager's Startup apps, so turning it off there really turns it off.",
+        "Inicio con Windows: la opción «Abrir Aldune al iniciar sesión» ahora respeta el interruptor de Aplicaciones de inicio del Administrador de tareas; si lo desactivas allí, queda desactivada de verdad.",
+        "Start mit Windows: Die Option „Aldune bei der Anmeldung öffnen“ beachtet jetzt den Schalter unter „Autostart-Apps“ im Task-Manager; wenn du ihn dort ausschaltest, ist sie wirklich aus.",
+        "Démarrage avec Windows : l'option « Ouvrir Aldune à l'ouverture de session » respecte désormais l'interrupteur des applications de démarrage du Gestionnaire des tâches ; le désactiver là le désactive vraiment.",
+        "Iniciar com o Windows: a opção «Abrir o Aldune ao entrar» agora respeita o interruptor dos Aplicativos de inicialização do Gerenciador de Tarefas; desativar lá desativa de verdade.",
+        "Avvio con Windows: l'opzione «Apri Aldune all'accesso» ora rispetta l'interruttore delle app di avvio di Gestione attività; disattivarla lì la disattiva davvero.",
+        "Windows 起動時：「サインイン時に Aldune を開く」が、タスクマネージャーのスタートアップ アプリのスイッチに従うようになりました。そこでオフにすれば、本当にオフになります。",
+        "随 Windows 启动：“登录时打开 Aldune”现在会遵循任务管理器“启动应用”中的开关，在那里关闭就会真正关闭。");
     public static string WhatsNew400Undo => T(
         "Undo: after archiving a note or sending it to the trash, one click brings it back. A new note you leave empty is discarded on its own.",
         "Deshacer: tras archivar una nota o mandarla a la papelera, un clic la devuelve. Una nota nueva que dejas vacía se descarta sola.",
@@ -1142,6 +1160,123 @@ public static class Strings
         "Le note condivise si uniscono da sole: quando due dispositivi modificano la stessa nota (ad esempio la lista della spesa di famiglia) su righe diverse, entrambe le modifiche vengono mantenute invece di creare un conflitto.",
         "共有ノートが自動でマージされます。2台のデバイスが同じノート(たとえば家族の買い物リスト)の別の行を編集した場合、競合にならず両方の変更が残ります。",
         "共享笔记会自动合并：两台设备编辑同一条笔记（例如家人共用的购物清单）的不同行时，两处修改都会保留，而不会产生冲突。");
+    public static string WhatsNew342Layout => T(
+        "Notes: the \"Syncing\" label no longer covers the last line, the text now runs up to the scroll bar, and the grip that moves a task is centred on its checkbox.",
+        "Notas: el aviso «Sincronizando» ya no tapa la última línea, el texto llega ahora hasta la barra de desplazamiento y el asa para mover una tarea queda centrada con su casilla.",
+        "Notizen: Die Anzeige „Synchronisiere“ verdeckt die letzte Zeile nicht mehr, der Text reicht jetzt bis zur Bildlaufleiste, und der Griff zum Verschieben einer Aufgabe sitzt mittig an ihrem Kästchen.",
+        "Notes : l'indication « Synchronisation » ne masque plus la dernière ligne, le texte va maintenant jusqu'à la barre de défilement et la poignée pour déplacer une tâche est centrée sur sa case.",
+        "Notas: o aviso \"Sincronizando\" não cobre mais a última linha, o texto agora vai até a barra de rolagem e a alça para mover uma tarefa fica centralizada na caixa.",
+        "Note: l'avviso \"Sincronizzazione\" non copre più l'ultima riga, il testo ora arriva fino alla barra di scorrimento e la maniglia per spostare un'attività è centrata sulla sua casella.",
+        "ノート: 「同期中」の表示が最後の行に重ならなくなり、文字がスクロールバーの近くまで使われるようになり、タスクを移動するハンドルがチェックボックスの中央に揃いました。",
+        "便笺：“正在同步”提示不再遮住最后一行，文字现在延伸到滚动条旁，移动任务的手柄也与复选框居中对齐。");
+    public static string WhatsNew343Footer => T(
+        "Notes: the \"Syncing\" label and the sync signal now sit clear of the text and of the scroll bar, and the dashed line under the title is centred, the restore icon is drawn crisp at every display scale, and the scroll bar in Sync conflicts no longer touches the cards.",
+        "Notas: el aviso «Sincronizando» y la señal de sync quedan ahora separados del texto y de la barra de desplazamiento, y la línea discontinua bajo el título está centrada, el icono de restaurar se dibuja nítido a cualquier escala de pantalla y la barra de desplazamiento de Conflictos de sincronización ya no toca las tarjetas.",
+        "Notizen: Die Anzeige „Synchronisiere“ und das Synchronisationssignal haben jetzt Abstand zu Text und Bildlaufleiste, und die gestrichelte Linie unter dem Titel ist zentriert, das Symbol „Wiederherstellen“ wird bei jeder Skalierung scharf gezeichnet, und die Bildlaufleiste unter „Synchronisationskonflikte“ berührt die Karten nicht mehr.",
+        "Notes : l'indication « Synchronisation » et le signal de synchro sont maintenant à distance du texte et de la barre de défilement, et la ligne pointillée sous le titre est centrée, l'icône de restauration est nette à toutes les échelles d'affichage et la barre de défilement de « Conflits de synchronisation » ne touche plus les cartes.",
+        "Notas: o aviso \"Sincronizando\" e o sinal de sincronização agora ficam afastados do texto e da barra de rolagem, e a linha tracejada sob o título está centralizada, o ícone de restaurar é desenhado com nitidez em qualquer escala de tela e a barra de rolagem de Conflitos de sincronização não encosta mais nos cartões.",
+        "Note: l'avviso \"Sincronizzazione\" e il segnale di sincronizzazione ora sono distanziati dal testo e dalla barra di scorrimento, e la linea tratteggiata sotto il titolo è centrata, l'icona di ripristino è nitida a qualsiasi scala dello schermo e la barra di scorrimento di Conflitti di sincronizzazione non tocca più le schede.",
+        "ノート: 「同期中」の表示と同期シグナルが、文字やスクロールバーから離れて表示されるようになり、タイトル下の破線も中央に揃い、元に戻すアイコンはどの表示倍率でも鮮明に描かれ、「同期の競合」のスクロールバーがカードに接しなくなりました。",
+        "便笺：“正在同步”提示和同步信号现在与文字及滚动条保持距离，标题下方的虚线也已居中，还原图标在任何显示缩放下都清晰绘制，“同步冲突”窗口的滚动条也不再紧贴卡片。");
+    public static string WhatsNew344Conflict => T(
+        "Sync conflicts: a note with a saved conflict now says so itself (click the notice to review it), and the Settings search no longer offers notices that are hidden. Manage notes, Sync conflicts and Sync notes fade their edges while there is more to scroll.",
+        "Conflictos de sincronización: una nota con un conflicto guardado lo dice ella misma (pulsa el aviso para revisarlo) y la búsqueda de Ajustes ya no ofrece avisos que están ocultos. Gestionar notas, Conflictos de sincronización y Notas a sincronizar difuminan sus bordes mientras hay más que desplazar.",
+        "Synchronisierungskonflikte: Eine Notiz mit gespeichertem Konflikt meldet das jetzt selbst (Hinweis anklicken, um ihn zu prüfen), und die Suche in den Einstellungen bietet keine verborgenen Hinweise mehr an. „Notizen verwalten“, „Synchronisierungskonflikte“ und „Notizen zum Synchronisieren“ blenden ihre Ränder aus, solange es mehr zu scrollen gibt.",
+        "Conflits de synchronisation : une note avec un conflit enregistré l'indique elle-même (cliquez sur l'avis pour le vérifier) et la recherche des Réglages ne propose plus d'avis masqués. Gérer les notes, Conflits de synchronisation et Notes à synchroniser estompent leurs bords tant qu'il reste du contenu à faire défiler.",
+        "Conflitos de sincronização: uma nota com um conflito salvo avisa por si mesma (clique no aviso para revisar) e a busca das Configurações não oferece mais avisos ocultos. Gerenciar notas, Conflitos de sincronização e Notas para sincronizar esmaecem suas bordas enquanto há mais a rolar.",
+        "Conflitti di sincronizzazione: una nota con un conflitto salvato lo segnala da sola (fai clic sull'avviso per rivederlo) e la ricerca nelle Impostazioni non propone più avvisi nascosti. Gestisci le note, Conflitti di sincronizzazione e Note da sincronizzare sfumano i bordi finché c'è altro da scorrere.",
+        "同期の競合: 競合が保存されたノートは自分でそれを表示します(通知をクリックして確認)。設定の検索では、非表示の通知が候補に出なくなりました。「ノートを管理」「同期の競合」「同期するノート」は、まだスクロールできる間、端が薄くなります。",
+        "同步冲突：存在已保存冲突的便笺会自行提示（点击提示即可查看）；设置搜索不再列出已隐藏的提示。“管理笔记”“同步冲突”和“要同步的笔记”在还可滚动时，边缘会渐隐。");
+    public static string WhatsNew345Sync => T(
+        "Sync: a note you keep open now picks up what your other devices wrote every minute, so two devices with the same note open no longer end up in conflict. Sync is also automatic by default.",
+        "Sync: una nota que dejas abierta recoge ahora cada minuto lo que escribieron tus otros dispositivos, así que dos dispositivos con la misma nota abierta ya no acaban en conflicto. La sincronización también es automática por defecto.",
+        "Sync: Eine geöffnete Notiz übernimmt jetzt jede Minute, was deine anderen Geräte geschrieben haben; zwei Geräte mit derselben offenen Notiz geraten so nicht mehr in Konflikt. Die Synchronisierung ist außerdem standardmäßig automatisch.",
+        "Synchro : une note laissée ouverte récupère maintenant chaque minute ce que vos autres appareils ont écrit, donc deux appareils avec la même note ouverte ne se retrouvent plus en conflit. La synchronisation est aussi automatique par défaut.",
+        "Sync: uma nota que você deixa aberta agora recebe a cada minuto o que seus outros dispositivos escreveram, então dois dispositivos com a mesma nota aberta não entram mais em conflito. A sincronização também é automática por padrão.",
+        "Sync: una nota lasciata aperta ora riceve ogni minuto ciò che hanno scritto i tuoi altri dispositivi, così due dispositivi con la stessa nota aperta non finiscono più in conflitto. La sincronizzazione è anche automatica per impostazione predefinita.",
+        "同期: 開いたままのノートは、他のデバイスが書いた内容を1分ごとに取り込むようになり、同じノートを2台で開いていても競合しにくくなりました。同期は初期設定で自動になりました。",
+        "同步：保持打开的便笺现在每分钟会拉取其他设备写入的内容，因此两台设备同时打开同一便笺不再产生冲突。同步现在默认自动进行。");
+    public static string WhatsNew345Look => T(
+        "Look: a new Windows 98 dark with a deeper blue title bar, rounder corners in the rounded shape, and a spell check you can turn on in Settings > Notes (it only underlines; it never changes your text).",
+        "Aspecto: un nuevo Windows 98 oscuro con la barra de título en un azul más profundo, esquinas más redondeadas en la forma redondeada, y un corrector ortográfico que puedes activar en Ajustes > Notas (solo subraya; nunca cambia tu texto).",
+        "Aussehen: ein neues dunkles Windows 98 mit tieferblauer Titelleiste, rundere Ecken in der runden Form und eine Rechtschreibprüfung, die du unter Einstellungen > Notizen einschalten kannst (sie unterstreicht nur und ändert nie deinen Text).",
+        "Apparence : un nouveau Windows 98 sombre avec une barre de titre d'un bleu plus profond, des angles plus arrondis dans la forme arrondie, et un correcteur orthographique à activer dans Réglages > Notes (il souligne seulement, il ne modifie jamais votre texte).",
+        "Aparência: um novo Windows 98 escuro com a barra de título em um azul mais profundo, cantos mais arredondados na forma arredondada e um corretor ortográfico que você pode ativar em Configurações > Notas (ele só sublinha; nunca altera seu texto).",
+        "Aspetto: un nuovo Windows 98 scuro con la barra del titolo di un blu più profondo, angoli più arrotondati nella forma arrotondata e un controllo ortografico attivabile in Impostazioni > Note (sottolinea soltanto, non cambia mai il testo).",
+        "外観: タイトルバーがより深い青になった新しい Windows 98 ダーク、丸みのある形でさらに丸くなった角、設定 > ノートでオンにできるスペルチェック(下線を引くだけで、文字は一切変更しません)。",
+        "外观：全新的 Windows 98 深色，标题栏蓝色更深；圆角形状的圆角更圆；还可在 设置 > 便笺 中开启拼写检查（只加下划线，绝不修改你的文字）。");
+    public static string WhatsNew345Windows => T(
+        "Windows: the minimize and maximize buttons of a note show only while the pointer is over the title strip, an open note's tab no longer flashes in the dock after a sync, the dock's views button fades in and out instead of popping, and closing Settings also closes Manage notes when Settings was opened from there.",
+        "Ventanas: los botones de minimizar y maximizar de una nota solo se ven con el puntero sobre la franja del título, la pestaña de una nota abierta ya no parpadea en el dock tras una sync, el botón de vistas del dock aparece y desaparece con un desvanecido en vez de saltar, y cerrar Ajustes cierra también Gestionar notas cuando Ajustes se abrió desde allí.",
+        "Fenster: Die Schaltflächen Minimieren und Maximieren einer Notiz erscheinen nur, solange der Zeiger über der Titelleiste ist, der Tab einer geöffneten Notiz blitzt nach einer Synchronisierung nicht mehr im Dock auf, die Ansichten-Schaltfläche des Docks blendet ein und aus statt zu springen, und das Schließen der Einstellungen schließt auch „Notizen verwalten“, wenn die Einstellungen von dort geöffnet wurden.",
+        "Fenêtres : les boutons réduire et agrandir d'une note n'apparaissent que lorsque le pointeur est sur la bande du titre, l'onglet d'une note ouverte ne clignote plus dans le dock après une synchro, le bouton des vues du dock apparaît et disparaît en fondu au lieu de surgir, et fermer les Réglages ferme aussi Gérer les notes lorsque les Réglages ont été ouverts depuis là.",
+        "Janelas: os botões de minimizar e maximizar de uma nota só aparecem com o ponteiro sobre a faixa do título, a aba de uma nota aberta não pisca mais no dock após uma sincronização, o botão de vistas do dock aparece e some com um esmaecimento em vez de saltar, e fechar as Configurações também fecha Gerenciar notas quando as Configurações foram abertas de lá.",
+        "Finestre: i pulsanti di riduzione e ingrandimento di una nota compaiono solo con il puntatore sulla barra del titolo, la scheda di una nota aperta non lampeggia più nel dock dopo una sincronizzazione, il pulsante delle viste del dock appare e scompare con una dissolvenza invece di comparire di colpo, e chiudere le Impostazioni chiude anche Gestisci note quando le Impostazioni sono state aperte da lì.",
+        "ウィンドウ: ノートの最小化・最大化ボタンは、ポインターがタイトル部分にあるときだけ表示されます。同期後にドックで開いているノートのタブが一瞬見えることがなくなり、ドックのビューボタンは突然現れる代わりにフェードで表示/非表示になり、ノートの管理から開いた設定を閉じると、ノートの管理も閉じます。",
+        "窗口：便笺的最小化和最大化按钮只在指针位于标题栏上时显示；同步后已打开便笺的标签不再在停靠栏中闪现；停靠栏的视图按钮以淡入淡出显示而不是突然出现；从“管理便笺”打开设置后，关闭设置也会关闭“管理便笺”。");
+    public static string WhatsNew350Dock => T(
+        "Dock: Settings > Dock and screens has two new options: Dock animations (Normal, Calm, Quick or Off) and Dock corners (like the rest of the look, square, soft or round).",
+        "Dock: Ajustes > Dock y pantallas tiene dos opciones nuevas: Animaciones del dock (Normal, Calmada, Rápida o Desactivada) y Esquinas del dock (como el resto del aspecto, cuadradas, suaves o redondas).",
+        "Dock: Unter Einstellungen > Dock und Bildschirme gibt es zwei neue Optionen: Dock-Animationen (Normal, Ruhig, Schnell oder Aus) und Dock-Ecken (wie das übrige Aussehen, eckig, weich oder rund).",
+        "Dock : Réglages > Dock et écrans propose deux nouvelles options : Animations du dock (Normales, Calmes, Rapides ou Désactivées) et Angles du dock (comme le reste de l'apparence, carrés, doux ou ronds).",
+        "Dock: Configurações > Dock e telas tem duas novas opções: Animações do dock (Normal, Calma, Rápida ou Desativada) e Cantos do dock (como o resto da aparência, quadrados, suaves ou redondos).",
+        "Dock: Impostazioni > Dock e schermi ha due nuove opzioni: Animazioni del dock (Normali, Calme, Rapide o Disattivate) e Angoli del dock (come il resto dell'aspetto, squadrati, morbidi o arrotondati).",
+        "ドック: 設定 > ドックと画面に新しい項目が2つ加わりました。ドックのアニメーション(標準、ゆったり、速い、オフ)と、ドックの角(外観に合わせる、四角、やわらか、丸)です。",
+        "停靠栏：设置 > 停靠栏与屏幕新增两个选项：停靠栏动画（正常、舒缓、快速或关闭）和停靠栏圆角（随整体外观、方形、柔和或圆形）。");
+    public static string WhatsNew350Fixes => T(
+        "Fixes: the dock's mouse wheel no longer races through the views with a trackpad, a note keeps its size and place after a monitor is turned off and on, and the monitor check is more robust.",
+        "Arreglos: la rueda del dock ya no recorre las vistas a toda velocidad con un trackpad, una nota conserva su tamaño y su sitio tras apagar y encender un monitor, y la detección de monitores es más robusta.",
+        "Korrekturen: Das Mausrad des Docks rast mit einem Trackpad nicht mehr durch die Ansichten, eine Notiz behält Größe und Platz, wenn ein Monitor aus- und wieder eingeschaltet wird, und die Monitorerkennung ist robuster.",
+        "Corrections : la molette du dock ne fait plus défiler les vues à toute vitesse avec un trackpad, une note garde sa taille et sa place après l'extinction et le rallumage d'un écran, et la détection des écrans est plus robuste.",
+        "Correções: a roda do dock não percorre mais as vistas em alta velocidade com um trackpad, uma nota mantém seu tamanho e seu lugar depois que um monitor é desligado e ligado, e a detecção de monitores ficou mais robusta.",
+        "Correzioni: la rotellina del dock non scorre più le viste a tutta velocità con un trackpad, una nota mantiene dimensione e posizione dopo lo spegnimento e l'accensione di un monitor, e il rilevamento dei monitor è più robusto.",
+        "修正: トラックパッドでドックのホイール操作がビューを一気に飛ばさなくなり、モニターをオフ/オンしてもノートのサイズと位置が保たれ、モニターの検出がより堅牢になりました。",
+        "修复：使用触控板时，停靠栏滚轮不再一下划过多个视图；关闭再开启显示器后，便笺会保持原有大小和位置；显示器检测也更加稳健。");
+    public static string WhatsNew361History => T(
+        "Protected notes now keep a version history, encrypted with their password, and the history window is laid out correctly.",
+        "Las notas protegidas ya guardan un historial de versiones, cifrado con su contraseña, y la ventana del historial se ve bien.",
+        "Geschützte Notizen führen jetzt einen mit ihrem Passwort verschlüsselten Versionsverlauf, und das Verlaufsfenster ist korrekt aufgebaut.",
+        "Les notes protégées conservent maintenant un historique de versions chiffré avec leur mot de passe, et la fenêtre de l’historique s’affiche correctement.",
+        "As notas protegidas agora guardam um histórico de versões, cifrado com a senha, e a janela do histórico é exibida corretamente.",
+        "Le note protette ora conservano una cronologia delle versioni, cifrata con la loro password, e la finestra della cronologia è disposta correttamente.",
+        "保護されたノートにも、パスワードで暗号化されたバージョン履歴が残るようになり、履歴ウィンドウの表示も修正されました。",
+        "受保护的便笺现在会保留用其密码加密的版本历史，历史窗口的布局也已修复。");
+    public static string WhatsNew361Live => T(
+        "Settings and the conflicts window update live when a sync ends or a conflict is dismissed, and the Manage notes tabs no longer change size.",
+        "Ajustes y la ventana de conflictos se actualizan en vivo al terminar una sincronización o descartar un conflicto, y las pestañas de Gestionar notas ya no cambian de tamaño.",
+        "Einstellungen und das Konfliktfenster aktualisieren sich live, wenn eine Synchronisierung endet oder ein Konflikt verworfen wird, und die Reiter von „Notizen verwalten“ ändern ihre Größe nicht mehr.",
+        "Les réglages et la fenêtre des conflits se mettent à jour en direct à la fin d’une synchronisation ou quand un conflit est écarté, et les onglets de « Gérer les notes » ne changent plus de taille.",
+        "As configurações e a janela de conflitos são atualizadas ao vivo quando uma sincronização termina ou um conflito é descartado, e as abas de Gerenciar notas não mudam mais de tamanho.",
+        "Le impostazioni e la finestra dei conflitti si aggiornano in tempo reale quando finisce una sincronizzazione o si scarta un conflitto, e le schede di Gestisci note non cambiano più dimensione.",
+        "同期が終わったときや競合を破棄したときに、設定画面と競合ウィンドウがその場で更新され、「ノートの管理」のタブのサイズも変わらなくなりました。",
+        "同步结束或放弃冲突时，设置和冲突窗口会即时更新；“管理便笺”的标签页也不再改变大小。");
+    public static string WhatsNew362Align => T(
+        "In Manage notes, the last tag of each row now lines up with the date above it.",
+        "En Gestionar notas, la última etiqueta de cada fila queda ahora alineada con la fecha de encima.",
+        "In „Notizen verwalten“ schließt das letzte Schlagwort jeder Zeile jetzt bündig mit dem Datum darüber ab.",
+        "Dans « Gérer les notes », la dernière étiquette de chaque ligne s’aligne désormais avec la date au-dessus.",
+        "Em Gerenciar notas, a última etiqueta de cada linha agora fica alinhada com a data acima.",
+        "In Gestisci note, l’ultima etichetta di ogni riga ora è allineata con la data sopra.",
+        "「ノートの管理」で、各行の最後のタグが上の日付と右端でそろうようになりました。",
+        "在“管理便笺”中，每行的最后一个标签现在与上方日期右对齐。");
+    public static string WhatsNew363Views => T(
+        "Manage notes and the dock now stay on the same view: opening the window no longer switches the dock to Active, and coming back to Active from Archived or Trash returns to the view you use in the dock (Active or All).",
+        "Gestionar notas y el dock se mantienen en la misma vista: abrir la ventana ya no cambia el dock a Activas, y al volver a Activas desde Archivadas o Papelera se regresa a la vista que usas en el dock (Activas o Todas).",
+        "„Notizen verwalten“ und das Dock bleiben jetzt in derselben Ansicht: Das Öffnen des Fensters schaltet das Dock nicht mehr auf Aktiv, und die Rückkehr zu Aktiv aus Archiv oder Papierkorb führt zu der Ansicht, die du im Dock nutzt (Aktiv oder Alle).",
+        "« Gérer les notes » et le dock restent maintenant sur la même vue : ouvrir la fenêtre ne bascule plus le dock sur Actives, et revenir à Actives depuis Archivées ou la Corbeille ramène à la vue que vous utilisez dans le dock (Actives ou Toutes).",
+        "Gerenciar notas e o dock agora ficam na mesma vista: abrir a janela não muda mais o dock para Ativas, e voltar a Ativas a partir de Arquivadas ou Lixeira retorna à vista que você usa no dock (Ativas ou Todas).",
+        "« Gestisci note » e il dock restano ora sulla stessa vista: aprire la finestra non porta più il dock su Attive, e tornare ad Attive da Archiviate o Cestino riporta alla vista che usi nel dock (Attive o Tutte).",
+        "「ノートの管理」とドックが同じビューを保つようになりました。ウィンドウを開いてもドックが「アクティブ」に切り替わらず、アーカイブやゴミ箱から「アクティブ」に戻ると、ドックで使っているビュー（アクティブまたはすべて）に戻ります。",
+        "“管理便笺”与停靠栏现在保持同一视图：打开窗口不再把停靠栏切换到“活动”，从“已归档”或“回收站”回到“活动”时会回到你在停靠栏中使用的视图（活动或全部）。");
+    public static string WhatsNew363Restart => T(
+        "Updating shows a notice that Aldune is restarting, and confirms the new version when it is back.",
+        "Al actualizar se avisa de que Aldune se reinicia y, al volver, se confirma la nueva versión.",
+        "Beim Aktualisieren erscheint ein Hinweis, dass Aldune neu startet, und nach dem Neustart wird die neue Version bestätigt.",
+        "Pendant la mise à jour, un message indique qu’Aldune redémarre, puis confirme la nouvelle version au retour.",
+        "Ao atualizar, aparece um aviso de que o Aldune está reiniciando e, na volta, a nova versão é confirmada.",
+        "Durante l’aggiornamento compare un avviso che Aldune si sta riavviando e, al ritorno, viene confermata la nuova versione.",
+        "更新時に Aldune が再起動することを知らせ、戻ったら新しいバージョンを確認します。",
+        "更新时会提示 Aldune 正在重新启动，重启后确认新版本。");
     public static string WhatsNew360Spaces => T(
         "Shared spaces: invite people with a link or QR code.",
         "Espacios compartidos: invita a otras personas con un enlace o un QR.",
@@ -1181,7 +1316,16 @@ public static class Strings
         "通知から直接 Aldune を更新できます。ボタン 1 つで新しいバージョンをダウンロード、検証、インストールします。",
         "直接在提示中更新 Aldune：一个按钮即可下载、校验并安装新版本。");
 
-    public static string WhatsNew400Rule => T(
+    public static string WhatsNew351Fix => T(
+        "Fix: Aldune no longer closes by itself now and then, most often after a monitor change or a remote session.",
+        "Arreglo: Aldune ya no se cierra solo de vez en cuando, sobre todo tras un cambio de monitores o una sesión remota.",
+        "Korrektur: Aldune beendet sich nicht mehr gelegentlich von selbst, meist nach einem Monitorwechsel oder einer Remote-Sitzung.",
+        "Correction : Aldune ne se ferme plus tout seul de temps en temps, le plus souvent après un changement d'écran ou une session à distance.",
+        "Correção: o Aldune não se fecha mais sozinho de vez em quando, na maioria das vezes depois de uma troca de monitor ou de uma sessão remota.",
+        "Correzione: Aldune non si chiude più da solo di tanto in tanto, soprattutto dopo un cambio di monitor o una sessione remota.",
+        "修正: Aldune がときどき勝手に終了することがなくなりました(特にモニターの切り替えやリモート接続のあと)。",
+        "修复：Aldune 不再偶尔自行关闭（多发生在更换显示器或远程会话之后）。");
+    public static string WhatsNew351Rule => T(
         "Done tasks: a note can now delete its own done tasks after a delay of its own (1 hour to 1 year), on every device that has it: ideal for a shared list. Choose it in the note's menu, under «Done tasks». Everyone who shares the note has to update.",
         "Tareas hechas: una nota puede borrar ahora sus propias tareas hechas pasado un plazo suyo (de 1 hora a 1 año), en todos los dispositivos que la tengan: ideal para una lista compartida. Se elige en el menú de la nota, en «Tareas hechas». Quien comparta la nota tiene que actualizar.",
         "Erledigte Aufgaben: Eine Notiz kann ihre erledigten Aufgaben jetzt nach einer eigenen Frist (1 Stunde bis 1 Jahr) selbst löschen, auf allen Geräten, die sie haben: ideal für eine geteilte Liste. Du wählst es im Menü der Notiz unter „Erledigte Aufgaben“. Alle, die die Notiz teilen, müssen aktualisieren.",

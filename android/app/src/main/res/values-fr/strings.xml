@@ -732,7 +732,16 @@
     <string name="sync_join_need_link">Code de clé reçu. Collez ou scannez maintenant le lien d’invitation.</string>
     <string name="sync_join_key_mismatch">Ce code de clé ne correspond pas à cette invitation. Rien n’a été utilisé : demandez le bon code de clé.</string>
     <string name="space_on_other_server">Vous avez déjà cet espace sur un autre serveur. Supprimez d’abord ce profil si vous voulez vraiment le déplacer.</string>
+    <string name="whatsnew_345_sync">Synchro : une note laissée ouverte récupère chaque minute ce que vos autres appareils ont écrit, donc deux appareils avec la même note ouverte ne se retrouvent plus en conflit. La synchronisation est aussi automatique par défaut.</string>
+    <string name="whatsnew_345_fold">Tags : replier un tag alors que vous avez fait défiler sa liste garde la liste sur ce tag, et les lignes n’arrivent plus en volant depuis leur ancienne position.</string>
+    <string name="whatsnew_345_win98">Apparences : Windows 98 sombre a une barre de titre d’un bleu plus profond et un nouveau bleu par défaut.</string>
+    <string name="whatsnew_346_notice">Avis de mise à jour : la carte « nouvelle version disponible » est maintenant une seule ligne compacte, avec l’action et un bouton de fermeture, aux couleurs de l’app.</string>
+    <string name="whatsnew_346_fold">Tags : quand vous repliez un tag, ses notes ne restent plus en fantôme sur le titre du tag suivant pendant que la liste remonte.</string>
+    <string name="whatsnew_350_polish">Tâches et synchro : la case, la poignée de glissement et la flèche d\'une tâche s\'alignent sur la première ligne de texte, et les lignes du panneau Synchro se surlignent sur toute la largeur à l\'appui.</string>
+    <string name="whatsnew_351_tasks">Tâches terminées : une nouvelle option permet de supprimer les tâches terminées (désactivée par défaut), et les délais pour les masquer ou les supprimer sont un nombre et une unité, de minutes à semaines, comme sur Windows.</string>
+    <string name="whatsnew_351_rule">Tâches terminées : une note peut désormais supprimer elle-même ses tâches terminées après un délai qui lui est propre (de 1 heure à 1 an), sur tous les appareils qui l\'ont : idéal pour une liste partagée. Le choix se fait dans le menu de la note, sous « Tâches terminées ». Tous ceux qui partagent la note doivent mettre à jour.</string>
     <string name="whatsnew_360_spaces">Espaces partagés : retrouvez vos notes privées dans Mes notes et invitez d’autres personnes par lien ou code QR.</string>
+    <string name="whatsnew_361_trash">La corbeille est maintenant une liste simple : appuyez longuement pour sélectionner plusieurs notes, les supprimer définitivement ou vider la corbeille.</string>
     <string name="sync_rejoin_button">Rejoindre à nouveau</string>
     <string name="sync_rejoin_title">Rejoindre à nouveau l\'espace</string>
     <string name="sync_rejoin_hint">Votre place dans cet espace n\'existe plus. Collez un nouveau lien d\'invitation : la clé reste sur ce téléphone et vos notes sont conservées.</string>
@@ -771,4 +780,6 @@
     <string name="exact_alarm_denied">Android n’a pas autorisé les alarmes exactes : les rappels peuvent arriver avec quelques minutes de retard.</string>
     <string name="tips_open">Astuces</string>
     <string name="welcome_keys">Au clavier : Tab et Maj+Tab décalent une ligne, Alt+↑ et Alt+↓ la déplacent, Ctrl+Entrée coche une tâche.</string>
+    <string name="whatsnew_372_sync">Les notes partagées synchronisées via plusieurs profils affichent moins de faux conflits après plusieurs modifications sur un même appareil.</string>
+    <string name="whatsnew_371_retry">Une note qui n\'a pas pu être enregistrée affiche désormais son message et le bouton Réessayer dans l\'encre de la note, lisibles sur toutes les couleurs.</string>
 </resources>

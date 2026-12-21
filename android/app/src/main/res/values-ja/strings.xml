@@ -732,7 +732,16 @@
     <string name="sync_join_need_link">鍵コードを受け取りました。次に招待リンクを貼り付けるかスキャンしてください。</string>
     <string name="sync_join_key_mismatch">この鍵コードはこの招待のものではありません。何も消費されていません。正しい鍵コードをもらってください。</string>
     <string name="space_on_other_server">このスペースはすでに別のサーバーにあります。本当に移す場合は、先にそのプロファイルを削除してください。</string>
+    <string name="whatsnew_345_sync">同期: 開いたままのノートは、他のデバイスが書いた内容を1分ごとに取り込むようになり、同じノートを2台で開いていても競合しにくくなりました。同期は初期設定で自動になりました。</string>
+    <string name="whatsnew_345_fold">タグ: タグの中でスクロールした状態でそのタグを折りたたむと、一覧はそのタグの位置にとどまり、行が元のスクロール位置から飛んでくることがなくなりました。</string>
+    <string name="whatsnew_345_win98">外観: Windows 98 ダークは、タイトルバーがより深い青になり、既定の青も新しくなりました。</string>
+    <string name="whatsnew_346_notice">アップデートの通知: 「新しいバージョンがあります」のカードが、操作と閉じるボタン付きの1行のコンパクトな表示になり、アプリの色に合わせました。</string>
+    <string name="whatsnew_346_fold">タグ: タグを折りたたむとき、リストが上にスライドする間、そのノートが次のタグの見出しの上に残像として残らなくなりました。</string>
+    <string name="whatsnew_350_polish">タスクと同期: タスクのチェックボックス、ドラッグハンドル、矢印が最初のテキスト行にそろい、同期パネルの行はタップすると全幅でハイライトされます。</string>
+    <string name="whatsnew_351_tasks">完了したタスク: 完了したタスクを削除する新しいオプション(初期設定はオフ)が加わり、非表示や削除までの時間は、Windows と同じく分から週までの数値と単位で指定します。</string>
+    <string name="whatsnew_351_rule">完了したタスク: ノートごとに、独自の時間(1時間〜1年)が過ぎると完了したタスクを自動で削除できるようになりました。ノートを持つすべての端末に適用されるため、共有リストに便利です。ノートのメニューの「完了したタスク」で選びます。ノートを共有する全員のアップデートが必要です。</string>
     <string name="whatsnew_360_spaces">共有スペース：自分のノートで個人用ノートを表示し、リンクやQRコードでほかの人を招待できます。</string>
+    <string name="whatsnew_361_trash">ごみ箱が単純なリスト表示になりました。長押しで複数のノートを選び、完全に削除したり、ごみ箱を空にしたりできます。</string>
     <string name="sync_rejoin_button">再参加</string>
     <string name="sync_rejoin_title">スペースに再参加</string>
     <string name="sync_rejoin_hint">このスペースでの参加資格がなくなりました。新しい招待リンクを貼り付けてください。鍵はこの端末に残り、ノートも保持されます。</string>
@@ -771,4 +780,6 @@
     <string name="exact_alarm_denied">Android が正確なアラームを許可しなかったため、リマインダーが数分遅れることがあります。</string>
     <string name="tips_open">ヒント</string>
     <string name="welcome_keys">キーボードでは、Tab と Shift+Tab で行を字下げ、Alt+↑／↓ で行を移動、Ctrl+Enter でタスクにチェックを付けられます。</string>
+    <string name="whatsnew_372_sync">複数のプロファイルで同期する共有ノートを同じ端末で続けて編集したときに、誤って競合と判定されることが少なくなりました。</string>
+    <string name="whatsnew_371_retry">保存に失敗したノートでは、メッセージと「再試行」ボタンがノート自身の文字色で表示され、どの色でも読めます。</string>
 </resources>
