@@ -35,7 +35,7 @@ there before branching. Check that the Android entry uses the published code, in
 When both platforms ship together, point both tags at the same release commit and publish Windows first.
 The Android release uses code 35.
 
-**3.7.5.** Cut from `main` with everything in it (sync fixes and the dock designs), as a step before 4.0.0. Same procedure as 3.7.2:
+**3.7.5 (2026-12-22).** Both tags share commit `86d7808`. Cut from `main` with everything in it (sync fixes and the dock designs), as a step before 4.0.0. Same procedure as 3.7.2:
 one commit for both tags, Windows first. Android uses code 36 and development uses 37. In the next development version, list only
 changes made since 3.7.5.
 
