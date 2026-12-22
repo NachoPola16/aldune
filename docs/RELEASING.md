@@ -37,7 +37,10 @@ The Android release uses code 35.
 
 **3.7.5 (2026-12-22).** Both tags share commit `86d7808`. Cut from `main` with everything in it (sync fixes and the dock designs), as a step before 4.0.0. Same procedure as 3.7.2:
 one commit for both tags, Windows first. Android uses code 36 and development uses 37. In the next development version, list only
-changes made since 3.7.5.
+changes made since the last published version of each platform.
+
+**3.7.6 (2026-12-22), Windows only.** Tag `v3.7.6` on the local branch `release-3.7.6`, one commit on top of `main` that only changes the numbers in
+`Aldune.csproj`. Android stays at 3.7.5 (code 36): nothing changed there, nor in the sync server.
 
 **Every version carries its «What's new» entry** (from Windows 2.7.0 and Android 1.3.0 on). After an update the app shows, once, the news of the versions the person skipped (never on a fresh install); Settings → About reopens it. Before tagging, add the entry:
 - Windows: the strings (all eight languages) in `src/Aldune/Resources/Strings.cs` (`WhatsNew<version><topic>`) and one line in `src/Aldune/Resources/WhatsNew.cs`.

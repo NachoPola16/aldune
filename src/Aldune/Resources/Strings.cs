@@ -1088,6 +1088,24 @@ public static class Strings
         "Impostazioni > Aspetto mostra ogni aspetto con una piccola anteprima, e Gestisci note ha righe più sobrie e i tasti P e T (fissa, tag).",
         "設定 > 外観 では各テーマが小さなプレビューで表示され、ノート管理は行が落ち着いた見た目になり、P と T のキー（固定、タグ）が使えます。",
         "“设置 > 外观”以小预览显示每种外观；笔记管理器的行更柔和，并支持 P 和 T 键（置顶、标签）。");
+    public static string WhatsNew376Corners => T(
+        "«Dock corners» now looks right with every dock design and every look: Soft and Round no longer distort the button bar or draw square frames around rounded pieces.",
+        "«Esquinas del dock» se ve bien con todos los diseños y aspectos: «Suaves» y «Redondas» ya no deforman la barra de botones ni dejan marcos cuadrados sobre piezas redondeadas.",
+        "„Dock-Ecken“ sieht jetzt mit jedem Dock-Design und jedem Aussehen richtig aus: „Weich“ und „Rund“ verzerren die Tastenleiste nicht mehr und zeichnen keine eckigen Rahmen um runde Teile.",
+        "« Coins du dock » s'affiche bien avec tous les designs et tous les aspects : « Doux » et « Arrondis » ne déforment plus la barre de boutons et ne laissent plus de cadres carrés autour des pièces arrondies.",
+        "«Cantos do dock» agora fica bem com todos os designs e visuais: «Suaves» e «Arredondados» não deformam mais a barra de botões nem deixam molduras quadradas em peças arredondadas.",
+        "«Angoli del dock» ora si vede bene con tutti i design e gli aspetti: «Morbidi» e «Arrotondati» non deformano più la barra dei pulsanti e non lasciano cornici quadrate attorno ai pezzi arrotondati.",
+        "「ドックの角」が、すべてのドックのデザインと外観で正しく表示されます。「やわらかく」と「丸く」でボタンバーがゆがんだり、丸い部品に四角い枠が付いたりしなくなりました。",
+        "“停靠栏圆角”现在适用于所有停靠栏样式和外观：“柔和”和“圆润”不再使按钮栏变形，也不会在圆角部件上出现方形边框。");
+    public static string WhatsNew376Settings => T(
+        "Settings > Dock and screens shows each dock design as a small picture and is easier to follow. What changes how notes look is now together in Appearance.",
+        "Ajustes > Dock y pantallas muestra cada diseño del dock con una miniatura y está mejor ordenado. Lo que cambia cómo se ven las notas está ahora junto en Aspecto.",
+        "Einstellungen > Dock und Bildschirme zeigt jedes Dock-Design als kleines Bild und ist übersichtlicher. Was das Aussehen der Notizen ändert, steht jetzt gemeinsam unter Aussehen.",
+        "Réglages > Dock et écrans montre chaque design du dock en miniature et est mieux organisé. Ce qui change l'aspect des notes est maintenant réuni dans Apparence.",
+        "Configurações > Dock e telas mostra cada design do dock em miniatura e está mais bem organizado. O que muda a aparência das notas agora fica junto em Aparência.",
+        "Impostazioni > Dock e schermi mostra ogni design del dock in miniatura ed è più ordinata. Ciò che cambia l'aspetto delle note ora è riunito in Aspetto.",
+        "設定 > ドックと画面 で、ドックの各デザインが小さな画像で表示され、項目も整理されました。ノートの見た目を変える設定は「外観」にまとまりました。",
+        "“设置 > 程序坞和屏幕”现在以缩略图显示每种停靠栏样式，排列也更清晰。改变笔记外观的选项现已集中到“外观”。");
     public static string WhatsNew400DockDesigns => T(
         "Settings > Dock > Dock design has more shapes to choose from: besides Classic, smaller and rounder tabs, a colour rail, chips, bookmarks, a handle with the count, a card grid, masonry and index tabs. On the top and bottom edges, the newest ones become a row of pills.",
         "Ajustes > Dock > Diseño del dock ofrece más formas entre las que elegir: además del clásico, pestañas más pequeñas o más redondas, un carril de color, fichas, marcadores, un asa con contador, una rejilla de tarjetas, un mosaico y pestañas de índice. Arriba y abajo, las más nuevas pasan a ser una fila de píldoras.",
