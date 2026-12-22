@@ -25,15 +25,19 @@
 **A 3.x.y release cut while `main` is already on the next major (3.4.0, 3.4.1).** `main` keeps the number of the version to come (4.0.0) and the release is cut from a
 branch made from `main` where **only the numbers change**: `Version`/`AssemblyVersion`/`FileVersion` in `Aldune.csproj`, `versionName` and **`versionCode`** in
 `android/app/build.gradle.kts`, and the «What's new» entry of the version to come renamed to the number being published (so whoever updates sees the news). The tag goes on that
-commit (`git tag v3.4.1 <commit>`, then push the tag; the branch is not pushed). `versionCode` must be higher than every APK already published (3.4.0 used 24, 3.4.1 uses 25, 3.4.5 uses 26, 3.4.6 uses 27, 3.5.0 uses 28, 3.5.1 uses 29, 3.6.0 uses 30, 3.6.1 uses 31, 3.6.2 uses 32, 3.7.0 uses 33, 3.7.1 uses 34, 3.7.2 uses 35),
-the final 4.0.0 needs **36 or more**. Its «What's new» entry lists what came after the last published version on each platform.
+commit (`git tag v3.4.1 <commit>`, then push the tag; the branch is not pushed). `versionCode` must be higher than every APK already published (3.4.0 used 24, 3.4.1 uses 25, 3.4.5 uses 26, 3.4.6 uses 27, 3.5.0 uses 28, 3.5.1 uses 29, 3.6.0 uses 30, 3.6.1 uses 31, 3.6.2 uses 32, 3.7.0 uses 33, 3.7.1 uses 34, 3.7.2 uses 35, 3.7.5 uses 36),
+the final 4.0.0 needs **37 or more**. Its «What's new» entry lists what came after the last published version on each platform.
 
 **3.5.1 is published** (2026-11-29, night): Windows `v3.5.1` (branch `release-3.5.1`, `f008751`) and Android `android-v3.5.1` (branch `release-android-3.5.1`, `da7ece6`, `versionCode` 29), cut from local branches (only the two tags were pushed; `main` is not). It holds the hooks fix, the per-note delete rule («delete after X», `completedTasks` 3 + `completedTasksDelay`), the editor and sync-reading fixes of the security review and the fix for the Android sync stuck on «Syncing…». It went out without trying the sync fix on the phone, the automatic deletion in the Android editor or the Moonlight close: if one fails, cut a 3.5.2 from these branches. The family has to update Windows and Android together (an older version that edits a note with the rule drops it). If `secret-guard` blocks the server update because the command names the `.env`, run `update-sync-server.sh` without `ALDUNE_ENV_FILE` (it uses the same file by default).
 **3.7.2 (2026-12-21).** Windows `v3.7.2` and Android `android-v3.7.2` share commit `a15353c`.
 Both clients now keep the history of earlier 3.x releases on `main`. For the next release, append each platform's new entry
 there before branching. Check that the Android entry uses the published code, including when a release only changes one platform.
 When both platforms ship together, point both tags at the same release commit and publish Windows first.
-In the next development version, list only changes made since 3.7.2. The Android release uses code 35 and development uses 36.
+The Android release uses code 35.
+
+**3.7.5.** Cut from `main` with everything in it (sync fixes and the dock designs), as a step before 4.0.0. Same procedure as 3.7.2:
+one commit for both tags, Windows first. Android uses code 36 and development uses 37. In the next development version, list only
+changes made since 3.7.5.
 
 **Every version carries its «What's new» entry** (from Windows 2.7.0 and Android 1.3.0 on). After an update the app shows, once, the news of the versions the person skipped (never on a fresh install); Settings → About reopens it. Before tagging, add the entry:
 - Windows: the strings (all eight languages) in `src/Aldune/Resources/Strings.cs` (`WhatsNew<version><topic>`) and one line in `src/Aldune/Resources/WhatsNew.cs`.

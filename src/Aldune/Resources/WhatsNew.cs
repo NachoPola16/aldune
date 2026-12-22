@@ -36,7 +36,7 @@ internal static class WhatsNew
         (new Version(3, 7, 0), () => [Strings.WhatsNew400Undo, Strings.WhatsNew400Reminders, Strings.WhatsNew400Groups]),
         (new Version(3, 7, 1), () => [Strings.WhatsNew371Startup]),
         (new Version(3, 7, 2), () => [Strings.WhatsNew372Sync]),
-        (new Version(4, 0, 0), () => [Strings.WhatsNew400DockDesigns, Strings.WhatsNew400Robust]),
+        (new Version(3, 7, 5), () => [Strings.WhatsNew400DockDesigns, Strings.WhatsNew400Robust]),
     ];
 
     /// <summary>The versions that have an entry.</summary>
