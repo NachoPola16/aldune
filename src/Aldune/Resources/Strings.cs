@@ -1762,14 +1762,14 @@ public static class Strings
         "停靠栏淡入淡出和滑动的速度。Windows 的“动画效果”设置仍然优先：关闭时，无论此处如何选择，停靠栏都不会播放动画。");
     public static string DockDesignTitle => T("Dock design", "Diseño del dock", "Dock-Design", "Design du dock", "Design do dock", "Design del dock", "ドックのデザイン", "停靠栏样式");
     public static string DockDesignHint => T(
-        "The size and shape of the dock's tabs. Compact and Minimal take less room; Minimal shows only titles. Round also rounds the corners unless you choose them below. The designs after Minimal are for the side edges: on top and bottom they become a row of pills.",
-        "El tamaño y la forma de las pestañas del dock. Compacto y Mínimo ocupan menos; Mínimo solo muestra títulos. Redondo también redondea las esquinas salvo que las elijas más abajo. Los diseños posteriores a Mínimo son para los bordes laterales: arriba y abajo pasan a ser una fila de píldoras.",
-        "Größe und Form der Dock-Tabs. Kompakt und Minimal brauchen weniger Platz; Minimal zeigt nur Titel. Rund rundet auch die Ecken ab, sofern du sie nicht unten selbst wählst. Die Designs nach Minimal sind für die Seitenränder: oben und unten werden sie zu einer Reihe von Pillen.",
-        "La taille et la forme des onglets du dock. Compact et Minimal prennent moins de place ; Minimal n'affiche que les titres. Arrondi arrondit aussi les coins, sauf si vous les choisissez plus bas. Les styles qui suivent Minimal sont faits pour les bords latéraux : en haut et en bas, ils deviennent une rangée de pastilles.",
-        "O tamanho e o formato das abas do dock. Compacto e Mínimo ocupam menos espaço; Mínimo mostra só os títulos. Arredondado também arredonda os cantos, a menos que você os escolha abaixo. Os modelos depois de Mínimo são para as bordas laterais: em cima e embaixo viram uma fileira de pílulas.",
-        "La dimensione e la forma delle schede del dock. Compatto e Minimale occupano meno spazio; Minimale mostra solo i titoli. Arrotondato arrotonda anche gli angoli, a meno che tu non li scelga qui sotto. Gli stili dopo Minimale sono per i bordi laterali: in alto e in basso diventano una fila di pillole.",
-        "ドックのタブの大きさと形です。コンパクトとミニマルは場所を取らず、ミニマルはタイトルだけを表示します。ラウンドは、下で角を選ばない限り角も丸くします。ミニマルより後のデザインは左右の端向けです。上下の端では横一列の丸いタブになります。",
-        "停靠栏标签的大小和形状。紧凑和极简占用空间更小，极简只显示标题。除非你在下方另选圆角，否则圆形样式也会让圆角变圆。极简之后的样式用于左右两侧：在顶部和底部会变成一排胶囊标签。");
+        "The size and shape of the dock's tabs. The ones after Minimal are made for the side edges: on top and bottom they become a row of pills.",
+        "El tamaño y la forma de las pestañas del dock. Los que van después de Mínimo son para los bordes laterales: arriba y abajo pasan a ser una fila de píldoras.",
+        "Größe und Form der Dock-Tabs. Die Designs nach Minimal sind für die Seitenränder: oben und unten werden sie zu einer Reihe von Pillen.",
+        "La taille et la forme des onglets du dock. Ceux qui suivent Minimal sont faits pour les bords latéraux : en haut et en bas, ils deviennent une rangée de pastilles.",
+        "O tamanho e o formato das abas do dock. Os que vêm depois de Mínimo são para as bordas laterais: em cima e embaixo viram uma fileira de pílulas.",
+        "La dimensione e la forma delle schede del dock. Quelli dopo Minimale sono per i bordi laterali: in alto e in basso diventano una fila di pillole.",
+        "ドックのタブの大きさと形です。ミニマルより後のデザインは左右の端向けで、上下の端では横一列の丸いタブになります。",
+        "停靠栏标签的大小和形状。极简之后的样式用于左右两侧：在顶部和底部会变成一排胶囊标签。");
     public static string DockDesignClassic => T("Classic", "Clásico", "Klassisch", "Classique", "Clássico", "Classico", "クラシック", "经典");
     public static string DockDesignCompact => T("Compact", "Compacto", "Kompakt", "Compact", "Compacto", "Compatto", "コンパクト", "紧凑");
     public static string DockDesignRound => T("Round", "Redondo", "Rund", "Arrondi", "Arredondado", "Arrotondato", "ラウンド", "圆形");
@@ -2375,7 +2375,6 @@ public static class Strings
     public static string TagRenameTooltip => T("Rename tag (Enter to confirm, Esc to cancel)", "Renombrar etiqueta (Intro para confirmar, Esc para cancelar)", "Tag umbenennen (Enter bestätigt, Esc bricht ab)", "Renommer le tag (Entrée pour valider, Échap pour annuler)", "Renomear tag (Enter confirma, Esc cancela)", "Rinomina etichetta (Invio conferma, Esc annulla)", "タグの名前を変更（Enterで確定、Escでキャンセル）", "重命名标签（回车确认，Esc 取消）");
     public static string NotesWindowsSectionTitle => T("Windows", "Ventanas", "Fenster", "Fenêtres", "Janelas", "Finestre", "ウィンドウ", "窗口");
     public static string NotesTasksSectionTitle => T("Tasks", "Tareas", "Aufgaben", "Tâches", "Tarefas", "Attività", "タスク", "任务");
-    public static string NotesLookSectionTitle => T("Look", "Aspecto", "Darstellung", "Apparence", "Aparência", "Aspetto", "表示", "外观");
     public static string AppearanceUniformColor => T("Same color for every note", "Mismo color en todas las notas",
         "Gleiche Farbe für alle Notizen", "Même couleur pour toutes les notes", "Mesma cor em todas as notas", "Stesso colore per tutte le note", "すべてのノートを同じ色にする", "所有笔记使用同一颜色");
     public static string AppearanceUniformColorHint => T("Only changes how they look: each note keeps its own color.",
@@ -2415,6 +2414,14 @@ public static class Strings
         "Dieses Design bestimmt bereits, wie die Notizfarbe angezeigt wird.",
         "Cet aspect décide déjà comment la couleur de la note s'affiche.",
         "Este visual já decide como a cor da nota é exibida.", "Questo aspetto decide già come viene mostrato il colore della nota.", "このデザインでは、ノートの色の表示方法がすでに決まっています。", "此外观已决定笔记颜色的显示方式。");
+    public static string AppearanceSquareCornersHint => T("The dock can have its own corners: Dock and screens → Dock corners.",
+        "El dock puede tener las suyas: Dock y pantallas → Esquinas del dock.",
+        "Das Dock kann eigene Ecken haben: Dock und Bildschirme → Dock-Ecken.",
+        "Le dock peut avoir les siens : Dock et écrans → Coins du dock.",
+        "O dock pode ter os seus: Dock e telas → Cantos do dock.",
+        "Il dock può avere i suoi: Dock e schermi → Angoli del dock.",
+        "ドックの角は別に選べます：ドックと画面 → ドックの角。",
+        "程序坞可以单独设置：程序坞和屏幕 → 停靠栏圆角。");
     public static string AppearanceSquareCorners => T("Square corners on notes, dock and windows", "Esquinas rectas en notas, dock y ventanas",
         "Eckige Ecken bei Notizen, Dock und Fenstern", "Coins carrés pour les notes, le dock et les fenêtres", "Cantos retos nas notas, no dock e nas janelas", "Angoli squadrati su note, dock e finestre", "ノート、ドック、ウィンドウの角を四角にする", "笔记、程序坞和窗口使用方形边角");
     public static string SyncSignalLabel(Aldune.Core.SyncSignalState state) => state switch
@@ -2608,8 +2615,8 @@ public static class Strings
         "Wo das Dock sitzt", "Où se place le dock", "Onde fica o dock", "Dove sta il dock", "ドックの位置", "程序坞的位置");
     public static string SettingsGroupWriting => T("Writing", "Escritura",
         "Schreiben", "Écriture", "Escrita", "Scrittura", "入力", "书写");
-    public static string SettingsGroupDockTabs => T("Tabs", "Pestañas",
-        "Tabs", "Onglets", "Abas", "Schede", "タブ", "标签");
+    public static string SettingsGroupDockViews => T("Views", "Vistas",
+        "Ansichten", "Vues", "Exibições", "Viste", "ビュー", "视图");
     public static string SettingsGroupDockBehavior => T("Behavior", "Comportamiento",
         "Verhalten", "Comportement", "Comportamento", "Comportamento", "動作", "行为");
     public static string QuickHelpKeyboardGroup => T("Without the mouse", "Sin ratón", "Ohne Maus", "Sans souris", "Sem mouse", "Senza il mouse", "マウスなしで操作", "不使用鼠标");

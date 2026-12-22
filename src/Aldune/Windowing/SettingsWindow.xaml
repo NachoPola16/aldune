@@ -201,12 +201,13 @@
             <Setter Property="Foreground" Value="{DynamicResource AlduneTextBrush}" />
             <Setter Property="FontSize" Value="{DynamicResource AlduneTextSmall}" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="MinWidth" Value="176" />
             <Setter Property="Margin" Value="0,0,10,10" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource AlduneFocusVisual}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Frame" Width="176" Background="{DynamicResource AlduneSurfaceBrush}" CornerRadius="{DynamicResource AlduneRadius8}"
+                        <Border x:Name="Frame" Width="{TemplateBinding MinWidth}" Background="{DynamicResource AlduneSurfaceBrush}" CornerRadius="{DynamicResource AlduneRadius8}"
                                 BorderBrush="Transparent" BorderThickness="2" Padding="6">
                             <ContentPresenter>
                                 <ContentPresenter.Resources>
@@ -228,6 +229,10 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <!-- The same card for the dock designs, narrower: four fit in a row. -->
+        <Style x:Key="DockDesignCardStyle" TargetType="RadioButton" BasedOn="{StaticResource AppearanceCardStyle}">
+            <Setter Property="MinWidth" Value="142" />
         </Style>
         <Style x:Key="MonitorRadioStyle" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource AlduneTextBrush}" />
@@ -622,6 +627,12 @@
                                   Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
                                   Style="{StaticResource SettingsSwitchStyle}" Margin="0,0,0,10"
                                   Click="OnSquareCornersToggled" />
+                        <TextBlock Text="{x:Static res:Strings.AppearanceSquareCornersHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,-4,56,0" />
+                    </StackPanel>
+                    <!-- Everything that changes how the notes look is here; it used to be split between this page and Notes. -->
+                    <TextBlock Text="{x:Static res:Strings.SettingsPageNotes}" Style="{StaticResource SettingsGroupHeaderStyle}" />
+                    <StackPanel Margin="0,14,0,0">
                         <CheckBox x:Name="NoteColorStripeCheck"
                                   Content="{x:Static res:Strings.AppearanceNoteColorStripe}"
                                   Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
@@ -629,10 +640,34 @@
                                   Click="OnNoteColorStripeToggled" />
                         <CheckBox x:Name="PlainNoteWindowCheck"
                                   Content="{x:Static res:Strings.AppearancePlainNoteWindow}"
-                                  ToolTip="{x:Static res:Strings.AppearancePlainNoteWindowHint}"
                                   Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                  Style="{StaticResource SettingsSwitchStyle}" Margin="0,0,0,10"
+                                  Style="{StaticResource SettingsSwitchStyle}"
                                   Click="OnPlainNoteWindowToggled" />
+                        <TextBlock Text="{x:Static res:Strings.AppearancePlainNoteWindowHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
+                        <!-- Hidden in simplified mode, as when they were on the Notes page. -->
+                        <StackPanel x:Name="NotesLookAdvancedPanel" Margin="0,16,0,0">
+                            <CheckBox x:Name="SyncSignalCheck"
+                                      Content="{x:Static res:Strings.AppearanceSyncSignal}"
+                                      Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                      Style="{StaticResource SettingsSwitchStyle}" Margin="0,0,0,10"
+                                      Click="OnSyncSignalToggled" />
+                            <CheckBox x:Name="UniformColorCheck"
+                                      Content="{x:Static res:Strings.AppearanceUniformColor}"
+                                      Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                      Style="{StaticResource SettingsSwitchStyle}"
+                                      Click="OnUniformColorToggled" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Border x:Name="UniformColorSwatch" Width="22" Height="16" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="OnUniformPreviewClick"
+                                        BorderBrush="{DynamicResource AlduneBorderBrush}" BorderThickness="1" />
+                                <Button x:Name="UniformColorButton" Content="{x:Static res:Strings.AppearanceUniformColorPick}"
+                                        Click="OnPickUniformColorClick" Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}"
+                                        Style="{StaticResource RecordButtonStyle}" />
+                            </StackPanel>
+                            <StackPanel x:Name="UniformSwatches" Margin="0,8,0,0" />
+                            <TextBlock Text="{x:Static res:Strings.AppearanceUniformColorHint}"
+                                       Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
                 <StackPanel x:Name="NotesPage" Visibility="Collapsed">
@@ -755,29 +790,6 @@
                         <TextBlock Text="{x:Static res:Strings.ReminderIncludeTasksHint}"
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
                     </StackPanel>
-                    <StackPanel>
-                        <TextBlock Text="{x:Static res:Strings.NotesLookSectionTitle}" Style="{StaticResource SettingsGroupHeaderStyle}" Margin="0,32,0,12" />
-                        <CheckBox x:Name="SyncSignalCheck"
-                                  Content="{x:Static res:Strings.AppearanceSyncSignal}"
-                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                  Style="{StaticResource SettingsSwitchStyle}" Margin="0,0,0,10"
-                                  Click="OnSyncSignalToggled" />
-                        <CheckBox x:Name="UniformColorCheck"
-                                  Content="{x:Static res:Strings.AppearanceUniformColor}"
-                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                  Style="{StaticResource SettingsSwitchStyle}"
-                                  Click="OnUniformColorToggled" />
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <Border x:Name="UniformColorSwatch" Width="22" Height="16" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="OnUniformPreviewClick"
-                                    BorderBrush="{DynamicResource AlduneBorderBrush}" BorderThickness="1" />
-                            <Button x:Name="UniformColorButton" Content="{x:Static res:Strings.AppearanceUniformColorPick}"
-                                    Click="OnPickUniformColorClick" Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingLarge}"
-                                    Style="{StaticResource RecordButtonStyle}" />
-                        </StackPanel>
-                        <StackPanel x:Name="UniformSwatches" Margin="0,8,0,0" />
-                        <TextBlock Text="{x:Static res:Strings.AppearanceUniformColorHint}"
-                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
-                    </StackPanel>
                     <!-- Antes una constante fija en el código (NotesRepository.DefaultTrashRetentionDays);
                          no hay ningún motivo para que 30 sea mejor que otro número para todo el mundo,
                          así que pasa a ser elegible aquí, igual que el plazo de arriba. -->
@@ -833,40 +845,40 @@
                 <StackPanel x:Name="DockPage" Visibility="Collapsed">
                     <TextBlock Text="{x:Static res:Strings.SettingsPageDock}" Foreground="{DynamicResource AlduneTextStrongBrush}" FontSize="{DynamicResource AlduneTextPageTitle}" FontWeight="SemiBold" Margin="0,0,0,16" />
                     <TextBlock Text="{x:Static res:Strings.SettingsGroupDockPlace}" Style="{StaticResource SettingsGroupHeaderStyle}" Margin="0,0,0,14" />
-                    <!-- Dos columnas equilibradas: a la izquierda pantalla y posición a lo largo del borde, a la derecha borde y rótulo
-                         de vista. Con todo el peso a la derecha quedaba la izquierda casi vacía. -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="20" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="{x:Static res:Strings.MonitorSectionTitle}"
+                    <!-- Short choices (a word or two) go in a row that wraps; only the ones with long names keep a line each. -->
+                    <StackPanel Margin="0,0,0,0">
+                        <TextBlock Text="{x:Static res:Strings.EdgeSectionTitle}"
+                                   Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Static res:Strings.EdgeSectionHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                        <WrapPanel x:Name="EdgeListContainer" />
+                    </StackPanel>
+                    <StackPanel Margin="0,14,0,0">
+                        <TextBlock Text="{x:Static res:Strings.AlignSectionTitle}"
+                                   Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
+                        <WrapPanel x:Name="AlignListContainer" Margin="0,8,0,0" />
+                    </StackPanel>
+                    <StackPanel Margin="0,14,0,0">
+                        <TextBlock Text="{x:Static res:Strings.MonitorSectionTitle}"
+                                   Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Static res:Strings.MonitorSectionHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                        <StackPanel x:Name="MonitorListContainer" />
+                    </StackPanel>
+                    <TextBlock Text="{x:Static res:Strings.DockDesignTitle}" Style="{StaticResource SettingsGroupHeaderStyle}" />
+                    <!-- Simplified mode hides the three advanced panels of this page: this one, the wheel and the whole Behavior group. -->
+                    <StackPanel x:Name="DockDesignPanel">
+                        <TextBlock Text="{x:Static res:Strings.DockDesignHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                        <WrapPanel x:Name="DockDesignListContainer" />
+                        <StackPanel Margin="0,10,0,0">
+                            <TextBlock Text="{x:Static res:Strings.DockCornersTitle}"
                                        Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
-                            <TextBlock Text="{x:Static res:Strings.MonitorSectionHint}"
-                                       Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,10" />
-
-                            <StackPanel x:Name="MonitorListContainer" />
-                            <TextBlock Text="{x:Static res:Strings.AlignSectionTitle}" Margin="0,18,0,8"
-                                       Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
-                            <StackPanel x:Name="AlignListContainer" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="{x:Static res:Strings.EdgeSectionTitle}"
-                                       Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
-                            <TextBlock Text="{x:Static res:Strings.EdgeSectionHint}"
-                                       Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,10" />
-
-                            <StackPanel x:Name="EdgeListContainer" />
-                            <TextBlock Text="{x:Static res:Strings.ViewLabelSectionTitle}" Margin="0,14,0,0"
-                                       Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
-                            <TextBlock Text="{x:Static res:Strings.ViewLabelHint}"
+                            <TextBlock Text="{x:Static res:Strings.DockCornersHint}"
                                        Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,8" />
-                            <StackPanel x:Name="ViewLabelListContainer" />
+                            <WrapPanel x:Name="DockCornersListContainer" />
                         </StackPanel>
-                    </Grid>
-                    <TextBlock Text="{x:Static res:Strings.SettingsGroupDockTabs}" Style="{StaticResource SettingsGroupHeaderStyle}" />
+                    </StackPanel>
                     <StackPanel Margin="0,14,0,0">
                         <CheckBox x:Name="DockCardShadowCheck"
                                   Content="{x:Static res:Strings.DockCardShadowCheckbox}"
@@ -874,15 +886,6 @@
                                   Style="{StaticResource SettingsSwitchStyle}"
                                   Click="OnDockCardShadowToggled" />
                         <TextBlock Text="{x:Static res:Strings.DockCardShadowHint}"
-                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
-                    </StackPanel>
-                    <StackPanel Margin="0,20,0,0">
-                        <CheckBox x:Name="DockViewButtonCheck"
-                                  Content="{x:Static res:Strings.DockViewButtonCheckbox}"
-                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                  Style="{StaticResource SettingsSwitchStyle}"
-                                  Click="OnDockViewButtonToggled" />
-                        <TextBlock Text="{x:Static res:Strings.DockViewButtonHint}"
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
                     </StackPanel>
                     <StackPanel Margin="0,20,0,0">
@@ -894,38 +897,64 @@
                         <TextBlock Text="{x:Static res:Strings.ShowNotePreviewHint}"
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
                     </StackPanel>
-                    <!-- Lo que el modo simplificado esconde de esta página. -->
-                    <StackPanel x:Name="DockAdvancedPanel">
-                        <!-- Design and corners side by side: two short lists about the same thing, the shape of the tabs. -->
-                        <Grid Margin="0,20,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="20" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="{x:Static res:Strings.DockDesignTitle}"
-                                           Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
-                                <TextBlock Text="{x:Static res:Strings.DockDesignHint}"
-                                           Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,8" />
-                                <StackPanel x:Name="DockDesignListContainer" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{x:Static res:Strings.DockCornersTitle}"
-                                           Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
-                                <TextBlock Text="{x:Static res:Strings.DockCornersHint}"
-                                           Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,8" />
-                                <StackPanel x:Name="DockCornersListContainer" />
-                            </StackPanel>
-                        </Grid>
-                        <!-- The whole Behavior group is advanced: simplified mode hides it with its heading. -->
+                    <TextBlock Text="{x:Static res:Strings.SettingsGroupDockViews}" Style="{StaticResource SettingsGroupHeaderStyle}" />
+                    <StackPanel Margin="0,14,0,0">
+                        <TextBlock Text="{x:Static res:Strings.ViewLabelSectionTitle}"
+                                   Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Static res:Strings.ViewLabelHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                        <StackPanel x:Name="ViewLabelListContainer" />
+                    </StackPanel>
+                    <StackPanel Margin="0,20,0,0">
+                        <CheckBox x:Name="DockViewButtonCheck"
+                                  Content="{x:Static res:Strings.DockViewButtonCheckbox}"
+                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                  Style="{StaticResource SettingsSwitchStyle}"
+                                  Click="OnDockViewButtonToggled" />
+                        <TextBlock Text="{x:Static res:Strings.DockViewButtonHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
+                    </StackPanel>
+                    <StackPanel x:Name="DockWheelPanel" Margin="0,20,0,0">
+                        <CheckBox x:Name="WheelChangesViewCheck"
+                                  Content="{x:Static res:Strings.WheelChangesViewCheckbox}"
+                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                  Style="{StaticResource SettingsSwitchStyle}"
+                                  Click="OnWheelChangesViewToggled" />
+                        <TextBlock Text="{x:Static res:Strings.WheelChangesViewHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
+                        <TextBlock Text="{x:Static res:Strings.WheelStopsTitle}"
+                                   Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" TextWrapping="Wrap" Margin="0,14,56,6" />
+                        <!-- Indented: the stops belong to the wheel switch above, they are not options of their own. -->
+                        <StackPanel Margin="20,0,0,0">
+                        <CheckBox x:Name="WheelStopActiveCheck" Content="{x:Static res:Strings.DockViewActive}" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                  Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
+                        <CheckBox x:Name="WheelStopArchivedCheck" Content="{x:Static res:Strings.DockViewArchived}" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                  Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
+                        <CheckBox x:Name="WheelStopTrashCheck" Content="{x:Static res:Strings.DockViewTrash}" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                  Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
+                        <CheckBox x:Name="WheelStopAllCheck" Content="{x:Static res:Strings.DockViewAll}" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                  Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
+                        <CheckBox x:Name="WheelStopTagsCheck" Content="{x:Static res:Strings.WheelStopTags}" Margin="0,10,0,0"
+                                  Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
+                                  Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
+                        <!-- One switch per tag: an unticked one is passed over by the wheel (it stays in the gear menu). -->
+                        <TextBlock x:Name="WheelTagsHint" Text="{x:Static res:Strings.WheelTagsHint}" Margin="0,14,56,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" />
+                        <StackPanel x:Name="WheelTagList" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel x:Name="DockBehaviorPanel">
                         <TextBlock Text="{x:Static res:Strings.SettingsGroupDockBehavior}" Style="{StaticResource SettingsGroupHeaderStyle}" />
                         <StackPanel Margin="0,14,0,0">
                             <TextBlock Text="{x:Static res:Strings.DockAnimationTitle}"
                                        Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
                             <TextBlock Text="{x:Static res:Strings.DockAnimationHint}"
                                        Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,8" />
-                            <StackPanel x:Name="DockAnimationListContainer" />
+                            <WrapPanel x:Name="DockAnimationListContainer" />
                         </StackPanel>
                         <StackPanel Margin="0,20,0,0">
                             <CheckBox x:Name="HideOnFullscreenCheck"
@@ -953,39 +982,6 @@
                                       Click="OnTrackpadGesturesToggled" />
                             <TextBlock x:Name="TrackpadGesturesHint"
                                        Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
-                        </StackPanel>
-                        <StackPanel Margin="0,20,0,0">
-                            <CheckBox x:Name="WheelChangesViewCheck"
-                                      Content="{x:Static res:Strings.WheelChangesViewCheckbox}"
-                                      Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                      Style="{StaticResource SettingsSwitchStyle}"
-                                      Click="OnWheelChangesViewToggled" />
-                            <TextBlock Text="{x:Static res:Strings.WheelChangesViewHint}"
-                                       Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
-                            <TextBlock Text="{x:Static res:Strings.WheelStopsTitle}"
-                                       Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" TextWrapping="Wrap" Margin="0,14,56,6" />
-                            <!-- Indented: the stops belong to the wheel switch above, they are not options of their own. -->
-                            <StackPanel Margin="20,0,0,0">
-                            <CheckBox x:Name="WheelStopActiveCheck" Content="{x:Static res:Strings.DockViewActive}" Margin="0,10,0,0"
-                                      Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                      Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
-                            <CheckBox x:Name="WheelStopArchivedCheck" Content="{x:Static res:Strings.DockViewArchived}" Margin="0,10,0,0"
-                                      Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                      Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
-                            <CheckBox x:Name="WheelStopTrashCheck" Content="{x:Static res:Strings.DockViewTrash}" Margin="0,10,0,0"
-                                      Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                      Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
-                            <CheckBox x:Name="WheelStopAllCheck" Content="{x:Static res:Strings.DockViewAll}" Margin="0,10,0,0"
-                                      Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                      Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
-                            <CheckBox x:Name="WheelStopTagsCheck" Content="{x:Static res:Strings.WheelStopTags}" Margin="0,10,0,0"
-                                      Foreground="{DynamicResource AlduneTextBrush}" Background="{DynamicResource AlduneGroundBrush}" FontSize="{DynamicResource AlduneTextBody}"
-                                      Style="{StaticResource SettingsSwitchStyle}" Click="OnWheelStopsToggled" />
-                            <!-- One switch per tag: an unticked one is passed over by the wheel (it stays in the gear menu). -->
-                            <TextBlock x:Name="WheelTagsHint" Text="{x:Static res:Strings.WheelTagsHint}" Margin="0,14,56,0" TextWrapping="Wrap"
-                                       Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" />
-                            <StackPanel x:Name="WheelTagList" Margin="0,2,0,0" />
-                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>

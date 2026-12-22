@@ -1714,7 +1714,7 @@ public sealed class AppCoordinator
     /// <summary>Sends the person to the setting a colour notice talks about: «Same colour on all notes» when that is what hides the colour, the look otherwise.</summary>
     public void OpenColorNoticeSetting(bool uniform)
     {
-        if (uniform) OpenSettings("Notes", "UniformColorCheck");
+        if (uniform) OpenSettings("Appearance", "UniformColorCheck");
         else OpenSettings("Appearance");
     }
 

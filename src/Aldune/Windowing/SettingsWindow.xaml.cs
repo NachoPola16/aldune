@@ -168,7 +168,10 @@ public partial class SettingsWindow : Window
         NavNotes.Visibility = advanced;
         NavSounds.Visibility = advanced;
         NavSync.Visibility = advanced;
-        DockAdvancedPanel.Visibility = advanced;
+        DockDesignPanel.Visibility = advanced;
+        DockWheelPanel.Visibility = advanced;
+        DockBehaviorPanel.Visibility = advanced;
+        NotesLookAdvancedPanel.Visibility = advanced;
         ThemeAdvancedPanel.Visibility = advanced;
         InterfaceModeButton.Content = _settings.SimplifiedMode
             ? Strings.SwitchToCompleteMode
@@ -239,6 +242,7 @@ public partial class SettingsWindow : Window
         _settings.SquareCorners = SquareCornersCheck.IsChecked == true;
         _settingsService.Save(_settings);
         ThemeManager.ApplyShape(Application.Current, _settings);
+        RedrawDockMiniatures();
         // Las pestañas del dock fijan su forma por código al crearse: hay que rehacerlas (con el fundido suave, sin recrear la ventana).
         _coordinator?.ReloadDocksLook();
     }
@@ -1151,6 +1155,9 @@ public partial class SettingsWindow : Window
         BuildSoundRows();
     }
 
+    // The gap between the choices that sit in a row (the style brings the one below).
+    private static readonly Thickness InRow = new(0, 0, 8, 0);
+
     private void PopulateEdges()
     {
         EdgeListContainer.Children.Clear();
@@ -1213,6 +1220,7 @@ public partial class SettingsWindow : Window
     private void PopulateDockDesigns()
     {
         DockDesignListContainer.Children.Clear();
+        _dockMiniatures.Clear();
         AddDockDesignRadio(DockDesign.Classic, Strings.DockDesignClassic);
         AddDockDesignRadio(DockDesign.Compact, Strings.DockDesignCompact);
         AddDockDesignRadio(DockDesign.Round, Strings.DockDesignRound);
@@ -1231,11 +1239,12 @@ public partial class SettingsWindow : Window
         var radio = new RadioButton
         {
             GroupName = "DockDesignGroup",
-            Style = (Style)FindResource("MonitorRadioStyle"),
+            Style = (Style)FindResource("DockDesignCardStyle"),
             Tag = design,
-            Content = label,
+            Content = DockDesignCard(design, label),
             IsChecked = _settings.DockDesign == design
         };
+        System.Windows.Automation.AutomationProperties.SetName(radio, label);
         radio.Checked += OnDockDesignChanged;
         DockDesignListContainer.Children.Add(radio);
     }
@@ -1269,6 +1278,7 @@ public partial class SettingsWindow : Window
         {
             GroupName = "DockCornersGroup",
             Style = (Style)FindResource("MonitorRadioStyle"),
+            Margin = InRow,
             Tag = style,
             Content = label,
             IsChecked = _settings.DockCorners == style
@@ -1284,6 +1294,7 @@ public partial class SettingsWindow : Window
             _settings.DockCorners = style;
             _settingsService.Save(_settings);
             ThemeManager.ApplyShape(Application.Current, _settings);
+            RedrawDockMiniatures();
             // The tabs fix their shape in code when they are made (the cards of the top and bottom docks, the bar's padding): they are rebuilt
             // behind the soft swap, without recreating the window.
             _coordinator?.ReloadDocksLook();
@@ -1306,6 +1317,7 @@ public partial class SettingsWindow : Window
         {
             GroupName = "DockAnimationGroup",
             Style = (Style)FindResource("MonitorRadioStyle"),
+            Margin = InRow,
             Tag = mode,
             Content = label,
             IsChecked = _settings.DockAnimation == mode
@@ -1339,6 +1351,7 @@ public partial class SettingsWindow : Window
         {
             GroupName = "AlignGroup",
             Style = (Style)FindResource("MonitorRadioStyle"),
+            Margin = InRow,
             Tag = alignment,
             Content = label,
             IsChecked = _settings.DockAlignment == alignment
@@ -1363,6 +1376,7 @@ public partial class SettingsWindow : Window
         {
             GroupName = "EdgeGroup",
             Style = (Style)FindResource("MonitorRadioStyle"),
+            Margin = InRow,
             Tag = edge,
             Content = label,
             IsChecked = _settings.DockEdge == edge
@@ -2362,7 +2376,7 @@ public partial class SettingsWindow : Window
 
     private void OnColorsLookNoticeClick(object sender, MouseButtonEventArgs e)
     {
-        if (NoteDisplayColor.IsActive(_settings.UniformNoteColor)) ShowOption("Notes", "UniformColorCheck");
+        if (NoteDisplayColor.IsActive(_settings.UniformNoteColor)) ShowOption("Appearance", "UniformColorCheck");
         else ShowOption("Appearance", null);
     }
 
@@ -2382,6 +2396,7 @@ public partial class SettingsWindow : Window
         ThemeManager.Apply(Application.Current, mode, _settings.ColorsFor(mode));
         ThemeManager.ApplySkin(Application.Current, AppSkin.For(ThemeManager.SkinMode(mode), _settings.NoteColorAsStripe));
         ThemeManager.ApplyShape(Application.Current, _settings);
+        RedrawDockMiniatures();
         // Las casillas usan Click, no Checked: fijarlas desde código no dispara sus manejadores.
         SquareCornersCheck.IsChecked = _settings.CornersSquare;
         UpdateNoteColorStripeUi();
