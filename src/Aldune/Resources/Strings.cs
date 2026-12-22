@@ -1151,6 +1151,15 @@ public static class Strings
         "Carattere delle note: scegli Sistema, Con grazie, Facile da leggere o Spaziatura fissa, un carattere installato sul PC, oppure importa un file .ttf/.otf (Impostazioni > Note). Cambia solo il testo delle note e la scelta resta su questo PC.",
         "ノートのフォント:システム、セリフ体、読みやすい書体、等幅、PC にインストール済みのフォント、または .ttf/.otf ファイルの読み込みから選べます(設定 > ノート)。変わるのはノートの文字だけで、この設定はこの PC だけのものです。",
         "便笺字体:可选择系统、衬线体、易读字体、等宽字体,或本机已安装的字体,也可导入 .ttf/.otf 文件(设置 > 便笺)。只改变便笺文字,该设置仅保存在此电脑上。");
+    public static string WhatsNew400Robust => T(
+        "Sync is sturdier: one damaged, too large or unreadable note in the store no longer stops the other notes from syncing.",
+        "La sincronización es más resistente: una nota dañada, demasiado grande o ilegible en el almacén ya no impide que se sincronicen las demás.",
+        "Die Synchronisierung ist robuster: Eine beschädigte, zu große oder unlesbare Notiz im Speicher verhindert nicht mehr, dass die übrigen Notizen synchronisiert werden.",
+        "La synchronisation est plus robuste : une note abîmée, trop grosse ou illisible dans le stockage n'empêche plus les autres notes de se synchroniser.",
+        "A sincronização está mais resistente: uma nota danificada, grande demais ou ilegível no armazenamento não impede mais a sincronização das outras notas.",
+        "La sincronizzazione è più robusta: una nota danneggiata, troppo grande o illeggibile nell'archivio non impedisce più la sincronizzazione delle altre.",
+        "同期がより安定しました。保存先に破損した、大きすぎる、または読み取れないメモがあっても、ほかのメモの同期は止まりません。",
+        "同步更稳定：存储中某条笔记损坏、过大或无法读取时，不再影响其他笔记的同步。");
     public static string WhatsNew400Merge => T(
         "Shared notes merge on their own: when two devices edit the same note (a family shopping list, for instance) on different lines, both changes are kept instead of raising a conflict.",
         "Las notas compartidas se fusionan solas: si dos dispositivos editan la misma nota (por ejemplo, la lista de la compra de la familia) en líneas distintas, se conservan los dos cambios en vez de crear un conflicto.",
