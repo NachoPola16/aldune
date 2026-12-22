@@ -82,6 +82,7 @@ public class EdgeGeometryResolutionsTests
         from design in Enum.GetValues<DockDesign>()
         from screen in Screens
         from edge in new[] { EdgePosition.Top, EdgePosition.Bottom, EdgePosition.Left, EdgePosition.Right }
+        where design != DockDesign.TopBar || edge is EdgePosition.Top or EdgePosition.Bottom // the row of pills only exists there
         select new object[] { design, screen, edge };
 
     // Every design, on every screen, edge, alignment and number of notes the spec names (5, 30 and 150 and the rest): the window fits and the fan keeps its budget.
@@ -99,7 +100,7 @@ public class EdgeGeometryResolutionsTests
             Assert.True(r.X >= area.X - 1e-6 && r.Y >= area.Y - 1e-6, "starts outside " + label);
             Assert.True(r.X + r.Width <= area.X + area.Width + 1e-6, "ends right of the screen " + label);
             Assert.True(r.Y + r.Height <= area.Y + area.Height + 1e-6, "ends below the screen " + label);
-            Assert.True(EdgeGeometry.VisibleStripLength(area, edge, count, metrics) <= budget + 1e-6, "fan over the budget " + label);
+            Assert.True(metrics.Row || EdgeGeometry.VisibleStripLength(area, edge, count, metrics) <= budget + 1e-6, "fan over the budget " + label);
             double pitch = EdgeGeometry.PitchFor(area, edge, count, metrics);
             Assert.True(pitch >= metrics.MinPitch - 1e-6 && pitch <= metrics.NaturalPitch + 1e-6, $"pitch {pitch} out of range " + label);
             var rest = EdgeGeometry.RestingVisibleRect(area, edge, count, alignment, metrics);

@@ -72,5 +72,5 @@ public class DockDesignGridTests
     [InlineData(DockDesign.Masonry)]
     [InlineData(DockDesign.IndexTabs)]
     public void TheyFallBackToCompact_OnTopAndBottom(DockDesign design) =>
-        Assert.Equal(DockDesign.Compact, DockDesigns.Effective(design, EdgePosition.Bottom));
+        Assert.Equal(DockDesign.TopBar, DockDesigns.Effective(design, EdgePosition.Bottom));
 }

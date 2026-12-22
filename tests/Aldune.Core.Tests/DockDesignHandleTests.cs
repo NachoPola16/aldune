@@ -39,5 +39,5 @@ public class DockDesignHandleTests
 
     [Fact]
     public void ItFallsBackToCompact_OnTopAndBottom() =>
-        Assert.Equal(DockDesign.Compact, DockDesigns.Effective(DockDesign.Handle, EdgePosition.Top));
+        Assert.Equal(DockDesign.TopBar, DockDesigns.Effective(DockDesign.Handle, EdgePosition.Top));
 }

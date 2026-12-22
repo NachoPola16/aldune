@@ -342,6 +342,11 @@ public partial class EdgeDockWindow : Window
         var design = new ResourceDictionary { Source = new Uri($"/aldune;component/Windowing/DockDesigns/{(Design == DockDesign.Masonry ? DockDesign.Grid : Design)}.xaml", UriKind.Relative) };
         Resources["NoteTabButtonStyle"] = design["NoteTabButtonStyle"];
         RestList.ItemTemplate = (DataTemplate)design["RestDashTemplate"];
+        if (Metrics.Row)
+        {
+            ApplyRowLayout();
+            return;
+        }
         RestList.Margin = new Thickness(0, 0, 0, -Metrics.RestGap);
 
         // No container: the marks sit on the screen edge themselves. Local values beat the style that paints the Classic strip.
@@ -358,6 +363,86 @@ public partial class EdgeDockWindow : Window
 
         if (Metrics.Columns > 1) ApplyColumns(design);
         if (IsPanel) ApplyPanelLayout();
+    }
+
+    // Air around the row of pills inside its viewport, for their shadow (less than the gap, so no neighbour shows in it).
+    private const double RowShadowAir = 6;
+
+    /// <summary>The top and bottom edges of the side designs: the pills in one row, the buttons after them and the folded marks on the edge itself.</summary>
+    private void ApplyRowLayout()
+    {
+        bool top = _edge == EdgePosition.Top;
+
+        FanPanel.RowDefinitions.Clear();
+        FanPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        FanPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        FanPanel.Margin = new Thickness(0);
+        FanPanel.Height = EdgeGeometry.RowThickness + 2 * RowShadowAir;
+        FanPanel.HorizontalAlignment = HorizontalAlignment.Center;
+        FanPanel.VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+
+        Grid.SetRow(NotesColumn, 0);
+        NotesColumn.Margin = new Thickness(-RowShadowAir, 0, -RowShadowAir, 0);
+        TabsScroll.Width = double.NaN;
+        TabsScroll.HorizontalAlignment = HorizontalAlignment.Stretch;
+        NotesColumn.VerticalAlignment = VerticalAlignment.Stretch;
+        TabsScroll.VerticalAlignment = VerticalAlignment.Stretch;
+        TabsScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+        TabsScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
+        TabsList.ItemsPanel = (ItemsPanelTemplate)FindResource("HorizontalItemsPanelTemplate");
+        TabsList.Margin = new Thickness(RowShadowAir, 0, RowShadowAir, 0);
+        TabsList.VerticalAlignment = VerticalAlignment.Center;
+
+        Grid.SetRow(FooterBorder, 0);
+        Grid.SetColumn(FooterBorder, 1);
+        FooterBorder.VerticalAlignment = VerticalAlignment.Center;
+        FooterBorder.Margin = new Thickness(Metrics.TabGap, 0, 0, 0);
+
+        RestStrip.Style = null;
+        RestStrip.Background = Brushes.Transparent;
+        RestStrip.Effect = null;
+        RestStrip.CornerRadius = new CornerRadius(0);
+        RestStrip.Margin = new Thickness(0);
+        RestStrip.Height = Metrics.RestContainerWidth;
+        RestStripBevel.Visibility = Visibility.Collapsed;
+        if (!top)
+        {
+            RestStrip.RenderTransformOrigin = new Point(0.5, 0.5);
+            RestStrip.RenderTransform = new ScaleTransform(1, -1);
+        }
+    }
+
+    /// <summary>A row has no arrows: the side with more notes fades out.</summary>
+    private void UpdateRowFade(bool scrollable)
+    {
+        double offset = TabsScroll.HorizontalOffset;
+        bool before = scrollable && offset > 0.5, after = scrollable && offset < ScrollMax - 0.5;
+        if (!before && !after)
+        {
+            TabsScroll.OpacityMask = null;
+            return;
+        }
+        double edge = Math.Min(0.5, 36 / Math.Max(1, TabsScroll.ViewportWidth));
+        TabsScroll.OpacityMask = new LinearGradientBrush(
+            new GradientStopCollection
+            {
+                new(before ? Colors.Transparent : Colors.Black, 0),
+                new(Colors.Black, edge),
+                new(Colors.Black, 1 - edge),
+                new(after ? Colors.Transparent : Colors.Black, 1),
+            }, new Point(0, 0), new Point(1, 0));
+    }
+
+    // The list scrolls along the dock's own axis: down, or to the right in a row.
+    private double ScrollOffset => Metrics.Row ? TabsScroll.HorizontalOffset : TabsScroll.VerticalOffset;
+    private double ScrollMax => Metrics.Row
+        ? Math.Max(0, TabsScroll.ExtentWidth - TabsScroll.ViewportWidth)
+        : Math.Max(0, TabsScroll.ExtentHeight - TabsScroll.ViewportHeight);
+
+    private void ScrollToOffset(double offset)
+    {
+        if (Metrics.Row) TabsScroll.ScrollToHorizontalOffset(offset);
+        else TabsScroll.ScrollToVerticalOffset(offset);
     }
 
     /// <summary>Grid and Masonry: the cards sit in two columns and the folded dock is a pill with two columns of squares.</summary>
@@ -1707,7 +1792,7 @@ public partial class EdgeDockWindow : Window
         }
         Find(TabsList)?.InvalidateMeasure();
         TabsScroll.InvalidateScrollInfo();
-        if (TabsScroll.VerticalOffset > Math.Max(0, TabsScroll.ExtentHeight - TabsScroll.ViewportHeight)) TabsScroll.ScrollToHome();
+        if (ScrollOffset > ScrollMax) ScrollToOffset(0);
     }
 
     private int? _tabsSignature;
@@ -1747,7 +1832,7 @@ public partial class EdgeDockWindow : Window
         double keepV = TabsScroll.VerticalOffset, keepH = TabsScroll.HorizontalOffset;
 
         _tabButtons.Clear();
-        TabsScroll.ScrollToHome();
+        ScrollToOffset(0);
         TabsList.ItemsSource = notes;
         if (sameOrder && (keepV > 0 || keepH > 0))
         {
@@ -1766,7 +1851,12 @@ public partial class EdgeDockWindow : Window
         bool countChanged = notes.Count != _noteCount;
         _noteCount = notes.Count;
 
-        if (IsTopBottomEdge)
+        if (Metrics.Row)
+        {
+            RestStrip.Width = Metrics.RestStripLength(visibleRestDashes);
+            NotesColumn.Width = _noteCount == 0 ? 0 : EdgeGeometry.RowViewportLength(_workingArea, _noteCount, Metrics) + 2 * RowShadowAir;
+        }
+        else if (IsTopBottomEdge)
         {
             RestStrip.Width = Math.Max(
                 EdgeGeometry.RestContainerWidth,
@@ -1842,7 +1932,7 @@ public partial class EdgeDockWindow : Window
         {
             // Al cambiar de vista la altura de la lista se anima y durante un instante «no cabe» aunque sí quepa: un giro que continúa el anterior
             // (menos de 1,5 s) sigue cambiando de vista en vez de empezar a desplazar la lista a mitad del gesto.
-            bool fits = TabsScroll.ScrollableHeight <= 0.5 || DateTime.UtcNow < _wheelViewUntil;
+            bool fits = ScrollMax <= 0.5 || DateTime.UtcNow < _wheelViewUntil;
             if (Keyboard.Modifiers == ModifierKeys.Control || (Keyboard.Modifiers == ModifierKeys.None && fits))
             {
                 int step = _wheelNotches.Add(e.Delta, DateTime.UtcNow);
@@ -1879,13 +1969,13 @@ public partial class EdgeDockWindow : Window
 
     private void SmoothScrollBy(double delta)
     {
-        double max = Math.Max(0, TabsScroll.ExtentHeight - TabsScroll.ViewportHeight);
-        double from = _smoothRunning && _smoothTarget is { } pending ? pending : TabsScroll.VerticalOffset;
+        double max = ScrollMax;
+        double from = _smoothRunning && _smoothTarget is { } pending ? pending : ScrollOffset;
         _smoothTarget = Math.Clamp(from + delta, 0, max);
         if (_smoothRunning) return;
 
         _smoothRunning = true;
-        _smoothLastWritten = TabsScroll.VerticalOffset;
+        _smoothLastWritten = ScrollOffset;
         _smoothClock.Restart();
         _smoothLastFrame = TimeSpan.Zero;
         CompositionTarget.Rendering += OnSmoothScrollFrame;
@@ -1905,19 +1995,19 @@ public partial class EdgeDockWindow : Window
         _smoothLastFrame = now;
         if (_smoothTarget is not { } target) { StopSmoothScroll(); return; }
 
-        double current = TabsScroll.VerticalOffset;
+        double current = ScrollOffset;
         if (Math.Abs(current - _smoothLastWritten) > 1) { StopSmoothScroll(); return; }
 
         double diff = target - current;
         if (Math.Abs(diff) < 0.5)
         {
-            TabsScroll.ScrollToVerticalOffset(target);
+            ScrollToOffset(target);
             StopSmoothScroll();
             return;
         }
 
         double next = current + diff * (1 - Math.Exp(-dt / 0.05));
-        TabsScroll.ScrollToVerticalOffset(next);
+        ScrollToOffset(next);
         _smoothLastWritten = next;
     }
 
@@ -1926,11 +2016,11 @@ public partial class EdgeDockWindow : Window
 
     private void ScrollByArrow(int direction, double? step = null)
     {
-        TabsScroll.ScrollToVerticalOffset(
+        ScrollToOffset(
             Math.Clamp(
-                TabsScroll.VerticalOffset + direction * (step ?? ArrowScrollStep),
+                ScrollOffset + direction * (step ?? ArrowScrollStep),
                 0,
-                Math.Max(0, TabsScroll.ExtentHeight - TabsScroll.ViewportHeight)));
+                ScrollMax));
     }
 
     private void OnScrollArrowMouseDown(object sender, MouseButtonEventArgs e)
@@ -2052,8 +2142,10 @@ public partial class EdgeDockWindow : Window
                 return true;
             case Key.Up:
             case Key.Down:
+            case Key.Left when Metrics.Row:
+            case Key.Right when Metrics.Row:
                 if (tabs.Count == 0) return true;
-                int step = e.Key == Key.Up ? -1 : 1;
+                int step = e.Key is Key.Up or Key.Left ? -1 : 1;
                 FocusTab(tabs[current < 0 ? 0 : Math.Clamp(current + step, 0, tabs.Count - 1)]);
                 return true;
             case Key.Home:
@@ -2080,27 +2172,29 @@ public partial class EdgeDockWindow : Window
         switch (e.Key)
         {
             case Key.Up:
+            case Key.Left when Metrics.Row:
                 ScrollByArrow(-1);
                 e.Handled = true;
                 break;
             case Key.Down:
+            case Key.Right when Metrics.Row:
                 ScrollByArrow(1);
                 e.Handled = true;
                 break;
             case Key.PageUp:
-                TabsScroll.PageUp();
+                if (Metrics.Row) TabsScroll.PageLeft(); else TabsScroll.PageUp();
                 e.Handled = true;
                 break;
             case Key.PageDown:
-                TabsScroll.PageDown();
+                if (Metrics.Row) TabsScroll.PageRight(); else TabsScroll.PageDown();
                 e.Handled = true;
                 break;
             case Key.Home:
-                TabsScroll.ScrollToHome();
+                ScrollToOffset(0);
                 e.Handled = true;
                 break;
             case Key.End:
-                TabsScroll.ScrollToEnd();
+                ScrollToOffset(ScrollMax);
                 e.Handled = true;
                 break;
         }
@@ -2337,7 +2431,7 @@ public partial class EdgeDockWindow : Window
         ScrollOverlay.Visibility = scrollable && !IsTopBottomEdge
             ? Visibility.Visible
             : Visibility.Collapsed;
-        ScrollArrowOverlay.Visibility = scrollable && IsTopBottomEdge
+        ScrollArrowOverlay.Visibility = scrollable && IsTopBottomEdge && !Metrics.Row
             ? Visibility.Visible
             : Visibility.Collapsed;
 
@@ -2347,6 +2441,7 @@ public partial class EdgeDockWindow : Window
         if (IsTopBottomEdge)
         {
             ScrollOverlay.Clip = null;
+            if (Metrics.Row) UpdateRowFade(scrollable);
             return;
         }
 
@@ -2390,8 +2485,7 @@ public partial class EdgeDockWindow : Window
         return _fanState.IsExpanded
             && _noteCount > 1
             && TabsScroll.ViewportHeight > 0
-            && TabsScroll.ExtentHeight > TabsScroll.ViewportHeight
-                + ListHeadroom + 0.5;
+            && ScrollMax > ListHeadroom + 0.5;
     }
 
     private void QueueScrollIndicatorUpdate()
@@ -4180,7 +4274,7 @@ public partial class EdgeDockWindow : Window
         // alineada "a la derecha" (correcto para EdgePosition.Right) y ItemsControl las regenera
         // enteras en cada SetNotes, así que no basta con corregirlo una vez en el constructor.
         if (_edge == EdgePosition.Left) ApplyLeftEdgeTabShape(button);
-        else if (IsTopBottomEdge) ApplyTopBottomTabShape(button);
+        else if (IsTopBottomEdge && !Metrics.Row) ApplyTopBottomTabShape(button);
         if (Design is not (DockDesign.Rail or DockDesign.Handle or DockDesign.IndexTabs)) ApplyFaceFinish(button); // their rows are chrome, not note faces
         // Sombra apagada en Ajustes: la capa de sombra se queda sin efecto y la tarjeta queda plana.
         if (_settings is { DockCardShadow: false } && button.Template.FindName("CardShadowLayer", button) is UIElement flat)
@@ -4192,7 +4286,7 @@ public partial class EdgeDockWindow : Window
         button.Margin = isLast
             ? new Thickness(0)
             : IsTopBottomEdge
-                ? new Thickness(0, 0, 0, Metrics.TabGap)
+                ? Metrics.Row ? new Thickness(0, 0, Metrics.TabGap, 0) : new Thickness(0, 0, 0, Metrics.TabGap)
                 : _tabMargin;
 
         // Cards in columns: half the gap on each side, and a row gap under all but the first row (Masonry's panel spaces its own).

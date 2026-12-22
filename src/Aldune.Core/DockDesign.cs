@@ -23,5 +23,7 @@ public enum DockDesign
     /// <summary>D2: like Grid, with cards as tall as their note asks.</summary>
     Masonry = 9,
     /// <summary>F: binder tabs with the title written sideways; open, an index page.</summary>
-    IndexTabs = 10
+    IndexTabs = 10,
+    /// <summary>G: a row of pills on the top and bottom edges. Not offered in Settings: the side designs turn into it there.</summary>
+    TopBar = 11
 }

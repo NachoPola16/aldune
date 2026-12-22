@@ -107,6 +107,7 @@ public class DockMetricsTests
         foreach (var design in Enum.GetValues<DockDesign>())
         {
             var m = DockDesigns.MetricsFor(design);
+            if (m.Row) continue; // the buttons sit beside the pills, not under them
             Assert.True(m.TabWidth >= m.FooterWidthFor(4), $"{design}: the row of four buttons does not fit");
         }
     }

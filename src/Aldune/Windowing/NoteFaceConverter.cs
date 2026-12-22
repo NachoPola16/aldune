@@ -8,7 +8,7 @@ namespace Aldune.Windowing;
 
 /// <summary>
 /// Nota → uno de sus colores según la piel (<see cref="NoteFace"/>). El parámetro elige cuál: Face,
-/// Ink, Rim, Label, Snippet, Accent, Pill, PillRim; PillRimThickness da el grosor del contorno de la
+/// Ink, Rim, Label, Snippet, Accent, Pill, PillInk, PillRim; PillRimThickness da el grosor del contorno de la
 /// cápsula (0 sin contorno). Se reevalúa al rehacer el mazo (RefreshAll), que es lo que hace quien
 /// cambia la piel o el color único.
 /// </summary>
@@ -36,6 +36,7 @@ public sealed class NoteFaceConverter : IValueConverter
             "Accent" => face.Accent,
             "Pill" => face.Pill,
             "PillRim" => face.PillRim,
+            "PillInk" => NoteColorContrast.ForegroundFor(face.Pill), // text written on the mark itself
             _ => null,
         };
         if (hex is null) return Brushes.Transparent;

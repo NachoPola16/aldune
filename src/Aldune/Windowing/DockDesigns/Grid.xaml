@@ -24,30 +24,36 @@
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="CardRoot">
                         <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="8"
-                                BorderBrush="{DynamicResource AlduneDockRimBrush}" BorderThickness="1" />
-                        <DockPanel x:Name="LabelStack" Margin="8,7,8,6">
+                                BorderBrush="{Binding Converter={StaticResource Face}, ConverterParameter=Rim}" BorderThickness="1" />
+                        <!-- The looks whose cards do not carry the note's colour show it in a bar. -->
+                        <Border x:Name="AccentBar" Width="3" HorizontalAlignment="Left" Margin="5,8" CornerRadius="1.5"
+                                Background="{Binding Converter={StaticResource Face}, ConverterParameter=Accent}" />
+                        <DockPanel x:Name="LabelStack" Margin="14,7,8,6">
                             <DockPanel DockPanel.Dock="Top">
                                 <StackPanel x:Name="BadgeRow" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock x:Name="PinBadge" Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
-                                               Foreground="#3A362E" VerticalAlignment="Center" Margin="4,0,0,0"
+                                               Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Ink}" VerticalAlignment="Center" Margin="4,0,0,0"
                                                Visibility="{Binding IsPinnedToTop, Converter={StaticResource Visible}}"
                                                ToolTip="{x:Static res:Strings.PinnedToTopMarker}" />
                                     <TextBlock x:Name="LinkBadge" Text="&#xE7C3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9"
-                                               Foreground="#6E675A" VerticalAlignment="Center" Margin="4,0,0,0"
+                                               Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Label}" VerticalAlignment="Center" Margin="4,0,0,0"
                                                Visibility="{Binding Converter={StaticResource Linked}}"
                                                ToolTip="{Binding Converter={StaticResource Linked}, ConverterParameter=Path}" />
                                     <TextBlock x:Name="ReminderBadge" Text="&#xE917;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
-                                               Foreground="#6E675A" VerticalAlignment="Center" Margin="4,0,0,0" Visibility="Collapsed" />
+                                               Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Label}" VerticalAlignment="Center" Margin="4,0,0,0" Visibility="Collapsed" />
                                 </StackPanel>
-                                <TextBlock Text="{Binding Converter={StaticResource Label}}" Foreground="#3A362E" FontSize="11.5" FontWeight="SemiBold"
+                                <TextBlock Text="{Binding Converter={StaticResource Label}}" Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Ink}" FontSize="11.5" FontWeight="SemiBold"
                                            TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                             </DockPanel>
-                            <TextBlock x:Name="SnippetText" Text="{Binding Converter={StaticResource Snippet}}" Foreground="#6E675A" FontSize="10.5"
+                            <TextBlock x:Name="SnippetText" Text="{Binding Converter={StaticResource Snippet}}" Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Snippet}" FontSize="10.5"
                                        Margin="0,3,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
                         <Border x:Name="HoverOverlay" CornerRadius="8" Background="#000000" Opacity="0" />
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger SourceName="AccentBar" Property="Background" Value="{x:Static Brushes.Transparent}">
+                            <Setter TargetName="LabelStack" Property="Margin" Value="8,7,8,6" />
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.06" />
                         </Trigger>

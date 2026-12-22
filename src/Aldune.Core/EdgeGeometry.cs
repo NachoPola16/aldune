@@ -92,6 +92,7 @@ public static class EdgeGeometry
     public static double PitchFor(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null)
     {
         var m = metrics ?? DockMetrics.Classic;
+        if (m.Row) return m.NaturalPitch; // a row of pills scrolls, it never overlaps
         noteCount = m.Rows(noteCount);
         if (noteCount <= 1) return m.NaturalPitch;
 
@@ -216,12 +217,30 @@ public static class EdgeGeometry
         double thickness = (metrics ?? DockMetrics.Classic).WindowThickness;
         if (edge is not (EdgePosition.Top or EdgePosition.Bottom)) return thickness;
 
+        if (metrics is { Row: true } row)
+        {
+            double content = RowViewportLength(area, noteCount, row) + row.TabGap + row.FooterWidthFor(5);
+            return Math.Min(area.Width, Math.Max(content, row.RestStripLength(noteCount)) + ShadowMargin * 2);
+        }
+
         double required = Math.Max(
             thickness,
             (metrics ?? DockMetrics.Classic).RestStripLength(noteCount) + (metrics ?? DockMetrics.Classic).RestContainerPad * 2);
         double fitBudget = Math.Max(thickness, area.Width - ShadowMargin * 2);
         double budget = Math.Max(thickness, Math.Min(area.Width * MaxScreenFraction, fitBudget));
         return Math.Min(required, budget);
+    }
+
+    /// <summary>Height of the single row of a <see cref="DockMetrics.Row"/> design: the pills and the buttons side by side.</summary>
+    public const double RowThickness = 44;
+
+    /// <summary>How much of a row of pills shows at once: whole pills only, leaving room for the buttons; the rest scrolls.</summary>
+    public static double RowViewportLength(WorkingArea area, int noteCount, DockMetrics metrics)
+    {
+        double pitch = metrics.TabWidth + metrics.TabGap;
+        double room = area.Width * MaxScreenFraction - metrics.FooterWidthFor(5) - metrics.TabGap - ShadowMargin * 2;
+        int fit = Math.Max(1, (int)Math.Floor((room + metrics.TabGap) / pitch));
+        return Math.Clamp(noteCount, 1, fit) * pitch - metrics.TabGap;
     }
 
     /// <summary>Longitud mínima, para que con 0-1 notas siga siendo un objetivo razonable.</summary>
@@ -263,6 +282,7 @@ public static class EdgeGeometry
     public static double WindowLength(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null)
     {
         var m = metrics ?? DockMetrics.Classic;
+        if (m.Row && edge is EdgePosition.Top or EdgePosition.Bottom) return RowThickness + ShadowMargin * 2;
         return Math.Max(VisibleStripLength(area, edge, noteCount, m), m.NaturalPitch)
             + m.TabShadowHeadroom + m.FooterLength + ShadowMargin * 2;
     }

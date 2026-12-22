@@ -38,7 +38,8 @@ public sealed record DockMetrics(
     bool SingleRestMark = false,
     int Columns = 1,
     double CardWidth = 0,
-    int RestColumns = 1)
+    int RestColumns = 1,
+    bool Row = false)
 {
     /// <summary>The measures the dock had before designs existed.</summary>
     public static DockMetrics Classic { get; } = new();
@@ -72,6 +73,10 @@ public sealed record DockMetrics(
     internal static DockMetrics IndexTabs { get; } = new(TabWidth: 232, TabHeight: 54, TabGap: 0, MinPitch: 54, TabShadowHeadroom: 8,
         RestDashLength: 74, RestGap: 4, RestContainerWidth: 22, RestContainerInset: 0, RestContainerPad: 0);
 
+    // G: not a choice of its own. The side designs turn into this row of pills on the top and bottom edges; the pills never overlap.
+    internal static DockMetrics TopBar { get; } = new(TabWidth: 140, TabHeight: 34, TabGap: 8, MinPitch: 148, TabShadowHeadroom: 0, ShowsPreview: false,
+        RestDashLength: 48, RestGap: 5, RestContainerWidth: 8, RestContainerInset: 0, RestContainerPad: 0, Row: true);
+
     /// <summary>Width of one tab or card (the whole column unless the design has several).</summary>
     public double CellWidth => CardWidth > 0 ? CardWidth : TabWidth;
 
@@ -89,7 +94,7 @@ public sealed record DockMetrics(
         noteCount <= 0 ? 0 : SingleRestMark ? RestDashLength : (noteCount + RestColumns - 1) / RestColumns * (RestDashLength + RestGap) - RestGap;
 
     /// <summary>Step between tabs when they all fit.</summary>
-    public double NaturalPitch => TabHeight + TabGap;
+    public double NaturalPitch => (Row ? TabWidth : TabHeight) + TabGap;
 
     /// <summary>Step under which the preview is hidden instead of being cut by the next tab.</summary>
     public double PreviewVisiblePitch => TabHeight - 4;
@@ -107,7 +112,7 @@ public sealed record DockMetrics(
     public double WaveTop => LabelTop + 20 * FontScale;
 
     /// <summary>Whether the row of five buttons (with the optional view button) fits in a tab of this design.</summary>
-    public bool FitsViewButton => TabWidth >= FooterWidthFor(5);
+    public bool FitsViewButton => Row || TabWidth >= FooterWidthFor(5);
 
     /// <summary>The width of the row of buttons with this design's extra padding.</summary>
     public double FooterWidthFor(int buttons) => FooterWidth(buttons) + 2 * FooterBreath;
@@ -138,6 +143,7 @@ public static class DockDesigns
         DockDesign.Grid => DockMetrics.Grid,
         DockDesign.Masonry => DockMetrics.Masonry,
         DockDesign.IndexTabs => DockMetrics.IndexTabs,
+        DockDesign.TopBar => DockMetrics.TopBar,
         _ => DockMetrics.Classic
     };
 
@@ -146,13 +152,15 @@ public static class DockDesigns
 
     /// <summary>
     /// The design a dock on <paramref name="edge"/> draws. Everything from Rail on is a shape made for a side edge: on the top and bottom ones
-    /// they are read as Compact.
+    /// they become the row of pills (<see cref="DockDesign.TopBar"/>).
     /// </summary>
     public static DockDesign Effective(DockDesign design, EdgePosition edge) =>
         edge is EdgePosition.Top or EdgePosition.Bottom && design is DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks or DockDesign.Handle
             or DockDesign.Grid or DockDesign.Masonry or DockDesign.IndexTabs
-            ? DockDesign.Compact
-            : design;
+            ? DockDesign.TopBar
+            : design == DockDesign.TopBar && edge is EdgePosition.Left or EdgePosition.Right
+                ? DockDesign.Classic // only a hand-edited settings file can ask for this
+                : design;
 
     /// <summary>How far the ribbon of a note peeks out of a folded Bookmarks dock: three lengths, always the same one for the same note.</summary>
     public static double RibbonLength(Guid noteId) => 14 + noteId.ToByteArray()[0] % 3 * 5;

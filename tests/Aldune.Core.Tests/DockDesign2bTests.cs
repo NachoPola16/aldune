@@ -11,13 +11,13 @@ public class DockDesign2bTests
     [InlineData(DockDesign.Rail)]
     [InlineData(DockDesign.Chips)]
     [InlineData(DockDesign.Bookmarks)]
-    public void TheyFallBackToCompact_OnTopAndBottom(DockDesign design)
+    public void TheyBecomeTheRowOfPills_OnTopAndBottom(DockDesign design)
     {
-        Assert.Equal(DockDesign.Compact, DockDesigns.Effective(design, EdgePosition.Top));
-        Assert.Equal(DockDesign.Compact, DockDesigns.Effective(design, EdgePosition.Bottom));
+        Assert.Equal(DockDesign.TopBar, DockDesigns.Effective(design, EdgePosition.Top));
+        Assert.Equal(DockDesign.TopBar, DockDesigns.Effective(design, EdgePosition.Bottom));
         Assert.Equal(design, DockDesigns.Effective(design, EdgePosition.Left));
         Assert.Equal(design, DockDesigns.Effective(design, EdgePosition.Right));
-        Assert.Equal(DockDesigns.MetricsFor(DockDesign.Compact), DockDesigns.MetricsFor(design, EdgePosition.Top));
+        Assert.Equal(DockDesigns.MetricsFor(DockDesign.TopBar), DockDesigns.MetricsFor(design, EdgePosition.Top));
     }
 
     [Theory]

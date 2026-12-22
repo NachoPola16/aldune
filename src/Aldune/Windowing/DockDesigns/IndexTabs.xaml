@@ -65,7 +65,7 @@
     <DataTemplate x:Key="RestDashTemplate">
         <Border Width="22" Height="74" Margin="0,0,0,4" CornerRadius="7,0,0,7" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}">
             <!-- The title reads top to bottom, centred both ways. -->
-            <TextBlock Text="{Binding Converter={StaticResource Label}}" Foreground="#3A362E" FontSize="11" FontWeight="SemiBold"
+            <TextBlock Text="{Binding Converter={StaticResource Label}}" Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=PillInk}" FontSize="11" FontWeight="SemiBold"
                        FlowDirection="LeftToRight" MaxWidth="64" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                        HorizontalAlignment="Center" VerticalAlignment="Center">
                 <!-- Centres the capitals: the room for descenders would leave them 1 px to one side. -->
