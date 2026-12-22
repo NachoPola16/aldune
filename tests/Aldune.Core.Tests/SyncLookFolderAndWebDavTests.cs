@@ -53,7 +53,7 @@ public sealed class SyncLookFolderAndWebDavTests : IDisposable
         transport.WriteLook(new byte[] { 2, 2 });
 
         Assert.Equal(new byte[] { 2, 2 }, transport.ReadLook());
-        Assert.Equal(["look.aldune"], Directory.GetFiles(folder).Select(Path.GetFileName).ToArray());
+        Assert.Equal(["look.aldune"], Directory.GetFiles(folder).Select(f => Path.GetFileName(f)!).ToArray());
     }
 
     [Fact]

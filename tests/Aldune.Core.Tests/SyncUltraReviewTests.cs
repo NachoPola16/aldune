@@ -76,7 +76,7 @@ public sealed class SyncUltraReviewTests : IDisposable
     }
 
     [Fact]
-    public void AServerUrlWithASubPath_KeepsItsLastSegment()
+    public async Task AServerUrlWithASubPath_KeepsItsLastSegment()
     {
         using var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
         listener.Start();
@@ -95,6 +95,6 @@ public sealed class SyncUltraReviewTests : IDisposable
 
         transport.ReadAll();
 
-        Assert.Equal("GET /aldune/api/v1/objects HTTP/1.1", requestLine.Result);
+        Assert.Equal("GET /aldune/api/v1/objects HTTP/1.1", await requestLine);
     }
 }
