@@ -1,0 +1,66 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Aldune.Windowing"
+                    xmlns:res="clr-namespace:Aldune.Resources">
+    <!-- E: notched ribbons of 200 x 40 (the point is on the inner side); folded, ribbons that peek out with one of three lengths. -->
+    <local:NoteTabLabelConverter x:Key="Label" />
+    <local:NoteFaceConverter x:Key="Face" />
+    <local:NoteLinkedConverter x:Key="Linked" />
+    <BooleanToVisibilityConverter x:Key="Visible" />
+    <DropShadowEffect x:Key="Shadow" BlurRadius="9" ShadowDepth="3" Direction="95" Color="#000000" Opacity="0.38" />
+    <local:RibbonLengthConverter x:Key="RibbonLength" />
+    <Style x:Key="NoteTabButtonStyle" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AlduneFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="CardRoot">
+                        <!-- ShapeLayer is mirrored by code on the left edge. -->
+                        <Grid x:Name="ShapeLayer">
+                            <Path x:Name="CardShadowLayer" Data="M18,0 L200,0 L200,40 L18,40 L0,20 Z" Fill="{TemplateBinding Background}" Effect="{StaticResource Shadow}" />
+                            <Path Data="M18,0 L200,0 L200,40 L18,40 L0,20 Z" Fill="{TemplateBinding Background}" />
+                            <!-- On looks whose face is not the note colour this strip is what still tells the notes apart. -->
+                            <Rectangle Width="4" HorizontalAlignment="Right" Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+                            <Path x:Name="HoverOverlay" Data="M18,0 L200,0 L200,40 L18,40 L0,20 Z" Fill="#1E1A14" Opacity="0" />
+                        </Grid>
+                        <Grid x:Name="LabelStack" VerticalAlignment="Center" Margin="30,0,14,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Converter={StaticResource Label}}" Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Ink}" FontSize="12"
+                                       FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                            <StackPanel x:Name="BadgeRow" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                <TextBlock x:Name="PinBadge" Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                           Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Ink}" VerticalAlignment="Center" Margin="0,0,7,0"
+                                           Visibility="{Binding IsPinnedToTop, Converter={StaticResource Visible}}"
+                                           ToolTip="{x:Static res:Strings.PinnedToTopMarker}" />
+                                <TextBlock x:Name="LinkBadge" Text="&#xE7C3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                                           Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Label}" VerticalAlignment="Center" Margin="0,0,7,0" Opacity="0.75"
+                                           Visibility="{Binding Converter={StaticResource Linked}}"
+                                           ToolTip="{Binding Converter={StaticResource Linked}, ConverterParameter=Path}" />
+                                <TextBlock x:Name="ReminderBadge" Text="&#xE917;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                           Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Label}" VerticalAlignment="Center" Visibility="Collapsed" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.08" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.16" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <DataTemplate x:Key="RestDashTemplate">
+        <Grid Width="24" Height="22" Margin="0,0,0,13">
+            <Polygon Points="8,0 24,0 24,22 8,22 0,11" Stretch="Fill" HorizontalAlignment="Right" Height="22"
+                     Width="{Binding Id, Converter={StaticResource RibbonLength}}" Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

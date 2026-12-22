@@ -29,7 +29,12 @@ public sealed record DockMetrics(
     bool ShowsPreview = true,
     double LabelTop = 9,
     double LabelInset = 16,
-    double FooterBreath = 0)
+    double FooterBreath = 0,
+    double RestDashLength = EdgeGeometry.RestDashLength,
+    double RestGap = EdgeGeometry.RestGap,
+    double RestContainerWidth = EdgeGeometry.RestContainerWidth,
+    double RestContainerInset = EdgeGeometry.RestContainerInset,
+    double RestContainerPad = EdgeGeometry.RestContainerPad)
 {
     /// <summary>The measures the dock had before designs existed.</summary>
     public static DockMetrics Classic { get; } = new();
@@ -40,6 +45,23 @@ public sealed record DockMetrics(
     internal static DockMetrics Round { get; } = new(TabWidth: 200, TabHeight: 48, TabGap: 8, MinPitch: 30, LabelTop: 8, LabelInset: 24, FooterBreath: 3,
         FooterLength: EdgeGeometry.FooterLength + 6);
     internal static DockMetrics Minimal { get; } = new(TabWidth: 164, TabHeight: 34, TabGap: 6, MinPitch: 26, FontScale: 0.9, ShowsPreview: false);
+
+    // Rail (A), Chips (B) and Bookmarks (E) have their own tab template and folded strip. Their strip is flush to the screen edge, with no container.
+    internal static DockMetrics Rail { get; } = new(TabWidth: 178, TabHeight: 34, TabGap: 2, MinPitch: 26, ShowsPreview: false,
+        RestDashLength: 28, RestGap: 2, RestContainerWidth: 6, RestContainerInset: 0, RestContainerPad: 0);
+    internal static DockMetrics Chips { get; } = new(TabWidth: 186, TabHeight: 36, TabGap: 6, MinPitch: 28, ShowsPreview: false,
+        RestDashLength: 26, RestGap: 12, RestContainerWidth: 16, RestContainerInset: 0, RestContainerPad: 0);
+    internal static DockMetrics Bookmarks { get; } = new(TabWidth: 200, TabHeight: 40, TabGap: 8, MinPitch: 30, ShowsPreview: false,
+        RestDashLength: 22, RestGap: 13, RestContainerWidth: 24, RestContainerInset: 0, RestContainerPad: 0);
+
+    /// <summary>Least width of the zone that wakes a folded dock: a 6 px rail alone would be too thin to aim at.</summary>
+    private const double MinRestSliver = 20;
+
+    /// <summary>Width of the folded strip plus its distance to the screen edge on both sides: the zone that wakes the dock.</summary>
+    public double RestSliverWidth => Math.Max(MinRestSliver, RestContainerWidth + 2 * RestContainerInset);
+
+    /// <summary>Length of the folded strip with one mark per note.</summary>
+    public double RestStripLength(int noteCount) => noteCount <= 0 ? 0 : noteCount * (RestDashLength + RestGap) - RestGap;
 
     /// <summary>Step between tabs when they all fit.</summary>
     public double NaturalPitch => TabHeight + TabGap;
@@ -84,8 +106,26 @@ public static class DockDesigns
         DockDesign.Compact => DockMetrics.Compact,
         DockDesign.Round => DockMetrics.Round,
         DockDesign.Minimal => DockMetrics.Minimal,
+        DockDesign.Rail => DockMetrics.Rail,
+        DockDesign.Chips => DockMetrics.Chips,
+        DockDesign.Bookmarks => DockMetrics.Bookmarks,
         _ => DockMetrics.Classic
     };
+
+    /// <summary>The metrics of the design a dock on <paramref name="edge"/> really uses.</summary>
+    public static DockMetrics MetricsFor(DockDesign design, EdgePosition edge) => MetricsFor(Effective(design, edge));
+
+    /// <summary>
+    /// The design a dock on <paramref name="edge"/> draws. Rail, Chips and Bookmarks are shapes made for a side edge: on the top and bottom ones
+    /// they are read as Compact.
+    /// </summary>
+    public static DockDesign Effective(DockDesign design, EdgePosition edge) =>
+        edge is EdgePosition.Top or EdgePosition.Bottom && design is DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks
+            ? DockDesign.Compact
+            : design;
+
+    /// <summary>How far the ribbon of a note peeks out of a folded Bookmarks dock: three lengths, always the same one for the same note.</summary>
+    public static double RibbonLength(Guid noteId) => 14 + noteId.ToByteArray()[0] % 3 * 5;
 
     /// <summary>
     /// The corner style the dock really uses: the Round design brings round corners with it (its tab ends in a pill) when the setting just follows the look,

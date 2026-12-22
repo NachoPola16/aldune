@@ -180,11 +180,12 @@ public static class EdgeGeometry
             // admitía una pastilla más de la que luego podía medir el Border y la última quedaba
             // cortada por el viewport.
             : Math.Max(0, WindowLength(area, edge, noteCount, metrics) - ShadowMargin * 2);
-        double usable = available - RestContainerPad * 2;
+        var m = metrics ?? DockMetrics.Classic;
+        double usable = available - m.RestContainerPad * 2;
         if (usable <= 0) return 0;
 
         // n guiones ocupan n*pitch - gap.
-        int capacity = (int)Math.Floor((usable + RestGap) / RestPitch);
+        int capacity = (int)Math.Floor((usable + m.RestGap) / (m.RestDashLength + m.RestGap));
         return Math.Max(capacity, 0);
     }
 
@@ -215,7 +216,7 @@ public static class EdgeGeometry
 
         double required = Math.Max(
             thickness,
-            RestStripLength(noteCount) + RestContainerPad * 2);
+            (metrics ?? DockMetrics.Classic).RestStripLength(noteCount) + (metrics ?? DockMetrics.Classic).RestContainerPad * 2);
         double fitBudget = Math.Max(thickness, area.Width - ShadowMargin * 2);
         double budget = Math.Max(thickness, Math.Min(area.Width * MaxScreenFraction, fitBudget));
         return Math.Min(required, budget);
@@ -324,15 +325,17 @@ public static class EdgeGeometry
         double stripAxisLength = edge is EdgePosition.Top or EdgePosition.Bottom
             ? window.Width
             : windowLength;
-        double length = Math.Min(RestStripLength(edge, dashes) + RestContainerPad * 2, stripAxisLength);
+        var m = metrics ?? DockMetrics.Classic;
+        double sliver = m.RestSliverWidth;
+        double length = Math.Min(m.RestStripLength(dashes) + m.RestContainerPad * 2, stripAxisLength);
         double start = Math.Max(0, (stripAxisLength - length) / 2);
 
         Rect tight = edge switch
         {
-            EdgePosition.Top => new Rect(window.X + start, window.Y, length, RestSliverWidth),
-            EdgePosition.Bottom => new Rect(window.X + start, window.Y + window.Height - RestSliverWidth, length, RestSliverWidth),
-            EdgePosition.Left => new Rect(window.X, window.Y + start, RestSliverWidth, length),
-            EdgePosition.Right => new Rect(window.X + window.Width - RestSliverWidth, window.Y + start, RestSliverWidth, length),
+            EdgePosition.Top => new Rect(window.X + start, window.Y, length, sliver),
+            EdgePosition.Bottom => new Rect(window.X + start, window.Y + window.Height - sliver, length, sliver),
+            EdgePosition.Left => new Rect(window.X, window.Y + start, sliver, length),
+            EdgePosition.Right => new Rect(window.X + window.Width - sliver, window.Y + start, sliver, length),
             _ => throw new ArgumentOutOfRangeException(nameof(edge))
         };
 

@@ -36,6 +36,8 @@ public sealed class NoteTabLabelConverter : IValueConverter
             ? ProtectedTitleRules.Visible(note!) ?? Strings.ProtectedNote
             : note is not null ? LinkedNoteDisplay.Title(note) : NoteTitleHelper.GetTitle(text);
         if (string.IsNullOrWhiteSpace(title)) return string.Empty;
+        // The disc of the Chips design: from the plain title, so a look's adornment (a channel number) is not taken for the initial.
+        if (parameter as string == "Initial") return NoteInitial.Of(title);
 
         // Mayúsculas espaciadas de siempre o el adorno de la piel (NoteLabels, en Core, con tests).
         int channel = note is null ? 0 : NoteChannelDisplay.Of(note.Id);

@@ -9,5 +9,11 @@ public enum DockDesign
     Classic = 0,
     Compact = 1,
     Round = 2,
-    Minimal = 3
+    Minimal = 3,
+    /// <summary>A: flat rows with a colour stripe; folded, a thin rail.</summary>
+    Rail = 4,
+    /// <summary>B: pills with the initial of the note; folded, half-hidden round chips.</summary>
+    Chips = 5,
+    /// <summary>E: notched ribbons; folded, ribbons of different lengths.</summary>
+    Bookmarks = 6
 }

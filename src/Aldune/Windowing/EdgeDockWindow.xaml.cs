@@ -117,7 +117,10 @@ public partial class EdgeDockWindow : Window
     private Thickness _tabMargin = new(0, 0, 0, DockMetrics.Classic.TabGap);
 
     /// <summary>The measures of the design in use (tab size, gaps…); Classic until a settings object says otherwise.</summary>
-    private DockMetrics Metrics => DockDesigns.MetricsFor(_settings?.DockDesign ?? DockDesign.Classic);
+    private DockMetrics Metrics => DockDesigns.MetricsFor(Design);
+
+    /// <summary>The design this dock draws: the chosen one, or what stands in for it on this edge.</summary>
+    private DockDesign Design => DockDesigns.Effective(_settings?.DockDesign ?? DockDesign.Classic, _edge);
 
     private bool IsTopBottomEdge => _edge is EdgePosition.Top or EdgePosition.Bottom;
 
@@ -130,10 +133,11 @@ public partial class EdgeDockWindow : Window
     {
         InitializeComponent();
         _settings = settings;
+        _edge = edge; // first: the design, and so the measures, depend on the edge
         _tabMargin = new Thickness(0, 0, 0, Metrics.TabGap);
         ApplyDesignResources();
-        _edge = edge;
         ApplyEdgeAlignment();
+        ApplyDesignTemplates();
         SpaceFooterButtons();
         // Una barra de tareas que se oculta sola en este mismo canto aparece al llevar el ratón a su
         // última fila, y la botonera del dock desplegado la tapaba (medido: la barra no llegaba a
@@ -319,6 +323,32 @@ public partial class EdgeDockWindow : Window
         Resources["DockWaveMargin"] = new Thickness(0, m.WaveTop, 16, 0);
         DockSnippetConverter.ShowsPreview = m.ShowsPreview;
         TabsList.Margin = new Thickness(0, Metrics.TabShadowHeadroom, 0, 0);
+    }
+
+    /// <summary>
+    /// Rail, Chips and Bookmarks bring their own tab template and folded strip (Windowing/DockDesigns); the other designs are the Classic
+    /// template with other measures, so nothing is touched for them. Runs after <see cref="ApplyEdgeAlignment"/>, which places the Classic strip.
+    /// </summary>
+    private void ApplyDesignTemplates()
+    {
+        if (Design is not (DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks)) return;
+
+        var design = new ResourceDictionary { Source = new Uri($"/aldune;component/Windowing/DockDesigns/{Design}.xaml", UriKind.Relative) };
+        Resources["NoteTabButtonStyle"] = design["NoteTabButtonStyle"];
+        RestList.ItemTemplate = (DataTemplate)design["RestDashTemplate"];
+        RestList.Margin = new Thickness(0, 0, 0, -Metrics.RestGap);
+
+        // No container: the marks sit on the screen edge themselves. Local values beat the style that paints the Classic strip.
+        RestStrip.Style = null;
+        RestStrip.Background = Brushes.Transparent;
+        RestStrip.Effect = null;
+        RestStrip.CornerRadius = new CornerRadius(0);
+        RestStrip.Padding = new Thickness(0, Metrics.RestContainerPad, 0, Metrics.RestContainerPad);
+        RestStrip.Width = Metrics.RestContainerWidth;
+        RestStripBevel.Visibility = Visibility.Collapsed;
+        RestStrip.Margin = new Thickness(0);
+        // The templates are drawn for the right edge; on the left one the layout is mirrored (text is not: WPF only mirrors the boxes and shapes).
+        if (_edge == EdgePosition.Left) RestStrip.FlowDirection = FlowDirection.RightToLeft;
     }
 
     private void ApplyEdgeAlignment()
@@ -528,6 +558,14 @@ public partial class EdgeDockWindow : Window
         {
             wave.HorizontalAlignment = HorizontalAlignment.Left;
             wave.Margin = MirrorHorizontal(wave.Margin);
+        }
+
+        // The ribbon of the Bookmarks design points away from the screen edge.
+        if (button.Template.FindName("ShapeLayer", button) is FrameworkElement shape)
+        {
+            shape.RenderTransformOrigin = new Point(0.5, 0.5);
+            shape.RenderTransform = new ScaleTransform(-1, 1);
+            if (button.Template.FindName("LabelStack", button) is FrameworkElement label) label.Margin = MirrorHorizontal(label.Margin);
         }
     }
 
@@ -4066,9 +4104,9 @@ public partial class EdgeDockWindow : Window
         // enteras en cada SetNotes, así que no basta con corregirlo una vez en el constructor.
         if (_edge == EdgePosition.Left) ApplyLeftEdgeTabShape(button);
         else if (IsTopBottomEdge) ApplyTopBottomTabShape(button);
-        ApplyFaceFinish(button);
+        if (Design != DockDesign.Rail) ApplyFaceFinish(button); // the rows of the rail are chrome, not note faces
         // Sombra apagada en Ajustes: la capa de sombra se queda sin efecto y la tarjeta queda plana.
-        if (_settings is { DockCardShadow: false } && button.Template.FindName("CardShadowLayer", button) is Border flat)
+        if (_settings is { DockCardShadow: false } && button.Template.FindName("CardShadowLayer", button) is UIElement flat)
             flat.Effect = null;
 
         // La última no lleva el margen del solape. En esta disposición el margen es inferior y no

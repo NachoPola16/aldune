@@ -550,7 +550,7 @@
                                     PreviewMouseLeftButtonUp="OnTabDragEnd"
                                     LostMouseCapture="OnTabLostMouseCapture"
                                     Tag="{Binding}"
-                                    Style="{StaticResource NoteTabButtonStyle}" />
+                                    Style="{DynamicResource NoteTabButtonStyle}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
