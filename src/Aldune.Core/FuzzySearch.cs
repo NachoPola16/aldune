@@ -27,6 +27,13 @@ public static class FuzzySearch
         return builder.ToString();
     }
 
+    /// <summary>Whether a label is worth listing as a result. Three characters leave out units and symbols, but a Chinese or Japanese word often has two.</summary>
+    public static bool IsLabel(string? text)
+    {
+        text = text?.Trim() ?? "";
+        return text.Length >= 3 || (text.Length == 2 && text.All(c => char.GetUnicodeCategory(c) == UnicodeCategory.OtherLetter));
+    }
+
     private static string[] Words(string? text) => Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>0 when the text does not answer the query, up to 1 for an exact match.</summary>

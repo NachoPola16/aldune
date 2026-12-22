@@ -3,6 +3,20 @@ namespace Aldune.Core.Tests;
 public class FuzzySearchTests
 {
     [Theory]
+    [InlineData("Dock", true)]
+    [InlineData("Tag", true)]
+    [InlineData("丸く", true)]   // «Round» in Japanese
+    [InlineData("同步", true)]   // «Sync» in Chinese
+    [InlineData("音", false)]
+    [InlineData("OK", false)]
+    [InlineData("1.", false)]
+    [InlineData("  丸 ", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void IsLabel_KeepsShortWordsOnlyWhereWordsAreShort(string? text, bool expected) =>
+        Assert.Equal(expected, FuzzySearch.IsLabel(text));
+
+    [Theory]
     [InlineData("sincronizacion", "Sincronización")]
     [InlineData("SINCRONIZACIÓN", "sincronizacion")]
     [InlineData("tamano", "Tamaño del texto")]

@@ -57,7 +57,7 @@ public partial class SettingsWindow
                     _ => null,
                 };
                 text = text?.Trim();
-                if (child is FrameworkElement element && text is { Length: >= 3 } && seen.Add(page + "\n" + text))
+                if (child is FrameworkElement element && text is not null && FuzzySearch.IsLabel(text) && seen.Add(page + "\n" + text))
                     entries.Add(new SettingEntry(page, text, element));
                 Collect(child, page);
             }
