@@ -35,7 +35,10 @@ public sealed record DockMetrics(
     double RestContainerWidth = EdgeGeometry.RestContainerWidth,
     double RestContainerInset = EdgeGeometry.RestContainerInset,
     double RestContainerPad = EdgeGeometry.RestContainerPad,
-    bool SingleRestMark = false)
+    bool SingleRestMark = false,
+    int Columns = 1,
+    double CardWidth = 0,
+    int RestColumns = 1)
 {
     /// <summary>The measures the dock had before designs existed.</summary>
     public static DockMetrics Classic { get; } = new();
@@ -59,6 +62,22 @@ public sealed record DockMetrics(
     internal static DockMetrics Handle { get; } = new(TabWidth: 208, TabHeight: 30, TabGap: 2, MinPitch: 32, TabShadowHeadroom: 36, ShowsPreview: false,
         RestDashLength: 100, RestGap: 0, RestContainerWidth: 30, RestContainerInset: 0, RestContainerPad: 0, SingleRestMark: true);
 
+    // D1 and D2: cards in two columns inside a panel; TabWidth is the panel's column and CardWidth a card. They never overlap.
+    internal static DockMetrics Grid { get; } = new(TabWidth: 232, TabHeight: 64, TabGap: 8, MinPitch: 72, TabShadowHeadroom: 8, FontScale: 0.9,
+        LabelTop: 7, RestDashLength: 9, RestGap: 3, RestContainerWidth: 26, RestContainerInset: 0, RestContainerPad: 6, Columns: 2, CardWidth: 104,
+        RestColumns: 2);
+    // The window is sized as if every card were nearly the tallest one; shorter cards leave air at the foot of the panel.
+    internal static DockMetrics Masonry { get; } = Grid with { TabHeight = 88, MinPitch = 96 };
+    // F: rows of an index page; folded, one sideways tab per note.
+    internal static DockMetrics IndexTabs { get; } = new(TabWidth: 232, TabHeight: 54, TabGap: 0, MinPitch: 54, TabShadowHeadroom: 8,
+        RestDashLength: 74, RestGap: 4, RestContainerWidth: 22, RestContainerInset: 0, RestContainerPad: 0);
+
+    /// <summary>Width of one tab or card (the whole column unless the design has several).</summary>
+    public double CellWidth => CardWidth > 0 ? CardWidth : TabWidth;
+
+    /// <summary>Rows that <paramref name="noteCount"/> tabs take.</summary>
+    public int Rows(int noteCount) => (noteCount + Columns - 1) / Columns;
+
     /// <summary>Least width of the zone that wakes a folded dock: a 6 px rail alone would be too thin to aim at.</summary>
     private const double MinRestSliver = 20;
 
@@ -67,7 +86,7 @@ public sealed record DockMetrics(
 
     /// <summary>Length of the folded strip: one mark per note, or the single handle.</summary>
     public double RestStripLength(int noteCount) =>
-        noteCount <= 0 ? 0 : SingleRestMark ? RestDashLength : noteCount * (RestDashLength + RestGap) - RestGap;
+        noteCount <= 0 ? 0 : SingleRestMark ? RestDashLength : (noteCount + RestColumns - 1) / RestColumns * (RestDashLength + RestGap) - RestGap;
 
     /// <summary>Step between tabs when they all fit.</summary>
     public double NaturalPitch => TabHeight + TabGap;
@@ -116,6 +135,9 @@ public static class DockDesigns
         DockDesign.Chips => DockMetrics.Chips,
         DockDesign.Bookmarks => DockMetrics.Bookmarks,
         DockDesign.Handle => DockMetrics.Handle,
+        DockDesign.Grid => DockMetrics.Grid,
+        DockDesign.Masonry => DockMetrics.Masonry,
+        DockDesign.IndexTabs => DockMetrics.IndexTabs,
         _ => DockMetrics.Classic
     };
 
@@ -123,11 +145,12 @@ public static class DockDesigns
     public static DockMetrics MetricsFor(DockDesign design, EdgePosition edge) => MetricsFor(Effective(design, edge));
 
     /// <summary>
-    /// The design a dock on <paramref name="edge"/> draws. Rail, Chips, Bookmarks and Handle are shapes made for a side edge: on the top and bottom ones
+    /// The design a dock on <paramref name="edge"/> draws. Everything from Rail on is a shape made for a side edge: on the top and bottom ones
     /// they are read as Compact.
     /// </summary>
     public static DockDesign Effective(DockDesign design, EdgePosition edge) =>
         edge is EdgePosition.Top or EdgePosition.Bottom && design is DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks or DockDesign.Handle
+            or DockDesign.Grid or DockDesign.Masonry or DockDesign.IndexTabs
             ? DockDesign.Compact
             : design;
 

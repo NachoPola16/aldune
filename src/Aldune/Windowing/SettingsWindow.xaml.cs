@@ -1221,6 +1221,9 @@ public partial class SettingsWindow : Window
         AddDockDesignRadio(DockDesign.Chips, Strings.DockDesignChips);
         AddDockDesignRadio(DockDesign.Bookmarks, Strings.DockDesignBookmarks);
         AddDockDesignRadio(DockDesign.Handle, Strings.DockDesignHandle);
+        AddDockDesignRadio(DockDesign.Grid, Strings.DockDesignGrid);
+        AddDockDesignRadio(DockDesign.Masonry, Strings.DockDesignMasonry);
+        AddDockDesignRadio(DockDesign.IndexTabs, Strings.DockDesignIndexTabs);
     }
 
     private void AddDockDesignRadio(DockDesign design, string label)

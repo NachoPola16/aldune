@@ -1,0 +1,66 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Aldune.Windowing"
+                    xmlns:res="clr-namespace:Aldune.Resources">
+    <!-- D1 and D2: cards in two columns inside a panel (title, badges and what fits of the note); folded, a pill with one square per note. -->
+    <local:NoteTabLabelConverter x:Key="Label" />
+    <local:NoteFaceConverter x:Key="Face" />
+    <local:NoteLinkedConverter x:Key="Linked" />
+    <local:DockSnippetConverter x:Key="Snippet" />
+    <BooleanToVisibilityConverter x:Key="Visible" />
+    <ItemsPanelTemplate x:Key="GridPanel">
+        <WrapPanel />
+    </ItemsPanelTemplate>
+    <ItemsPanelTemplate x:Key="MasonryPanel">
+        <local:MasonryPanel />
+    </ItemsPanelTemplate>
+    <ItemsPanelTemplate x:Key="SwatchPanel">
+        <WrapPanel Width="24" />
+    </ItemsPanelTemplate>
+    <Style x:Key="NoteTabButtonStyle" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AlduneFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="CardRoot">
+                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="8"
+                                BorderBrush="{DynamicResource AlduneDockRimBrush}" BorderThickness="1" />
+                        <DockPanel x:Name="LabelStack" Margin="8,7,8,6">
+                            <DockPanel DockPanel.Dock="Top">
+                                <StackPanel x:Name="BadgeRow" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="PinBadge" Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                                               Foreground="#3A362E" VerticalAlignment="Center" Margin="4,0,0,0"
+                                               Visibility="{Binding IsPinnedToTop, Converter={StaticResource Visible}}"
+                                               ToolTip="{x:Static res:Strings.PinnedToTopMarker}" />
+                                    <TextBlock x:Name="LinkBadge" Text="&#xE7C3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9"
+                                               Foreground="#6E675A" VerticalAlignment="Center" Margin="4,0,0,0"
+                                               Visibility="{Binding Converter={StaticResource Linked}}"
+                                               ToolTip="{Binding Converter={StaticResource Linked}, ConverterParameter=Path}" />
+                                    <TextBlock x:Name="ReminderBadge" Text="&#xE917;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                                               Foreground="#6E675A" VerticalAlignment="Center" Margin="4,0,0,0" Visibility="Collapsed" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Converter={StaticResource Label}}" Foreground="#3A362E" FontSize="11.5" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                            </DockPanel>
+                            <TextBlock x:Name="SnippetText" Text="{Binding Converter={StaticResource Snippet}}" Foreground="#6E675A" FontSize="10.5"
+                                       Margin="0,3,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <Border x:Name="HoverOverlay" CornerRadius="8" Background="#000000" Opacity="0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.06" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.12" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <DataTemplate x:Key="RestDashTemplate">
+        <Border Width="9" Height="9" Margin="1.5,0,1.5,3" CornerRadius="2" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+    </DataTemplate>
+</ResourceDictionary>

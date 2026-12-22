@@ -92,6 +92,7 @@ public static class EdgeGeometry
     public static double PitchFor(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null)
     {
         var m = metrics ?? DockMetrics.Classic;
+        noteCount = m.Rows(noteCount);
         if (noteCount <= 1) return m.NaturalPitch;
 
         double budget = FanBudget(area, edge, m);
@@ -114,7 +115,7 @@ public static class EdgeGeometry
     {
         if (noteCount <= 0) return 0;
         var m = metrics ?? DockMetrics.Classic;
-        return (noteCount - 1) * PitchFor(area, edge, noteCount, m) + m.TabHeight;
+        return (m.Rows(noteCount) - 1) * PitchFor(area, edge, noteCount, m) + m.TabHeight;
     }
 
     // --- Reposo -------------------------------------------------------------------------------
@@ -186,7 +187,7 @@ public static class EdgeGeometry
 
         // n guiones ocupan n*pitch - gap.
         int capacity = (int)Math.Floor((usable + m.RestGap) / (m.RestDashLength + m.RestGap));
-        return Math.Max(capacity, 0);
+        return Math.Max(capacity, 0) * m.RestColumns;
     }
 
     /// <summary>Guiones que se dibujan de verdad: los que hay, acotados a los que caben.</summary>

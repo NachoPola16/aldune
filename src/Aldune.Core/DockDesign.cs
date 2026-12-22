@@ -17,5 +17,11 @@ public enum DockDesign
     /// <summary>E: notched ribbons; folded, ribbons of different lengths.</summary>
     Bookmarks = 6,
     /// <summary>C: an open panel with the list of titles; folded, one handle with the number of notes.</summary>
-    Handle = 7
+    Handle = 7,
+    /// <summary>D1: a panel with two columns of small cards; folded, a pill of colour swatches.</summary>
+    Grid = 8,
+    /// <summary>D2: like Grid, with cards as tall as their note asks.</summary>
+    Masonry = 9,
+    /// <summary>F: binder tabs with the title written sideways; open, an index page.</summary>
+    IndexTabs = 10
 }

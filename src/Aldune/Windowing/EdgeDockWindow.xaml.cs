@@ -123,7 +123,10 @@ public partial class EdgeDockWindow : Window
     private DockDesign Design => DockDesigns.Effective(_settings?.DockDesign ?? DockDesign.Classic, _edge);
 
     /// <summary>The space above the first tab inside the scrolling list. The panel keeps its header outside the list, so it has none.</summary>
-    private double ListHeadroom => Design == DockDesign.Handle ? 0 : Metrics.TabShadowHeadroom;
+    private double ListHeadroom => IsPanel ? 0 : Metrics.TabShadowHeadroom;
+
+    /// <summary>The designs whose open dock is one panel, with a surface behind the list and the buttons.</summary>
+    private bool IsPanel => Design is DockDesign.Handle or DockDesign.Grid or DockDesign.Masonry or DockDesign.IndexTabs;
 
     private bool IsTopBottomEdge => _edge is EdgePosition.Top or EdgePosition.Bottom;
 
@@ -310,7 +313,7 @@ public partial class EdgeDockWindow : Window
     private void ApplyDesignResources()
     {
         var m = Metrics;
-        Resources["DockTabWidth"] = m.TabWidth;
+        Resources["DockTabWidth"] = m.CellWidth;
         Resources["DockTabHeight"] = m.TabHeight;
         Resources["DockTitleFontSize"] = m.TitleFontSize;
         Resources["DockPreviewFontSize"] = m.PreviewFontSize;
@@ -329,14 +332,14 @@ public partial class EdgeDockWindow : Window
     }
 
     /// <summary>
-    /// Rail, Chips, Bookmarks and Handle bring their own tab template and folded strip (Windowing/DockDesigns); the other designs are the Classic
+    /// The designs from Rail on bring their own tab template and folded strip (Windowing/DockDesigns); the other designs are the Classic
     /// template with other measures, so nothing is touched for them. Runs after <see cref="ApplyEdgeAlignment"/>, which places the Classic strip.
     /// </summary>
     private void ApplyDesignTemplates()
     {
-        if (Design is not (DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks or DockDesign.Handle)) return;
+        if (Design is DockDesign.Classic or DockDesign.Compact or DockDesign.Round or DockDesign.Minimal) return;
 
-        var design = new ResourceDictionary { Source = new Uri($"/aldune;component/Windowing/DockDesigns/{Design}.xaml", UriKind.Relative) };
+        var design = new ResourceDictionary { Source = new Uri($"/aldune;component/Windowing/DockDesigns/{(Design == DockDesign.Masonry ? DockDesign.Grid : Design)}.xaml", UriKind.Relative) };
         Resources["NoteTabButtonStyle"] = design["NoteTabButtonStyle"];
         RestList.ItemTemplate = (DataTemplate)design["RestDashTemplate"];
         RestList.Margin = new Thickness(0, 0, 0, -Metrics.RestGap);
@@ -353,18 +356,39 @@ public partial class EdgeDockWindow : Window
         // The templates are drawn for the right edge; on the left one the layout is mirrored (text is not: WPF only mirrors the boxes and shapes).
         if (_edge == EdgePosition.Left) RestStrip.FlowDirection = FlowDirection.RightToLeft;
 
-        if (Design == DockDesign.Handle) ApplyPanelLayout();
+        if (Metrics.Columns > 1) ApplyColumns(design);
+        if (IsPanel) ApplyPanelLayout();
     }
 
-    /// <summary>The Handle design opens into one panel: a surface behind the list and the buttons, with a header that does not scroll.</summary>
+    /// <summary>Grid and Masonry: the cards sit in two columns and the folded dock is a pill with two columns of squares.</summary>
+    private void ApplyColumns(ResourceDictionary design)
+    {
+        var m = Metrics;
+        TabsList.ItemsPanel = (ItemsPanelTemplate)design[Design == DockDesign.Masonry ? "MasonryPanel" : "GridPanel"];
+        TabsList.Width = m.Columns * (m.CellWidth + m.TabGap);
+        TabsList.HorizontalAlignment = HorizontalAlignment.Center;
+        RestList.ItemsPanel = (ItemsPanelTemplate)design["SwatchPanel"];
+        RestStrip.SetResourceReference(Border.BackgroundProperty, "AlduneGroundBrush");
+        // Rounded on the inner side; the right-to-left flow of the left dock mirrors it.
+        RestStrip.CornerRadius = new CornerRadius(8, 0, 0, 8);
+    }
+
+    /// <summary>A panel design: a surface behind the list and the buttons; Handle adds a header that does not scroll.</summary>
     private void ApplyPanelLayout()
     {
         PanelSurface.Visibility = Visibility.Visible;
-        PanelHeader.Visibility = Visibility.Visible;
+        PanelHeader.Visibility = Design == DockDesign.Handle ? Visibility.Visible : Visibility.Collapsed;
         if (_edge == EdgePosition.Left)
         {
             PanelSurface.CornerRadius = Mirror(PanelSurface.CornerRadius);
             PanelSurface.BorderThickness = MirrorHorizontal(PanelSurface.BorderThickness);
+        }
+
+        // An index page: the coloured tabs stick out of it, so it starts where they end and is one step lighter than the other panels.
+        if (Design == DockDesign.IndexTabs)
+        {
+            PanelSurface.Margin = _edge == EdgePosition.Left ? new Thickness(0, 0, 24, -6) : new Thickness(24, 0, 0, -6);
+            PanelSurface.SetResourceReference(Border.BackgroundProperty, "AlduneRaisedBrush");
         }
 
         TabsScroll.Margin = new Thickness(0, Metrics.TabShadowHeadroom, 0, 0);
@@ -3592,7 +3616,12 @@ public partial class EdgeDockWindow : Window
         }
         translate.BeginAnimation(TranslateTransform.YProperty, null);
         translate.BeginAnimation(TranslateTransform.XProperty, null);
-        if (IsTopBottomEdge)
+        if (Metrics.Columns > 1)
+        {
+            translate.X = position.X - _dragStart.X;
+            translate.Y = position.Y - _dragStart.Y;
+        }
+        else if (IsTopBottomEdge)
         {
             translate.X = position.X - _dragStart.X;
             translate.Y = 0;
@@ -3617,6 +3646,8 @@ public partial class EdgeDockWindow : Window
         double delta = IsTopBottomEdge
             ? dropPosition.X - _dragStart.X
             : dropPosition.Y - _dragStart.Y;
+        // In columns the destination is the card nearest to where it was let go; read it before the drag is undone.
+        int? slot = Metrics.Columns > 1 ? DroppedSlot() : null;
 
         _endingDrag = true;
         _dragButton.ReleaseMouseCapture();
@@ -3637,7 +3668,7 @@ public partial class EdgeDockWindow : Window
         int originalIndex = current.IndexOf(note.Id);
         if (originalIndex < 0) return;
 
-        int target = NoteOrdering.TargetIndex(
+        int target = slot ?? NoteOrdering.TargetIndex(
             originalIndex,
             delta,
             IsTopBottomEdge
@@ -3645,10 +3676,29 @@ public partial class EdgeDockWindow : Window
                 : EdgeGeometry.PitchFor(_workingArea, _edge, _noteCount, Metrics),
             current.Count);
 
-        if (originalIndex == target) return; // no se arrastró lo suficiente para cambiar de sitio
+        if (target < 0 || originalIndex == target) return; // no se arrastró lo suficiente para cambiar de sitio
 
         _repository.MoveNote(note.Id, target, current);
         _coordinator.RefreshAll();
+    }
+
+    /// <summary>Where the dragged card landed among the cards of its group (pinned or not), by the nearest centre.</summary>
+    private int DroppedSlot()
+    {
+        if (_dragButton is null || _dragNote is null) return -1;
+        var centres = new List<(double, double)>();
+        foreach (var note in (TabsList.ItemsSource as IEnumerable<Note>) ?? [])
+        {
+            if (note.IsPinnedToTop != _dragNote.IsPinnedToTop) continue;
+            if (TabsList.ItemContainerGenerator.ContainerFromItem(note) is not { } container || FirstButtonIn(container) is not { } button)
+                return -1;
+            var centre = button.TranslatePoint(new Point(button.ActualWidth / 2, button.ActualHeight / 2), TabsList);
+            // The dragged card counts from where it started, not from where it is now.
+            if (note.Id == _dragNote.Id && button.RenderTransform is TranslateTransform move) centre.Offset(-move.X, -move.Y);
+            centres.Add((centre.X, centre.Y));
+        }
+        var moved = _dragButton.TranslatePoint(new Point(_dragButton.ActualWidth / 2, _dragButton.ActualHeight / 2), TabsList);
+        return NoteOrdering.NearestSlot(moved.X, moved.Y, centres);
     }
 
     /// <summary>
@@ -4131,7 +4181,7 @@ public partial class EdgeDockWindow : Window
         // enteras en cada SetNotes, así que no basta con corregirlo una vez en el constructor.
         if (_edge == EdgePosition.Left) ApplyLeftEdgeTabShape(button);
         else if (IsTopBottomEdge) ApplyTopBottomTabShape(button);
-        if (Design is not (DockDesign.Rail or DockDesign.Handle)) ApplyFaceFinish(button); // their rows are chrome, not note faces
+        if (Design is not (DockDesign.Rail or DockDesign.Handle or DockDesign.IndexTabs)) ApplyFaceFinish(button); // their rows are chrome, not note faces
         // Sombra apagada en Ajustes: la capa de sombra se queda sin efecto y la tarjeta queda plana.
         if (_settings is { DockCardShadow: false } && button.Template.FindName("CardShadowLayer", button) is UIElement flat)
             flat.Effect = null;
@@ -4144,6 +4194,16 @@ public partial class EdgeDockWindow : Window
             : IsTopBottomEdge
                 ? new Thickness(0, 0, 0, Metrics.TabGap)
                 : _tabMargin;
+
+        // Cards in columns: half the gap on each side, and a row gap under all but the first row (Masonry's panel spaces its own).
+        if (Metrics.Columns > 1)
+        {
+            double half = Metrics.TabGap / 2;
+            button.Margin = new Thickness(half, Design == DockDesign.Grid && index >= Metrics.Columns ? Metrics.TabGap : 0, half, 0);
+            button.HorizontalAlignment = HorizontalAlignment.Center;
+        }
+        if (Design == DockDesign.Masonry && button.DataContext is Note card)
+            button.Height = MasonryLayout.CardHeight(card.IsProtected ? null : card.Text);
 
         button.Opacity = _fanState.IsExpanded ? 1 : 0;
         ApplyPreviewVisibility(button);

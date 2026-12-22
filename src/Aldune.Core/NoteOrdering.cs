@@ -88,4 +88,17 @@ public static class NoteOrdering
         if (count <= 0) return 0;
         return Math.Clamp(originalIndex + SlotShift(delta, pitch), 0, count - 1);
     }
+
+    /// <summary>For layouts with more than one column: the index of the slot whose centre is nearest the point where the card was dropped, -1 if none.</summary>
+    public static int NearestSlot(double x, double y, IReadOnlyList<(double X, double Y)> centres)
+    {
+        int best = -1;
+        double bestDistance = double.MaxValue;
+        for (int i = 0; i < centres.Count; i++)
+        {
+            double distance = (centres[i].X - x) * (centres[i].X - x) + (centres[i].Y - y) * (centres[i].Y - y);
+            if (distance < bestDistance) (best, bestDistance) = (i, distance);
+        }
+        return best;
+    }
 }
