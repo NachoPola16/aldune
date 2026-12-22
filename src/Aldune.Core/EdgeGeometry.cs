@@ -191,7 +191,8 @@ public static class EdgeGeometry
 
     /// <summary>Guiones que se dibujan de verdad: los que hay, acotados a los que caben.</summary>
     public static int VisibleRestDashes(WorkingArea area, EdgePosition edge, int noteCount, DockMetrics? metrics = null) =>
-        Math.Min(noteCount, RestDashCapacity(area, edge, noteCount, metrics));
+        Math.Min((metrics ?? DockMetrics.Classic).SingleRestMark ? Math.Min(noteCount, 1) : noteCount,
+            RestDashCapacity(area, edge, noteCount, metrics));
 
     // --- Ventana ------------------------------------------------------------------------------
 

@@ -491,6 +491,16 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
+            <!-- Handle design only: the panel behind the list and the buttons, and its fixed header. Shown and mirrored by code. -->
+            <Border x:Name="PanelSurface" Grid.RowSpan="2" Visibility="Collapsed" CornerRadius="14,0,0,14"
+                    Background="{DynamicResource AlduneGroundBrush}" BorderBrush="{DynamicResource AlduneHairlineBrush}" BorderThickness="1,1,0,1" />
+            <Grid x:Name="PanelHeader" Visibility="Collapsed" VerticalAlignment="Top" Height="34" Margin="16,2,16,0" IsHitTestVisible="False">
+                <TextBlock Text="{x:Static res:Strings.DockPanelTitle}" VerticalAlignment="Center" HorizontalAlignment="Left"
+                           FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AlduneTextBrush}" />
+                <TextBlock Text="{DynamicResource DockNoteCount}" VerticalAlignment="Center" HorizontalAlignment="Right"
+                           FontSize="12" Foreground="{DynamicResource AlduneTextFaintBrush}" />
+            </Grid>
+
             <!-- Auto y no Hidden: desde que la ventana tiene tope (ver EdgeGeometry.FanBudget), con
                  muchas notas queda abanico fuera de la vista, y sin barra no habría ninguna pista de
                  que se puede seguir bajando.

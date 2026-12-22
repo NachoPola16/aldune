@@ -15,5 +15,7 @@ public enum DockDesign
     /// <summary>B: pills with the initial of the note; folded, half-hidden round chips.</summary>
     Chips = 5,
     /// <summary>E: notched ribbons; folded, ribbons of different lengths.</summary>
-    Bookmarks = 6
+    Bookmarks = 6,
+    /// <summary>C: an open panel with the list of titles; folded, one handle with the number of notes.</summary>
+    Handle = 7
 }

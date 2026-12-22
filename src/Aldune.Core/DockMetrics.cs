@@ -34,7 +34,8 @@ public sealed record DockMetrics(
     double RestGap = EdgeGeometry.RestGap,
     double RestContainerWidth = EdgeGeometry.RestContainerWidth,
     double RestContainerInset = EdgeGeometry.RestContainerInset,
-    double RestContainerPad = EdgeGeometry.RestContainerPad)
+    double RestContainerPad = EdgeGeometry.RestContainerPad,
+    bool SingleRestMark = false)
 {
     /// <summary>The measures the dock had before designs existed.</summary>
     public static DockMetrics Classic { get; } = new();
@@ -54,14 +55,19 @@ public sealed record DockMetrics(
     internal static DockMetrics Bookmarks { get; } = new(TabWidth: 200, TabHeight: 40, TabGap: 8, MinPitch: 30, ShowsPreview: false,
         RestDashLength: 22, RestGap: 13, RestContainerWidth: 24, RestContainerInset: 0, RestContainerPad: 0);
 
+    // C: rows of a panel. They never overlap (least pitch = natural one), the headroom holds the panel's header and the folded dock is one handle.
+    internal static DockMetrics Handle { get; } = new(TabWidth: 208, TabHeight: 30, TabGap: 2, MinPitch: 32, TabShadowHeadroom: 36, ShowsPreview: false,
+        RestDashLength: 100, RestGap: 0, RestContainerWidth: 30, RestContainerInset: 0, RestContainerPad: 0, SingleRestMark: true);
+
     /// <summary>Least width of the zone that wakes a folded dock: a 6 px rail alone would be too thin to aim at.</summary>
     private const double MinRestSliver = 20;
 
     /// <summary>Width of the folded strip plus its distance to the screen edge on both sides: the zone that wakes the dock.</summary>
     public double RestSliverWidth => Math.Max(MinRestSliver, RestContainerWidth + 2 * RestContainerInset);
 
-    /// <summary>Length of the folded strip with one mark per note.</summary>
-    public double RestStripLength(int noteCount) => noteCount <= 0 ? 0 : noteCount * (RestDashLength + RestGap) - RestGap;
+    /// <summary>Length of the folded strip: one mark per note, or the single handle.</summary>
+    public double RestStripLength(int noteCount) =>
+        noteCount <= 0 ? 0 : SingleRestMark ? RestDashLength : noteCount * (RestDashLength + RestGap) - RestGap;
 
     /// <summary>Step between tabs when they all fit.</summary>
     public double NaturalPitch => TabHeight + TabGap;
@@ -109,6 +115,7 @@ public static class DockDesigns
         DockDesign.Rail => DockMetrics.Rail,
         DockDesign.Chips => DockMetrics.Chips,
         DockDesign.Bookmarks => DockMetrics.Bookmarks,
+        DockDesign.Handle => DockMetrics.Handle,
         _ => DockMetrics.Classic
     };
 
@@ -116,11 +123,11 @@ public static class DockDesigns
     public static DockMetrics MetricsFor(DockDesign design, EdgePosition edge) => MetricsFor(Effective(design, edge));
 
     /// <summary>
-    /// The design a dock on <paramref name="edge"/> draws. Rail, Chips and Bookmarks are shapes made for a side edge: on the top and bottom ones
+    /// The design a dock on <paramref name="edge"/> draws. Rail, Chips, Bookmarks and Handle are shapes made for a side edge: on the top and bottom ones
     /// they are read as Compact.
     /// </summary>
     public static DockDesign Effective(DockDesign design, EdgePosition edge) =>
-        edge is EdgePosition.Top or EdgePosition.Bottom && design is DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks
+        edge is EdgePosition.Top or EdgePosition.Bottom && design is DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks or DockDesign.Handle
             ? DockDesign.Compact
             : design;
 

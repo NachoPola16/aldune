@@ -1753,20 +1753,22 @@ public static class Strings
         "停靠栏淡入淡出和滑动的速度。Windows 的“动画效果”设置仍然优先：关闭时，无论此处如何选择，停靠栏都不会播放动画。");
     public static string DockDesignTitle => T("Dock design", "Diseño del dock", "Dock-Design", "Design du dock", "Design do dock", "Design del dock", "ドックのデザイン", "停靠栏样式");
     public static string DockDesignHint => T(
-        "The size and shape of the dock's tabs. Compact and Minimal take less room; Minimal shows only titles. Round also rounds the corners unless you choose them below. Colour rail, Chips and Bookmarks are for the side edges: on top and bottom they look like Compact.",
-        "El tamaño y la forma de las pestañas del dock. Compacto y Mínimo ocupan menos; Mínimo solo muestra títulos. Redondo también redondea las esquinas salvo que las elijas más abajo. Carril de color, Fichas y Marcadores son para los bordes laterales: arriba y abajo se ven como Compacto.",
-        "Größe und Form der Dock-Tabs. Kompakt und Minimal brauchen weniger Platz; Minimal zeigt nur Titel. Rund rundet auch die Ecken ab, sofern du sie nicht unten selbst wählst. Farbleiste, Chips und Lesezeichen sind für die Seitenränder: oben und unten sehen sie wie Kompakt aus.",
-        "La taille et la forme des onglets du dock. Compact et Minimal prennent moins de place ; Minimal n'affiche que les titres. Arrondi arrondit aussi les coins, sauf si vous les choisissez plus bas. Rail de couleur, Pastilles et Marque-pages sont faits pour les bords latéraux : en haut et en bas, ils ressemblent à Compact.",
-        "O tamanho e o formato das abas do dock. Compacto e Mínimo ocupam menos espaço; Mínimo mostra só os títulos. Arredondado também arredonda os cantos, a menos que você os escolha abaixo. Trilho de cor, Fichas e Marcadores são para as bordas laterais: em cima e embaixo ficam como Compacto.",
-        "La dimensione e la forma delle schede del dock. Compatto e Minimale occupano meno spazio; Minimale mostra solo i titoli. Arrotondato arrotonda anche gli angoli, a meno che tu non li scelga qui sotto. Binario di colore, Gettoni e Segnalibri sono per i bordi laterali: in alto e in basso appaiono come Compatto.",
-        "ドックのタブの大きさと形です。コンパクトとミニマルは場所を取らず、ミニマルはタイトルだけを表示します。ラウンドは、下で角を選ばない限り角も丸くします。カラーレール、チップ、しおりは左右の端向けです。上下の端ではコンパクトと同じ表示になります。",
-        "停靠栏标签的大小和形状。紧凑和极简占用空间更小，极简只显示标题。除非你在下方另选圆角，否则圆形样式也会让圆角变圆。色条、圆片和书签用于左右两侧：在顶部和底部显示为紧凑样式。");
+        "The size and shape of the dock's tabs. Compact and Minimal take less room; Minimal shows only titles. Round also rounds the corners unless you choose them below. Colour rail, Chips, Bookmarks and Handle are for the side edges: on top and bottom they look like Compact.",
+        "El tamaño y la forma de las pestañas del dock. Compacto y Mínimo ocupan menos; Mínimo solo muestra títulos. Redondo también redondea las esquinas salvo que las elijas más abajo. Carril de color, Fichas, Marcadores y Asa son para los bordes laterales: arriba y abajo se ven como Compacto.",
+        "Größe und Form der Dock-Tabs. Kompakt und Minimal brauchen weniger Platz; Minimal zeigt nur Titel. Rund rundet auch die Ecken ab, sofern du sie nicht unten selbst wählst. Farbleiste, Chips, Lesezeichen und Griff sind für die Seitenränder: oben und unten sehen sie wie Kompakt aus.",
+        "La taille et la forme des onglets du dock. Compact et Minimal prennent moins de place ; Minimal n'affiche que les titres. Arrondi arrondit aussi les coins, sauf si vous les choisissez plus bas. Rail de couleur, Pastilles, Marque-pages et Poignée sont faits pour les bords latéraux : en haut et en bas, ils ressemblent à Compact.",
+        "O tamanho e o formato das abas do dock. Compacto e Mínimo ocupam menos espaço; Mínimo mostra só os títulos. Arredondado também arredonda os cantos, a menos que você os escolha abaixo. Trilho de cor, Fichas, Marcadores e Alça são para as bordas laterais: em cima e embaixo ficam como Compacto.",
+        "La dimensione e la forma delle schede del dock. Compatto e Minimale occupano meno spazio; Minimale mostra solo i titoli. Arrotondato arrotonda anche gli angoli, a meno che tu non li scelga qui sotto. Binario di colore, Gettoni, Segnalibri e Maniglia sono per i bordi laterali: in alto e in basso appaiono come Compatto.",
+        "ドックのタブの大きさと形です。コンパクトとミニマルは場所を取らず、ミニマルはタイトルだけを表示します。ラウンドは、下で角を選ばない限り角も丸くします。カラーレール、チップ、しおり、ハンドルは左右の端向けです。上下の端ではコンパクトと同じ表示になります。",
+        "停靠栏标签的大小和形状。紧凑和极简占用空间更小，极简只显示标题。除非你在下方另选圆角，否则圆形样式也会让圆角变圆。色条、圆片、书签和把手用于左右两侧：在顶部和底部显示为紧凑样式。");
     public static string DockDesignClassic => T("Classic", "Clásico", "Klassisch", "Classique", "Clássico", "Classico", "クラシック", "经典");
     public static string DockDesignCompact => T("Compact", "Compacto", "Kompakt", "Compact", "Compacto", "Compatto", "コンパクト", "紧凑");
     public static string DockDesignRound => T("Round", "Redondo", "Rund", "Arrondi", "Arredondado", "Arrotondato", "ラウンド", "圆形");
     public static string DockDesignMinimal => T("Minimal", "Mínimo", "Minimal", "Minimal", "Mínimo", "Minimale", "ミニマル", "极简");
     public static string DockDesignRail => T("Colour rail", "Carril de color", "Farbleiste", "Rail de couleur", "Trilho de cor", "Binario di colore", "カラーレール", "色条");
     public static string DockDesignChips => T("Chips", "Fichas", "Chips", "Pastilles", "Fichas", "Gettoni", "チップ", "圆片");
+    public static string DockDesignHandle => T("Handle with count", "Asa con contador", "Griff mit Zähler", "Poignée avec compteur", "Alça com contador", "Maniglia con contatore", "件数つきハンドル", "带计数的把手");
+    public static string DockPanelTitle => T("Notes", "Notas", "Notizen", "Notes", "Notas", "Note", "メモ", "便签");
     public static string DockDesignBookmarks => T("Bookmarks", "Marcadores", "Lesezeichen", "Marque-pages", "Marcadores", "Segnalibri", "しおり", "书签");
     public static string DockCornersTitle => T("Dock corners", "Esquinas del dock", "Dock-Ecken", "Coins du dock", "Cantos do dock", "Angoli del dock", "ドックの角", "停靠栏圆角");
     public static string DockCornersHint => T(

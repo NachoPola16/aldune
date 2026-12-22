@@ -122,6 +122,9 @@ public partial class EdgeDockWindow : Window
     /// <summary>The design this dock draws: the chosen one, or what stands in for it on this edge.</summary>
     private DockDesign Design => DockDesigns.Effective(_settings?.DockDesign ?? DockDesign.Classic, _edge);
 
+    /// <summary>The space above the first tab inside the scrolling list. The panel keeps its header outside the list, so it has none.</summary>
+    private double ListHeadroom => Design == DockDesign.Handle ? 0 : Metrics.TabShadowHeadroom;
+
     private bool IsTopBottomEdge => _edge is EdgePosition.Top or EdgePosition.Bottom;
 
     public EdgeDockWindow(
@@ -326,12 +329,12 @@ public partial class EdgeDockWindow : Window
     }
 
     /// <summary>
-    /// Rail, Chips and Bookmarks bring their own tab template and folded strip (Windowing/DockDesigns); the other designs are the Classic
+    /// Rail, Chips, Bookmarks and Handle bring their own tab template and folded strip (Windowing/DockDesigns); the other designs are the Classic
     /// template with other measures, so nothing is touched for them. Runs after <see cref="ApplyEdgeAlignment"/>, which places the Classic strip.
     /// </summary>
     private void ApplyDesignTemplates()
     {
-        if (Design is not (DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks)) return;
+        if (Design is not (DockDesign.Rail or DockDesign.Chips or DockDesign.Bookmarks or DockDesign.Handle)) return;
 
         var design = new ResourceDictionary { Source = new Uri($"/aldune;component/Windowing/DockDesigns/{Design}.xaml", UriKind.Relative) };
         Resources["NoteTabButtonStyle"] = design["NoteTabButtonStyle"];
@@ -349,6 +352,28 @@ public partial class EdgeDockWindow : Window
         RestStrip.Margin = new Thickness(0);
         // The templates are drawn for the right edge; on the left one the layout is mirrored (text is not: WPF only mirrors the boxes and shapes).
         if (_edge == EdgePosition.Left) RestStrip.FlowDirection = FlowDirection.RightToLeft;
+
+        if (Design == DockDesign.Handle) ApplyPanelLayout();
+    }
+
+    /// <summary>The Handle design opens into one panel: a surface behind the list and the buttons, with a header that does not scroll.</summary>
+    private void ApplyPanelLayout()
+    {
+        PanelSurface.Visibility = Visibility.Visible;
+        PanelHeader.Visibility = Visibility.Visible;
+        if (_edge == EdgePosition.Left)
+        {
+            PanelSurface.CornerRadius = Mirror(PanelSurface.CornerRadius);
+            PanelSurface.BorderThickness = MirrorHorizontal(PanelSurface.BorderThickness);
+        }
+
+        TabsScroll.Margin = new Thickness(0, Metrics.TabShadowHeadroom, 0, 0);
+        TabsList.Margin = new Thickness(0);
+        SetScrollIndicatorInset(0);
+        ScrollOverlay.Margin = new Thickness(0, Metrics.TabShadowHeadroom / 2, 0, 0);
+        // The buttons sit on the panel, not on a bar of their own.
+        FooterBorder.Style = null;
+        FooterBorder.Background = Brushes.Transparent;
     }
 
     private void ApplyEdgeAlignment()
@@ -1712,6 +1737,8 @@ public partial class EdgeDockWindow : Window
         int visibleRestDashes = EdgeGeometry.VisibleRestDashes(_workingArea, _edge, notes.Count, Metrics);
         RestList.ItemsSource = notes.Take(visibleRestDashes).ToList();
 
+        Resources["DockNoteCount"] = notes.Count.ToString(); // the handle and the panel header show it
+
         bool countChanged = notes.Count != _noteCount;
         _noteCount = notes.Count;
 
@@ -2340,7 +2367,7 @@ public partial class EdgeDockWindow : Window
             && _noteCount > 1
             && TabsScroll.ViewportHeight > 0
             && TabsScroll.ExtentHeight > TabsScroll.ViewportHeight
-                + Metrics.TabShadowHeadroom + 0.5;
+                + ListHeadroom + 0.5;
     }
 
     private void QueueScrollIndicatorUpdate()
@@ -4104,7 +4131,7 @@ public partial class EdgeDockWindow : Window
         // enteras en cada SetNotes, así que no basta con corregirlo una vez en el constructor.
         if (_edge == EdgePosition.Left) ApplyLeftEdgeTabShape(button);
         else if (IsTopBottomEdge) ApplyTopBottomTabShape(button);
-        if (Design != DockDesign.Rail) ApplyFaceFinish(button); // the rows of the rail are chrome, not note faces
+        if (Design is not (DockDesign.Rail or DockDesign.Handle)) ApplyFaceFinish(button); // their rows are chrome, not note faces
         // Sombra apagada en Ajustes: la capa de sombra se queda sin efecto y la tarjeta queda plana.
         if (_settings is { DockCardShadow: false } && button.Template.FindName("CardShadowLayer", button) is UIElement flat)
             flat.Effect = null;

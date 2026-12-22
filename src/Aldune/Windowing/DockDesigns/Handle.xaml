@@ -1,0 +1,68 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Aldune.Windowing"
+                    xmlns:res="clr-namespace:Aldune.Resources">
+    <!-- C: rows of a panel (dot and title; the panel and its header are in the window); folded, one handle with the number of notes. -->
+    <local:NoteTabLabelConverter x:Key="Label" />
+    <local:NoteFaceConverter x:Key="Face" />
+    <local:NoteLinkedConverter x:Key="Linked" />
+    <BooleanToVisibilityConverter x:Key="Visible" />
+    <Style x:Key="NoteTabButtonStyle" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource AlduneFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="CardRoot">
+                        <Border x:Name="CardBorder" Background="Transparent" CornerRadius="0" />
+                        <Border x:Name="HoverOverlay" Margin="8,0" CornerRadius="8" Background="{DynamicResource AlduneTextBrush}" Opacity="0" />
+                        <Ellipse Width="10" Height="10" HorizontalAlignment="Left" Margin="18,0,0,0"
+                                 Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+                        <Grid x:Name="LabelStack" VerticalAlignment="Center" Margin="36,0,16,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Converter={StaticResource Label}}" Foreground="{DynamicResource AlduneTextBrush}" FontSize="12"
+                                       FontWeight="Normal" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                            <StackPanel x:Name="BadgeRow" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                <TextBlock x:Name="PinBadge" Text="&#xE718;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                           Foreground="{DynamicResource AlduneTextBrush}" VerticalAlignment="Center" Margin="0,0,7,0"
+                                           Visibility="{Binding IsPinnedToTop, Converter={StaticResource Visible}}"
+                                           ToolTip="{x:Static res:Strings.PinnedToTopMarker}" />
+                                <TextBlock x:Name="LinkBadge" Text="&#xE7C3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                                           Foreground="{DynamicResource AlduneTextSoftBrush}" VerticalAlignment="Center" Margin="0,0,7,0" Opacity="0.75"
+                                           Visibility="{Binding Converter={StaticResource Linked}}"
+                                           ToolTip="{Binding Converter={StaticResource Linked}, ConverterParameter=Path}" />
+                                <TextBlock x:Name="ReminderBadge" Text="&#xE917;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                           Foreground="{DynamicResource AlduneTextSoftBrush}" VerticalAlignment="Center" Visibility="Collapsed" />
+                            </StackPanel>
+                        </Grid>
+
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.08" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.16" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <DataTemplate x:Key="RestDashTemplate">
+        <Grid Width="30" Height="100">
+            <Border CornerRadius="12,0,0,12" Background="{DynamicResource AlduneGroundBrush}"
+                    BorderBrush="{DynamicResource AlduneHairlineBrush}" BorderThickness="1,1,0,1" />
+            <Border Height="20" MinWidth="20" CornerRadius="10" Padding="4,0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0"
+                    Background="{DynamicResource AlduneDockPrimaryBrush}">
+                <TextBlock Text="{DynamicResource DockNoteCount}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{DynamicResource AlduneTextStrongBrush}" />
+            </Border>
+            <TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center"
+                       VerticalAlignment="Center" Margin="0,16,0,0" Foreground="{DynamicResource AlduneTextSoftBrush}" />
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>
