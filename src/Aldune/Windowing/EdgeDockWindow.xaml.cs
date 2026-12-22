@@ -118,6 +118,7 @@ public partial class EdgeDockWindow : Window
 
     /// <summary>The measures of the design in use (tab size, gaps…); Classic until a settings object says otherwise.</summary>
     private DockMetrics Metrics => DockDesigns.MetricsFor(Design);
+    private double LabelInset => Metrics.LabelInsetFor(ThemeManager.DockHasRoundEnds);
 
     /// <summary>The design this dock draws: the chosen one, or what stands in for it on this edge.</summary>
     private DockDesign Design => DockDesigns.Effective(_settings?.DockDesign ?? DockDesign.Classic, _edge);
@@ -286,6 +287,7 @@ public partial class EdgeDockWindow : Window
         double breath = Metrics.FooterBreath; // a design with pill ends (Round) gives the buttons more air from the bar's edge
         double side = (ThemeManager.DockIsSquare ? FooterPadding : FooterPadding + 4.5) + breath;
         FooterBorder.Padding = new Thickness(side, FooterPadding + breath, side, FooterPadding + breath);
+        FooterBevel.Margin = new Thickness(-side, -FooterPadding - breath, -side, -FooterPadding - breath); // the relief runs along the bar's own edge
     }
 
     /// <summary>Separación entre los botones del pie: igual que el relleno, para que el ritmo sea el mismo en todos los sentidos (y el pie cabe en los docks laterales).</summary>
@@ -322,10 +324,11 @@ public partial class EdgeDockWindow : Window
         Resources["DockBadgeLargeFontSize"] = 14 * m.FontScale; // the badges grow a step when the title is alone in the tab
         // The text keeps LabelInset from the curved end of the tab and 4 px more from the other one; the same insets for a title alone in its tab
         // and for the tinted skin, whose waveform takes 66 px on the side it sits.
-        Resources["DockLabelMargin"] = new Thickness(m.LabelInset, m.LabelTop, m.LabelInset + 4, 0);
-        Resources["DockLabelMarginAlone"] = new Thickness(m.LabelInset, 0, m.LabelInset + 4, 0);
-        Resources["DockLabelMarginAloneTinted"] = new Thickness(m.LabelInset, 0, 66, 0);
-        Resources["DockLabelMarginAloneTintedLeft"] = new Thickness(66, 0, m.LabelInset + 4, 0);
+        double inset = LabelInset;
+        Resources["DockLabelMargin"] = new Thickness(inset, m.LabelTop, inset + 4, 0);
+        Resources["DockLabelMarginAlone"] = new Thickness(inset, 0, inset + 4, 0);
+        Resources["DockLabelMarginAloneTinted"] = new Thickness(inset, 0, 66, 0);
+        Resources["DockLabelMarginAloneTintedLeft"] = new Thickness(66, 0, inset + 4, 0);
         Resources["DockWaveMargin"] = new Thickness(0, m.WaveTop, 16, 0);
         DockSnippetConverter.ShowsPreview = m.ShowsPreview;
         TabsList.Margin = new Thickness(0, Metrics.TabShadowHeadroom, 0, 0);
@@ -455,7 +458,7 @@ public partial class EdgeDockWindow : Window
         RestList.ItemsPanel = (ItemsPanelTemplate)design["SwatchPanel"];
         RestStrip.SetResourceReference(Border.BackgroundProperty, "AlduneGroundBrush");
         // Rounded on the inner side; the right-to-left flow of the left dock mirrors it.
-        RestStrip.CornerRadius = new CornerRadius(8, 0, 0, 8);
+        RestStrip.SetResourceReference(Border.CornerRadiusProperty, "AlduneDockGridStripRight");
     }
 
     /// <summary>A panel design: a surface behind the list and the buttons; Handle adds a header that does not scroll.</summary>
@@ -465,7 +468,7 @@ public partial class EdgeDockWindow : Window
         PanelHeader.Visibility = Design == DockDesign.Handle ? Visibility.Visible : Visibility.Collapsed;
         if (_edge == EdgePosition.Left)
         {
-            PanelSurface.CornerRadius = Mirror(PanelSurface.CornerRadius);
+            PanelSurface.SetResourceReference(Border.CornerRadiusProperty, "AlduneDockPanelLeft");
             PanelSurface.BorderThickness = MirrorHorizontal(PanelSurface.BorderThickness);
         }
 
@@ -680,7 +683,8 @@ public partial class EdgeDockWindow : Window
 
         if (button.Template.FindName("HoverOverlay", button) is Border hover)
         {
-            hover.CornerRadius = Mirror(hover.CornerRadius);
+            // A template that binds it to the card already has it mirrored.
+            if (!System.Windows.Data.BindingOperations.IsDataBound(hover, Border.CornerRadiusProperty)) hover.CornerRadius = Mirror(hover.CornerRadius);
         }
 
         // La franja de las pieles Stripe/Tinted va en el lado interior (aquí, el derecho) y la onda
@@ -2820,13 +2824,13 @@ public partial class EdgeDockWindow : Window
             // override the style's per-look triggers.
             var hover = new Border { Margin = new Thickness(-5), Opacity = 0.55, Visibility = Visibility.Collapsed, IsHitTestVisible = false };
             hover.SetResourceReference(Border.BackgroundProperty, "AlduneHoverBrush");
-            hover.SetResourceReference(Border.CornerRadiusProperty, "AlduneDockRadius21");
+            hover.SetResourceReference(Border.CornerRadiusProperty, "AlduneDockFooter");
             var inner = new Grid();
             inner.Children.Add(hover);
             inner.Children.Add(content);
-            inner.Children.Add(new BevelEdge { Margin = new Thickness(-FooterPadding), ShadowOutside = true });
+            inner.Children.Add(new BevelEdge { InDock = true, Margin = new Thickness(-FooterPadding), ShadowOutside = true });
             var border = new Border { Padding = new Thickness(FooterPadding), Child = inner, IsHitTestVisible = false, Style = (Style)FindResource("XpBarBorderStyle") };
-            border.SetResourceReference(Border.CornerRadiusProperty, "AlduneDockRadius21");
+            border.SetResourceReference(Border.CornerRadiusProperty, "AlduneDockFooter");
             border.MouseEnter += (_, _) => hover.Visibility = Visibility.Visible;
             border.MouseLeave += (_, _) => hover.Visibility = Visibility.Collapsed;
             border.MouseLeftButtonUp += OnViewLabelClick;
@@ -3903,7 +3907,7 @@ public partial class EdgeDockWindow : Window
         }
 
         // As far in as the title allows, and as tall as the curve leaves at that distance from the end (4 px of air).
-        double inset = Math.Min(radius * 0.45, Metrics.LabelInset - width - 6);
+        double inset = Math.Min(radius * 0.45, LabelInset - width - 6);
         double curve = radius - Math.Sqrt(radius * radius - (radius - inset) * (radius - inset));
         bool left = _edge == EdgePosition.Left;
         stripe.Background = stripe.BorderBrush;
@@ -3920,7 +3924,7 @@ public partial class EdgeDockWindow : Window
 
         // Arriba y abajo usan tarjetas separadas por un hueco real. Todas conservan sus cuatro
         // esquinas curvas, en vez de tapar la inferior de una tarjeta con la siguiente.
-        var radius = ThemeManager.DockRadius(10);
+        var radius = (CornerRadius)FindResource("AlduneDockTabFree");
         var border = new Thickness(1);
 
         if (button.Template.FindName("CardBorder", button) is Border card)

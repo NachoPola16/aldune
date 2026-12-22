@@ -16,7 +16,7 @@
 /// <param name="FontScale">Scale of the text of the tabs against the Classic one (1 = as always). Not used by the geometry.</param>
 /// <param name="ShowsPreview">Whether a tab shows the first words of the note under its title (Minimal does not).</param>
 /// <param name="LabelTop">Distance from the top of a tab to its title when there is a preview under it.</param>
-/// <param name="LabelInset">Distance from the curved end of a tab to its text (the other side gets 4 px more).</param>
+/// <param name="LabelInset">Distance from the inner end of a tab to its text (the other side gets 4 px more); see <see cref="LabelInsetFor"/>.</param>
 /// <param name="FooterBreath">Extra padding on every side of the button bar, on top of the 5 px (9.5 on the sides with round corners) it always had.</param>
 public sealed record DockMetrics(
     double TabWidth = EdgeGeometry.TabWidth,
@@ -47,7 +47,7 @@ public sealed record DockMetrics(
     // The sizes follow the spec (docs/specs/2026-11-28-customizable-dock-design.md) and are provisional until the final visual polish.
     // MinPitch is what stays visible of a tab once they overlap: enough for its title line, so it scales with the tab and not with the gap.
     internal static DockMetrics Compact { get; } = new(TabWidth: 176, TabHeight: 40, TabGap: 6, MinPitch: 26, FontScale: 0.9, LabelTop: 7);
-    internal static DockMetrics Round { get; } = new(TabWidth: 200, TabHeight: 48, TabGap: 8, MinPitch: 30, LabelTop: 8, LabelInset: 24, FooterBreath: 3,
+    internal static DockMetrics Round { get; } = new(TabWidth: 200, TabHeight: 48, TabGap: 8, MinPitch: 30, LabelTop: 8, FooterBreath: 3,
         FooterLength: EdgeGeometry.FooterLength + 6);
     internal static DockMetrics Minimal { get; } = new(TabWidth: 164, TabHeight: 34, TabGap: 6, MinPitch: 26, FontScale: 0.9, ShowsPreview: false);
 
@@ -98,6 +98,9 @@ public sealed record DockMetrics(
 
     /// <summary>Step under which the preview is hidden instead of being cut by the next tab.</summary>
     public double PreviewVisiblePitch => TabHeight - 4;
+
+    /// <summary>The label's inset with these corners: a tab that ends in a half circle needs its text past the curve, whatever the design.</summary>
+    public double LabelInsetFor(bool roundEnds) => roundEnds ? Math.Max(LabelInset, TabHeight / 2) : LabelInset;
 
     /// <summary>Size of the title text (Classic: 12 pt).</summary>
     public double TitleFontSize => 12 * FontScale;

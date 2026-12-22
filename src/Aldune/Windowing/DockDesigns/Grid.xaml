@@ -23,10 +23,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="CardRoot">
-                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="8"
+                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource AlduneDockGridCard}"
                                 BorderBrush="{Binding Converter={StaticResource Face}, ConverterParameter=Rim}" BorderThickness="1" />
                         <!-- The looks whose cards do not carry the note's colour show it in a bar. -->
-                        <Border x:Name="AccentBar" Width="3" HorizontalAlignment="Left" Margin="5,8" CornerRadius="1.5"
+                        <Border x:Name="AccentBar" Width="3" HorizontalAlignment="Left" Margin="5,8" CornerRadius="{DynamicResource AlduneDockGridAccent}"
                                 Background="{Binding Converter={StaticResource Face}, ConverterParameter=Accent}" />
                         <DockPanel x:Name="LabelStack" Margin="14,7,8,6">
                             <DockPanel DockPanel.Dock="Top">
@@ -48,7 +48,7 @@
                             <TextBlock x:Name="SnippetText" Text="{Binding Converter={StaticResource Snippet}}" Foreground="{Binding Converter={StaticResource Face}, ConverterParameter=Snippet}" FontSize="10.5"
                                        Margin="0,3,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
-                        <Border x:Name="HoverOverlay" CornerRadius="8" Background="#000000" Opacity="0" />
+                        <Border x:Name="HoverOverlay" CornerRadius="{DynamicResource AlduneDockGridCard}" Background="#000000" Opacity="0" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger SourceName="AccentBar" Property="Background" Value="{x:Static Brushes.Transparent}">
@@ -67,6 +67,6 @@
     </Style>
 
     <DataTemplate x:Key="RestDashTemplate">
-        <Border Width="9" Height="9" Margin="1.5,0,1.5,3" CornerRadius="2" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+        <Border Width="9" Height="9" Margin="1.5,0,1.5,3" CornerRadius="{DynamicResource AlduneDockGridMark}" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
     </DataTemplate>
 </ResourceDictionary>

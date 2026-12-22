@@ -23,6 +23,12 @@ public sealed class BevelEdge : FrameworkElement
     public static readonly DependencyProperty OnlyWhenSquareProperty = DependencyProperty.Register(
         nameof(OnlyWhenSquare), typeof(bool), typeof(BevelEdge), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    /// <summary>A piece of the dock: its corners are the dock's (a setting of its own), not the app's.</summary>
+    public static readonly DependencyProperty InDockProperty = DependencyProperty.Register(
+        nameof(InDock), typeof(bool), typeof(BevelEdge), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public bool InDock { get => (bool)GetValue(InDockProperty); set => SetValue(InDockProperty, value); }
+
     public static readonly DependencyProperty EdgeThicknessProperty = DependencyProperty.Register(
         nameof(EdgeThickness), typeof(double), typeof(BevelEdge), new FrameworkPropertyMetadata(2.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
@@ -72,7 +78,7 @@ public sealed class BevelEdge : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         var state = SkinState.Current;
-        if (!state.Bevel || (OnlyWhenSquare && !state.Square)) return;
+        if (!state.Bevel || (OnlyWhenSquare && !(InDock ? state.DockSquare : state.Square))) return;
         if (TryFindResource("AlduneBevelLightBrush") is not Brush light ||
             TryFindResource("AlduneBevelDarkBrush") is not Brush dark) return;
         if (Sunken) (light, dark) = (dark, light);

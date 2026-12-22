@@ -16,12 +16,12 @@
                     <Grid x:Name="CardRoot">
                         <Border x:Name="CardShadowLayer" Background="{TemplateBinding Background}" Effect="{StaticResource Shadow}"
                                 CornerRadius="{Binding ElementName=CardBorder, Path=CornerRadius}" />
-                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="17"
+                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource AlduneDockBarPill}"
                                 BorderBrush="{Binding Converter={StaticResource Face}, ConverterParameter=Rim}" BorderThickness="1" />
                         <!-- The dot is the note's colour, shaded with its ink so that it also shows on a card of that same colour. -->
                         <Grid Width="8" Height="8" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0">
-                            <Ellipse Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
-                            <Ellipse Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Ink}" Opacity="0.4" />
+                            <Border CornerRadius="{DynamicResource AlduneDockBarDot}" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+                            <Border CornerRadius="{DynamicResource AlduneDockBarDot}" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Ink}" Opacity="0.4" />
                         </Grid>
                         <Grid x:Name="LabelStack" VerticalAlignment="Center" Margin="28,0,13,0">
                             <Grid.ColumnDefinitions>
@@ -60,6 +60,6 @@
 
     <!-- Drawn for the top edge; the bottom one turns the strip upside down. -->
     <DataTemplate x:Key="RestDashTemplate">
-        <Border Width="48" Height="8" Margin="0,0,5,0" CornerRadius="0,0,4,4" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+        <Border Width="48" Height="8" Margin="0,0,5,0" CornerRadius="{DynamicResource AlduneDockBarMarkTop}" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
     </DataTemplate>
 </ResourceDictionary>

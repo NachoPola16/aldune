@@ -331,7 +331,8 @@ internal static class Program
     /// </summary>
     private static void RunDockStyle(NotesRepository repository, MonitorInfo monitor, AppSettings runSettings)
     {
-        foreach (var design in Enum.GetValues<DockDesign>())
+        // TopBar is not a choice: it is what the side designs become on the top and bottom edges, and these docks are on the right.
+        foreach (var design in Enum.GetValues<DockDesign>().Where(design => design != DockDesign.TopBar))
         {
             var s = new AppSettings { KeepDockOpen = true, DockAnimation = DockAnimationMode.Off, DockDesign = design };
             ThemeManager.ApplyShape(Application.Current, s);
@@ -351,7 +352,9 @@ internal static class Program
             var tabs = Field<Dictionary<int, Button>>(d, "_tabButtons");
             Check(tabs.Count > 0, $"{design}: the dock has its tabs (found {tabs.Count})");
             var first = tabs.Values.First();
-            Check(first.Width == metrics.TabWidth && first.Height == metrics.TabHeight, $"{design}: its tabs are {first.Width}x{first.Height}, the design says {metrics.TabWidth}x{metrics.TabHeight}");
+            // A masonry card is as tall as its text needs, up to the height of the design.
+            bool heightFits = design == DockDesign.Masonry ? first.Height > 0 && first.Height <= metrics.TabHeight : first.Height == metrics.TabHeight;
+            Check(first.Width == metrics.CellWidth && heightFits, $"{design}: its tabs are {first.Width}x{first.Height}, the design says {metrics.CellWidth}x{metrics.TabHeight}");
             Check(((UIElement)d.FindName("FanPanel")).Opacity == 1, $"{design}: the fan opens at once with the animations off");
             var rect = EdgeGeometry.WindowRect(monitor.WorkArea, EdgePosition.Right, Field<int>(d, "_noteCount"), DockAlignment.Center, metrics);
             Check(Math.Abs(d.Width - rect.Width) < 0.5 && Math.Abs(d.Height - rect.Height) < 0.5, $"{design}: the window is the rectangle the geometry gives it");

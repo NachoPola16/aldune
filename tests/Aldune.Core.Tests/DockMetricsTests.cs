@@ -117,9 +117,11 @@ public class DockMetricsTests
     {
         // The pill's curve eats the first pixels of the tab and of the button bar: the text and the buttons need more air than Classic gives them.
         var round = DockDesigns.MetricsFor(DockDesign.Round);
-        Assert.True(round.LabelInset > DockMetrics.Classic.LabelInset, "the title sits too close to the curved end");
+        Assert.Equal(24, round.LabelInsetFor(roundEnds: true));
+        Assert.Equal(16, round.LabelInsetFor(roundEnds: false)); // with other corners there is no curve to clear
+        Assert.Equal(26, DockMetrics.Classic.LabelInsetFor(roundEnds: true));
         Assert.True(round.FooterBreath > 0, "the buttons sit too close to the ends of the bar");
-        Assert.Equal(16, DockMetrics.Classic.LabelInset);
+        Assert.Equal(16, DockMetrics.Classic.LabelInsetFor(roundEnds: false));
         Assert.Equal(0, DockMetrics.Classic.FooterBreath);
         // The bar is taller by what its padding grew, or the window would clip it.
         Assert.Equal(DockMetrics.Classic.FooterLength + 2 * round.FooterBreath, round.FooterLength);
@@ -127,7 +129,7 @@ public class DockMetricsTests
         foreach (var design in Enum.GetValues<DockDesign>())
         {
             var m = DockDesigns.MetricsFor(design);
-            Assert.True(m.TabWidth - 2 * m.LabelInset - 4 >= 100, $"{design}: not enough width left for the title");
+            Assert.True(m.TabWidth - 2 * m.LabelInsetFor(roundEnds: true) - 4 >= 100, $"{design}: not enough width left for the title");
         }
     }
 
@@ -201,8 +203,8 @@ public class DockMetricsTests
     public void RoundDesign_WithTheLookSquare_StillGetsRoundCornersUnlessTheUserChoseSquare()
     {
         // «Square corners» of the app look is not a choice made for the dock: the design asks for its pill shape.
-        Assert.Equal(2.0, DockCorners.Scale(DockDesigns.EffectiveCorners(DockDesign.Round, DockCornerStyle.FollowLook), lookSquare: true));
-        Assert.Equal(0.0, DockCorners.Scale(DockDesigns.EffectiveCorners(DockDesign.Round, DockCornerStyle.Square), lookSquare: false));
+        Assert.Equal(DockCornerStyle.Round, DockCorners.Resolve(DockDesigns.EffectiveCorners(DockDesign.Round, DockCornerStyle.FollowLook), lookSquare: true));
+        Assert.True(DockCorners.IsSquare(DockDesigns.EffectiveCorners(DockDesign.Round, DockCornerStyle.Square), lookSquare: false));
     }
 
     public static IEnumerable<object[]> Combos() =>

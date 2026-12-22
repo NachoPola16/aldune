@@ -51,6 +51,6 @@
     </Style>
 
     <DataTemplate x:Key="RestDashTemplate">
-        <Border Width="6" Height="28" Margin="0,0,0,2" CornerRadius="2,0,0,2" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+        <Border Width="6" Height="28" Margin="0,0,0,2" CornerRadius="{DynamicResource AlduneDockRailMarkRight}" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
     </DataTemplate>
 </ResourceDictionary>

@@ -14,9 +14,9 @@
                 <ControlTemplate TargetType="Button">
                     <Grid x:Name="CardRoot">
                         <Border x:Name="CardBorder" Background="Transparent" CornerRadius="0" />
-                        <Border x:Name="HoverOverlay" Margin="8,0" CornerRadius="8" Background="{DynamicResource AlduneTextBrush}" Opacity="0" />
-                        <Ellipse Width="10" Height="10" HorizontalAlignment="Left" Margin="18,0,0,0"
-                                 Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+                        <Border x:Name="HoverOverlay" Margin="8,0" CornerRadius="{DynamicResource AlduneDockRowHover}" Background="{DynamicResource AlduneTextBrush}" Opacity="0" />
+                        <Border Width="10" Height="10" CornerRadius="{DynamicResource AlduneDockDot}" HorizontalAlignment="Left" Margin="18,0,0,0"
+                                 Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
                         <Grid x:Name="LabelStack" VerticalAlignment="Center" Margin="36,0,18,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -54,11 +54,11 @@
 
     <DataTemplate x:Key="RestDashTemplate">
         <Grid Width="30" Height="100">
-            <Border CornerRadius="12,0,0,12" Background="{DynamicResource AlduneGroundBrush}"
+            <Border CornerRadius="{DynamicResource AlduneDockHandleGripRight}" Background="{DynamicResource AlduneGroundBrush}"
                     BorderBrush="{DynamicResource AlduneHairlineBrush}" BorderThickness="1,1,0,1" />
             <!-- The badge and the icon are one group, in the middle of the handle. -->
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <Border Height="22" MinWidth="22" CornerRadius="11" Padding="4,0" HorizontalAlignment="Center" Background="{DynamicResource AlduneDockPrimaryBrush}">
+                <Border Height="22" MinWidth="22" CornerRadius="{DynamicResource AlduneDockHandleBadge}" Padding="4,0" HorizontalAlignment="Center" Background="{DynamicResource AlduneDockPrimaryBrush}">
                     <local:CenteredGlyph Text="{DynamicResource DockNoteCount}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AlduneTextStrongBrush}" />
                 </Border>
                 <local:CenteredGlyph Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Width="22" Height="16" Margin="0,11,0,-3"

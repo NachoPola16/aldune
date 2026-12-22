@@ -16,11 +16,11 @@
                     <Grid x:Name="CardRoot">
                         <Border x:Name="CardShadowLayer" Background="{TemplateBinding Background}" Effect="{StaticResource Shadow}"
                                 CornerRadius="{Binding ElementName=CardBorder, Path=CornerRadius}" />
-                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="18,0,0,18"
+                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource AlduneDockChipCardRight}"
                                 BorderBrush="{Binding Converter={StaticResource Face}, ConverterParameter=Rim}" BorderThickness="1,1,0,1" />
                         <Grid x:Name="Disc" Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5,0,0,0">
-                            <Ellipse Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
-                            <Ellipse Fill="#99FFFFFF" />
+                            <Border CornerRadius="{DynamicResource AlduneDockChipDisc}" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+                            <Border CornerRadius="{DynamicResource AlduneDockChipDisc}" Background="#99FFFFFF" />
                             <local:CenteredGlyph Text="{Binding Converter={StaticResource Label}, ConverterParameter=Initial}" Foreground="#3A362E"
                                                  FontSize="12" FontWeight="SemiBold" />
                         </Grid>
@@ -68,7 +68,7 @@
         <!-- 26 px of chip in 16 px of strip: a Canvas places it exactly and does not clip, so the rest hangs past the screen edge. Colour only:
              half a disc is too small for a letter. -->
         <Canvas Width="16" Height="26" Margin="0,0,0,12">
-            <Ellipse Width="26" Height="26" Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
+            <Border Width="26" Height="26" CornerRadius="{DynamicResource AlduneDockChipDisc}" Background="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
         </Canvas>
     </DataTemplate>
 </ResourceDictionary>

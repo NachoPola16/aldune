@@ -3,48 +3,74 @@ using Xunit;
 
 namespace Aldune.Core.Tests;
 
-/// <summary>
-/// The dock's corners are their own style, no longer tied to the app's «square corners». The factor multiplies the radii the app already uses
-/// (the rounded ones, which are drawn 1.35 times the XAML values): 0 is square, 1 is today's rounded look, 2 is pill-like.
-/// </summary>
+/// <summary>The dock's corners are their own style, apart from the app's «square corners», and every piece gets a radius it can really draw.</summary>
 public sealed class DockCornersTests
 {
+    private static readonly DockDesign[] Designs = Enum.GetValues<DockDesign>();
+    private static readonly DockPart[] Parts = Enum.GetValues<DockPart>();
+
     [Theory]
-    [InlineData(true, 0.0)]
-    [InlineData(false, 1.0)]
-    public void FollowLook_IsExactlyTodaysDock_WhateverTheLookSays(bool lookSquare, double expected)
+    [InlineData(DockCornerStyle.FollowLook, true, DockCornerStyle.Square)]
+    [InlineData(DockCornerStyle.FollowLook, false, DockCornerStyle.FollowLook)]
+    [InlineData(DockCornerStyle.Square, false, DockCornerStyle.Square)]
+    [InlineData(DockCornerStyle.Soft, true, DockCornerStyle.Soft)]
+    [InlineData(DockCornerStyle.Round, true, DockCornerStyle.Round)]
+    [InlineData((DockCornerStyle)9, true, DockCornerStyle.Square)] // a value from another version is read as the default
+    [InlineData((DockCornerStyle)9, false, DockCornerStyle.FollowLook)]
+    public void Resolve_OnlyTheDefaultDependsOnTheLook(DockCornerStyle style, bool lookSquare, DockCornerStyle expected)
     {
-        Assert.Equal(expected, DockCorners.Scale(DockCornerStyle.FollowLook, lookSquare));
+        Assert.Equal(expected, DockCorners.Resolve(style, lookSquare));
+        Assert.Equal(expected == DockCornerStyle.Square, DockCorners.IsSquare(style, lookSquare));
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void TheDockStyleIsIndependentOfTheLook(bool lookSquare)
+    [InlineData(DockPart.Tab, 14)]
+    [InlineData(DockPart.TabFree, 10)]
+    [InlineData(DockPart.Footer, 28)]
+    [InlineData(DockPart.Mark, 8)]
+    [InlineData(DockPart.Strip, 14)]
+    [InlineData(DockPart.Thumb, 5)]
+    [InlineData(DockPart.Arrow, 15)]
+    public void TheDefaultDock_KeepsTheRadiiItAlwaysHad(DockPart part, double expected) =>
+        Assert.Equal(expected, DockCorners.Radius(part, DockCornerStyle.FollowLook, lookSquare: false, DockMetrics.Classic));
+
+    [Fact]
+    public void Square_LeavesNoCurveOnAnyPieceOfAnyDesign()
     {
-        Assert.Equal(0.0, DockCorners.Scale(DockCornerStyle.Square, lookSquare));
-        Assert.Equal(1.0, DockCorners.Scale(DockCornerStyle.Soft, lookSquare));
-        Assert.Equal(2.0, DockCorners.Scale(DockCornerStyle.Round, lookSquare));
+        foreach (var design in Designs)
+        foreach (var part in Parts)
+        {
+            Assert.Equal(0, DockCorners.Radius(part, DockCornerStyle.Square, false, DockDesigns.MetricsFor(design)));
+            Assert.Equal(0, DockCorners.Radius(part, DockCornerStyle.FollowLook, true, DockDesigns.MetricsFor(design)));
+        }
     }
 
     [Fact]
-    public void ANumberFromTheFuture_FollowsTheLook()
+    public void SoftAndRound_NeverAskForMoreCurveThanThePieceHas()
     {
-        // A value written by another version or by hand must behave as the default, never as «square» or a huge radius.
-        var odd = (DockCornerStyle)9;
-        Assert.Equal(1.0, DockCorners.Scale(odd, lookSquare: false));
-        Assert.Equal(0.0, DockCorners.Scale(odd, lookSquare: true));
+        // WPF squeezes a radius that does not fit: that is how the button bar became a lens and the folded marks ovals.
+        foreach (var design in Designs)
+        foreach (var part in Parts)
+        foreach (var style in new[] { DockCornerStyle.Soft, DockCornerStyle.Round })
+        {
+            var m = DockDesigns.MetricsFor(design);
+            double radius = DockCorners.Radius(part, style, false, m);
+            Assert.True(radius <= DockCorners.Limit(part, m), $"{design} {part} {style}: {radius}");
+            Assert.True(radius >= (style == DockCornerStyle.Round ? DockCorners.Radius(part, DockCornerStyle.Soft, false, m) : 0), $"{design} {part}: round is less round than soft");
+        }
     }
 
     [Theory]
-    [InlineData(DockCornerStyle.FollowLook, true, true)]
-    [InlineData(DockCornerStyle.FollowLook, false, false)]
-    [InlineData(DockCornerStyle.Square, false, true)]
-    [InlineData(DockCornerStyle.Soft, true, false)]
-    [InlineData(DockCornerStyle.Round, true, false)]
-    public void IsSquare_MeansScaleZero(DockCornerStyle style, bool lookSquare, bool expected)
+    [InlineData(DockDesign.Classic, 26, 21)]
+    [InlineData(DockDesign.Compact, 20, 21)]
+    [InlineData(DockDesign.Round, 24, 24)]
+    [InlineData(DockDesign.Minimal, 17, 21)]
+    public void Round_EndsTheTabsAndTheButtonBarInHalfCircles(DockDesign design, double tab, double footer)
     {
-        Assert.Equal(expected, DockCorners.IsSquare(style, lookSquare));
+        var m = DockDesigns.MetricsFor(design);
+        Assert.Equal(tab, DockCorners.Radius(DockPart.Tab, DockCornerStyle.Round, false, m));
+        Assert.Equal(tab, DockCorners.Radius(DockPart.TabFree, DockCornerStyle.Round, false, m));
+        Assert.Equal(footer, DockCorners.Radius(DockPart.Footer, DockCornerStyle.Round, false, m));
     }
 
     [Fact]
