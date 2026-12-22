@@ -12,7 +12,8 @@ namespace Aldune.SyncServer.Tests;
 public sealed class SyncServerUltraReviewTests : IDisposable
 {
     private const string Admin = "the-admin-token-of-this-server-long-enough";
-    private readonly string _dataDir = Path.Combine(Path.GetTempPath(), $"aldune-ultra-{Guid.NewGuid():N}");
+    // Beside the test binaries, not in the temp folder: that one can be on another drive (it is in the CI), and there is no relative path between drives.
+    private readonly string _dataDir = Path.Combine(Environment.CurrentDirectory, $"aldune-ultra-{Guid.NewGuid():N}");
     private WebApplicationFactory<Program>? _factory;
 
     private void Start(string? admin, string? dataDir = null)
