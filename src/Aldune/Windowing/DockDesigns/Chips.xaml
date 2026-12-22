@@ -18,11 +18,11 @@
                                 CornerRadius="{Binding ElementName=CardBorder, Path=CornerRadius}" />
                         <Border x:Name="CardBorder" Background="{TemplateBinding Background}" CornerRadius="18,0,0,18"
                                 BorderBrush="{Binding Converter={StaticResource Face}, ConverterParameter=Rim}" BorderThickness="1,1,0,1" />
-                        <Grid x:Name="Disc" Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0">
+                        <Grid x:Name="Disc" Width="26" Height="26" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="5,0,0,0">
                             <Ellipse Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
                             <Ellipse Fill="#99FFFFFF" />
-                            <TextBlock Text="{Binding Converter={StaticResource Label}, ConverterParameter=Initial}" Foreground="#3A362E"
-                                       FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <local:CenteredGlyph Text="{Binding Converter={StaticResource Label}, ConverterParameter=Initial}" Foreground="#3A362E"
+                                                 FontSize="12" FontWeight="SemiBold" />
                         </Grid>
                         <Grid x:Name="LabelStack" VerticalAlignment="Center" Margin="42,0,12,0">
                             <Grid.ColumnDefinitions>
@@ -49,7 +49,7 @@
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding Tag, ElementName=CardBorder}" Value="LeftEdge">
                             <Setter TargetName="Disc" Property="HorizontalAlignment" Value="Right" />
-                            <Setter TargetName="Disc" Property="Margin" Value="0,0,6,0" />
+                            <Setter TargetName="Disc" Property="Margin" Value="0,0,5,0" />
                             <Setter TargetName="LabelStack" Property="Margin" Value="14,0,42,0" />
                         </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -65,13 +65,10 @@
     </Style>
 
     <DataTemplate x:Key="RestDashTemplate">
-        <!-- 26 px of chip in 16 px of strip: a Canvas places it exactly and does not clip, so the rest hangs past the screen edge. -->
+        <!-- 26 px of chip in 16 px of strip: a Canvas places it exactly and does not clip, so the rest hangs past the screen edge. Colour only:
+             half a disc is too small for a letter. -->
         <Canvas Width="16" Height="26" Margin="0,0,0,12">
-            <Grid Width="26" Height="26">
-                <Ellipse Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
-                <TextBlock Text="{Binding Converter={StaticResource Label}, ConverterParameter=Initial}" Foreground="#3A362E" FontSize="11"
-                           FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,10,0" />
-            </Grid>
+            <Ellipse Width="26" Height="26" Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
         </Canvas>
     </DataTemplate>
 </ResourceDictionary>

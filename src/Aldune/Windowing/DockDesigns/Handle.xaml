@@ -17,7 +17,7 @@
                         <Border x:Name="HoverOverlay" Margin="8,0" CornerRadius="8" Background="{DynamicResource AlduneTextBrush}" Opacity="0" />
                         <Ellipse Width="10" Height="10" HorizontalAlignment="Left" Margin="18,0,0,0"
                                  Fill="{Binding Converter={StaticResource Face}, ConverterParameter=Pill}" />
-                        <Grid x:Name="LabelStack" VerticalAlignment="Center" Margin="36,0,16,0">
+                        <Grid x:Name="LabelStack" VerticalAlignment="Center" Margin="36,0,18,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -56,13 +56,14 @@
         <Grid Width="30" Height="100">
             <Border CornerRadius="12,0,0,12" Background="{DynamicResource AlduneGroundBrush}"
                     BorderBrush="{DynamicResource AlduneHairlineBrush}" BorderThickness="1,1,0,1" />
-            <Border Height="20" MinWidth="20" CornerRadius="10" Padding="4,0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,10,0,0"
-                    Background="{DynamicResource AlduneDockPrimaryBrush}">
-                <TextBlock Text="{DynamicResource DockNoteCount}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Foreground="{DynamicResource AlduneTextStrongBrush}" />
-            </Border>
-            <TextBlock Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center"
-                       VerticalAlignment="Center" Margin="0,16,0,0" Foreground="{DynamicResource AlduneTextSoftBrush}" />
+            <!-- The badge and the icon are one group, in the middle of the handle. -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border Height="22" MinWidth="22" CornerRadius="11" Padding="4,0" HorizontalAlignment="Center" Background="{DynamicResource AlduneDockPrimaryBrush}">
+                    <local:CenteredGlyph Text="{DynamicResource DockNoteCount}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AlduneTextStrongBrush}" />
+                </Border>
+                <local:CenteredGlyph Text="&#xE8FD;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Width="22" Height="16" Margin="0,11,0,-3"
+                                     CenterOnInk="True" Foreground="{DynamicResource AlduneTextSoftBrush}" />
+            </StackPanel>
         </Grid>
     </DataTemplate>
 </ResourceDictionary>
