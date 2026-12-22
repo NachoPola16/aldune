@@ -50,11 +50,15 @@ object FuzzySearch {
             .map { it.first }
     }
 
+    /** Chinese and Japanese: letters without case, written with no spaces, so a word can start anywhere in the text and two characters are a word. */
+    private fun hasNoSpaces(text: String): Boolean =
+        text.all { it.category == CharCategory.OTHER_LETTER || it.category == CharCategory.MODIFIER_LETTER }
+
     private fun wordScore(query: String, word: String): Double {
         if (query == word) return 1.0
         if (query.length < 2) return 0.0
         if (word.startsWith(query)) return 0.9
-        if (query.length >= 3 && word.contains(query)) return 0.75
+        if ((query.length >= 3 || hasNoSpaces(query)) && word.contains(query)) return 0.75
         // The query is the plural (or a longer form) of the word: "shadows" for "shadow".
         if (word.length >= 4 && query.startsWith(word)) return 0.8
 

@@ -31,8 +31,12 @@ public static class FuzzySearch
     public static bool IsLabel(string? text)
     {
         text = text?.Trim() ?? "";
-        return text.Length >= 3 || (text.Length == 2 && text.All(c => char.GetUnicodeCategory(c) == UnicodeCategory.OtherLetter));
+        return text.Length >= 3 || (text.Length == 2 && HasNoSpaces(text));
     }
+
+    /// <summary>Chinese and Japanese: letters without case, written with no spaces, so a word can start anywhere in the text and two characters are a word.</summary>
+    private static bool HasNoSpaces(string text) =>
+        text.All(c => char.GetUnicodeCategory(c) is UnicodeCategory.OtherLetter or UnicodeCategory.ModifierLetter);
 
     private static string[] Words(string? text) => Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
@@ -72,7 +76,7 @@ public static class FuzzySearch
         if (query == word) return 1;
         if (query.Length < 2) return 0;
         if (word.StartsWith(query, StringComparison.Ordinal)) return 0.9;
-        if (query.Length >= 3 && word.Contains(query, StringComparison.Ordinal)) return 0.75;
+        if ((query.Length >= 3 || HasNoSpaces(query)) && word.Contains(query, StringComparison.Ordinal)) return 0.75;
         // The query is the plural (or a longer form) of the word: "shadows" for "shadow".
         if (word.Length >= 4 && query.StartsWith(word, StringComparison.Ordinal)) return 0.8;
 

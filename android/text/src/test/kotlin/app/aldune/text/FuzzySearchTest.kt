@@ -16,6 +16,14 @@ class FuzzySearchTest {
         matches("dock", "Posición del dock")
     }
 
+    @Test fun `dos caracteres en cualquier sitio cuando no hay espacios`() {
+        matches("画面", "ドックと画面")
+        matches("デザ", "ドックのデザイン")
+        matches("圆角", "停靠栏圆角")
+        misses("音声", "ドックと画面")
+        misses("oc", "Dock")
+    }
+
     @Test fun `tolera erratas`() {
         matches("sincornizacion", "Sincronización")
         matches("sincronizcion", "Sincronización")

@@ -3,6 +3,15 @@ namespace Aldune.Core.Tests;
 public class FuzzySearchTests
 {
     [Theory]
+    [InlineData("画面", "ドックと画面", true)]     // no spaces: the word is in the middle
+    [InlineData("デザ", "ドックのデザイン", true)]
+    [InlineData("圆角", "停靠栏圆角", true)]
+    [InlineData("音声", "ドックと画面", false)]
+    [InlineData("oc", "Dock", false)]              // two letters inside a word of an alphabet are still noise
+    public void Matches_TwoCharactersAnywhereWithoutSpaces(string query, string text, bool expected) =>
+        Assert.Equal(expected, FuzzySearch.Score(query, text) >= FuzzySearch.MinimumScore);
+
+    [Theory]
     [InlineData("Dock", true)]
     [InlineData("Tag", true)]
     [InlineData("丸く", true)]   // «Round» in Japanese
