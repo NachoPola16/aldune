@@ -165,6 +165,10 @@ internal static class Program
         Check(deadline > openingDeadline, "Selection renews the opening grace deadline");
         Pump(TimeSpan.FromMilliseconds(200));
         Check(Field<int>(dock, "_noteCount") == 1, "The dock shows one note after the animated filter swap");
+        // Its closing fade has no exact length on a busy machine: wait for it, well inside the four seconds of grace.
+        var closing = System.Diagnostics.Stopwatch.StartNew();
+        while ((popup.IsOpen || closed == 0) && closing.ElapsedMilliseconds < 2000) Pump(TimeSpan.FromMilliseconds(20));
+        Console.WriteLine($"Popup closed {closing.ElapsedMilliseconds} ms after the first 200");
         Check(!popup.IsOpen && closed == 1, "Popup closes normally and raises real Closed event");
         Check(Field<DateTime>(dock, "_interactionGraceUntil") == deadline,
             "Closed preserves selection grace deadline (regression cause)");
