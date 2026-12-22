@@ -140,7 +140,7 @@ public class DockMetricsTests
         foreach (var design in Enum.GetValues<DockDesign>())
         {
             var m = DockDesigns.MetricsFor(design);
-            Assert.Equal(m.TabWidth >= m.FooterWidthFor(5), m.FitsViewButton);
+            Assert.Equal(m.Row || m.TabWidth >= m.FooterWidthFor(5), m.FitsViewButton); // a row has its buttons beside the pills, not in a tab's width
         }
     }
 

@@ -1088,6 +1088,15 @@ public static class Strings
         "Impostazioni > Aspetto mostra ogni aspetto con una piccola anteprima, e Gestisci note ha righe più sobrie e i tasti P e T (fissa, tag).",
         "設定 > 外観 では各テーマが小さなプレビューで表示され、ノート管理は行が落ち着いた見た目になり、P と T のキー（固定、タグ）が使えます。",
         "“设置 > 外观”以小预览显示每种外观；笔记管理器的行更柔和，并支持 P 和 T 键（置顶、标签）。");
+    public static string WhatsNew400DockDesigns => T(
+        "Settings > Dock > Dock design has more shapes to choose from: besides Classic, smaller and rounder tabs, a colour rail, chips, bookmarks, a handle with the count, a card grid, masonry and index tabs. On the top and bottom edges, the newest ones become a row of pills.",
+        "Ajustes > Dock > Diseño del dock ofrece más formas entre las que elegir: además del clásico, pestañas más pequeñas o más redondas, un carril de color, fichas, marcadores, un asa con contador, una rejilla de tarjetas, un mosaico y pestañas de índice. Arriba y abajo, las más nuevas pasan a ser una fila de píldoras.",
+        "Einstellungen > Dock > Dock-Design bietet mehr Formen zur Auswahl: neben Klassisch kleinere und rundere Tabs, eine Farbleiste, Chips, Lesezeichen, einen Griff mit Zähler, ein Kartenraster, ein Mosaik und Registerreiter. Oben und unten werden die neuesten zu einer Reihe von Pillen.",
+        "Réglages > Dock > Design du dock propose plus de formes au choix : en plus du classique, des onglets plus petits ou plus ronds, un rail de couleur, des pastilles, des marque-pages, une poignée avec compteur, une grille de cartes, une mosaïque et des onglets d'index. En haut et en bas, les plus récents deviennent une rangée de pastilles.",
+        "Configurações > Dock > Design do dock oferece mais formatos para escolher: além do clássico, abas menores ou mais redondas, um trilho de cor, fichas, marcadores, uma alça com contador, uma grade de cartões, um mosaico e abas de índice. Em cima e embaixo, os mais novos viram uma fileira de pílulas.",
+        "Impostazioni > Dock > Design del dock offre più forme tra cui scegliere: oltre al classico, schede più piccole o più tonde, un binario di colore, gettoni, segnalibri, una maniglia con contatore, una griglia di schede, un mosaico e linguette di rubrica. In alto e in basso, le più nuove diventano una fila di pillole.",
+        "設定 > ドック > ドックのデザイン で選べる形が増えました。クラシックに加えて、小さめや丸いタブ、カラーレール、チップ、しおり、件数つきハンドル、カードグリッド、メーソンリー、インデックスタブがあります。上下の端では、新しいデザインは横一列の丸いタブになります。",
+        "“设置 > 停靠栏 > 停靠栏样式”有更多形状可选：除经典外，还有更小或更圆的标签、色条、圆片、书签、带计数的把手、卡片网格、瀑布流和索引标签。在顶部和底部，较新的样式会变成一排胶囊标签。");
     public static string WhatsNew372Sync => T(
         "Shared notes synced through multiple profiles now show fewer false conflicts after consecutive edits on one device.",
         "Las notas compartidas que se sincronizan con varios perfiles muestran menos conflictos falsos tras varias ediciones seguidas en un mismo dispositivo.",

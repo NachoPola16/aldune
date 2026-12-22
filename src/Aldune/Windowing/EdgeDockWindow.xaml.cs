@@ -3780,6 +3780,7 @@ public partial class EdgeDockWindow : Window
     private int DroppedSlot()
     {
         if (_dragButton is null || _dragNote is null) return -1;
+        TabsList.UpdateLayout(); // a transform set in this same frame (a very quick drag) does not count for TranslatePoint until then
         var centres = new List<(double, double)>();
         foreach (var note in (TabsList.ItemsSource as IEnumerable<Note>) ?? [])
         {
@@ -3881,6 +3882,36 @@ public partial class EdgeDockWindow : Window
 
         if (button.Template.FindName("HoverOverlay", button) is Border hover)
             hover.Background = (Brush)new BrushConverter().ConvertFromString("#F4F1EC")!;
+    }
+
+    /// <summary>
+    /// With large corners the stripe of the Stripe and Tinted looks, which follows the card's outline, turns into a crescent that thins to a point.
+    /// From this radius on it is a straight bar instead: inside the card on the side docks, along the straight part of the edge on the other two.
+    /// </summary>
+    private void StraightenStripe(Button button)
+    {
+        const double curved = 14, width = 3;
+        if (button.Template.FindName("StripeBar", button) is not Border stripe || button.Template.FindName("CardBorder", button) is not Border card) return;
+        double radius = Math.Min(Math.Max(card.CornerRadius.TopLeft, card.CornerRadius.TopRight), Metrics.TabHeight / 2);
+        if (radius <= curved) return;
+
+        if (IsTopBottomEdge)
+        {
+            stripe.CornerRadius = new CornerRadius(0);
+            stripe.Margin = new Thickness(radius, 0, radius, 0);
+            return;
+        }
+
+        // As far in as the title allows, and as tall as the curve leaves at that distance from the end (4 px of air).
+        double inset = Math.Min(radius * 0.45, Metrics.LabelInset - width - 6);
+        double curve = radius - Math.Sqrt(radius * radius - (radius - inset) * (radius - inset));
+        bool left = _edge == EdgePosition.Left;
+        stripe.Background = stripe.BorderBrush;
+        stripe.BorderThickness = new Thickness(0);
+        stripe.CornerRadius = new CornerRadius(width / 2);
+        stripe.Width = width;
+        stripe.HorizontalAlignment = left ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        stripe.Margin = new Thickness(left ? 0 : inset, curve + 4, left ? inset : 0, curve + 4);
     }
 
     private void ApplyTopBottomTabShape(Button button)
@@ -4275,6 +4306,7 @@ public partial class EdgeDockWindow : Window
         // enteras en cada SetNotes, así que no basta con corregirlo una vez en el constructor.
         if (_edge == EdgePosition.Left) ApplyLeftEdgeTabShape(button);
         else if (IsTopBottomEdge && !Metrics.Row) ApplyTopBottomTabShape(button);
+        StraightenStripe(button);
         if (Design is not (DockDesign.Rail or DockDesign.Handle or DockDesign.IndexTabs)) ApplyFaceFinish(button); // their rows are chrome, not note faces
         // Sombra apagada en Ajustes: la capa de sombra se queda sin efecto y la tarjeta queda plana.
         if (_settings is { DockCardShadow: false } && button.Template.FindName("CardShadowLayer", button) is UIElement flat)
