@@ -35,7 +35,7 @@ public static class QuickFind
             bool locked = note.IsProtected;
             string title = locked ? ProtectedTitleRules.Visible(note) ?? "" : NoteTitleHelper.GetTitle(note.Text);
             IReadOnlyList<string> tags = locked ? [] : note.Tags;
-            string usualSnippet = locked ? "" : Clip(NoteTitleHelper.GetTabPreview(note.Text));
+            string usualSnippet = locked ? "" : Clip(NotePreview.TabPreview(note.Text, NotePreview.Markdown));
 
             int tier;
             string snippet = usualSnippet;

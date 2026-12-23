@@ -26,8 +26,8 @@ public sealed class NoteSnippetConverter : IValueConverter
     {
         _ when !Enabled => string.Empty,
         Note { IsProtected: true } => string.Empty,
-        Note note => NoteTitleHelper.GetTabPreview(note.Text),
-        string text => NoteTitleHelper.GetTabPreview(text),
+        Note note => NotePreview.TabPreview(note.Text, NotePreview.Markdown),
+        string text => NotePreview.TabPreview(text, NotePreview.Markdown),
         _ => string.Empty
     };
 

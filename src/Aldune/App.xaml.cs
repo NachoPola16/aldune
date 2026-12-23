@@ -273,6 +273,7 @@ public partial class App : Application
         }
         var syncService = new SyncService(repository, settings, settingsService);
         NoteSnippetConverter.Enabled = settings.ShowNotePreview;
+        NotePreview.Markdown = settings.LiveMarkdown;
         NoteColorDisplay.Uniform = settings.UniformNoteColor;
         var coordinator = new AppCoordinator(repository, settings, syncService, settingsService);
         // A sync pass took a newer look from the store (docs/specs/2026-11-01-sync-look-design.md): repaint like Settings does after a change.

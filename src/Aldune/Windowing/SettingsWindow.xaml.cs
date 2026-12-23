@@ -1421,11 +1421,13 @@ public partial class SettingsWindow : Window
         _settings.LiveMarkdown = LiveMarkdownCheck.IsChecked == true;
         _settingsService.Save(_settings);
         ApplyLiveMarkdownToOpenNotes();
+        _coordinator?.ReloadDocksLook(); // the previews follow the setting too
     }
 
     // Open notes switch at once: the layer is a display option, so there is nothing to reload.
     private void ApplyLiveMarkdownToOpenNotes()
     {
+        NotePreview.Markdown = _settings.LiveMarkdown;
         foreach (var note in Application.Current.Windows.OfType<NoteWindow>()) note.SetLiveMarkdown(_settings.LiveMarkdown);
     }
 
@@ -2834,6 +2836,7 @@ public partial class SettingsWindow : Window
 
         // Estado estático que leen los convertidores de XAML (no se enteran solos de un cambio).
         NoteSnippetConverter.Enabled = _settings.ShowNotePreview;
+        NotePreview.Markdown = _settings.LiveMarkdown;
         NoteColorDisplay.Uniform = _settings.UniformNoteColor;
         ThemeManager.PlainNoteWindow = _settings.PlainNoteWindow;
 
