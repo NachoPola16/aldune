@@ -566,13 +566,21 @@ public partial class App : Application
     private void ShowWelcome(AppSettings settings, AppCoordinator coordinator)
     {
         var hotkey = settings.GlobalHotkeyEnabled ? settings.Hotkey.DisplayName : null;
+        // Creating the first note is what a new person came for; a list of no notes showed them nothing.
+        var write = new ToastAction(Strings.WelcomeCreateNote, () => coordinator.CreateAndOpenNote(), Primary: true);
+        var actions = new List<ToastAction> { write };
+        // Offered, never switched on by itself.
+        if (!StartupRegistration.IsEnabled())
+        {
+            actions.Add(new ToastAction(Strings.StartupCheckbox, () =>
+            {
+                if (StartupRegistration.SetEnabled(true))
+                    _toastCenter?.Show(new ToastContent(Strings.StartupCheckbox, Strings.StartupHint, [write], AutoDismiss: TimeSpan.FromSeconds(12)));
+            }));
+        }
+        actions.Add(new ToastAction(Strings.HowToUseButton, () => coordinator.ShowHowToUse(null)));
         _toastCenter?.Show(new ToastContent(Strings.WelcomeTitle, Strings.WelcomeMessage(settings.DockEdge, hotkey),
-            [
-                // Creating the first note is what a new person came for; a list of no notes showed them nothing.
-                new ToastAction(Strings.WelcomeCreateNote, () => coordinator.CreateAndOpenNote(), Primary: true),
-                new ToastAction(Strings.HowToUseButton, () => coordinator.ShowHowToUse(null)),
-            ],
-            AutoDismiss: TimeSpan.FromSeconds(20)));
+            actions, AutoDismiss: TimeSpan.FromSeconds(20)));
     }
     private SingleInstance? _singleInstance;
 

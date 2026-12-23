@@ -63,7 +63,7 @@ internal partial class ToastWindow : Window
             var button = new Button
             {
                 Content = action.Label,
-                Margin = new Thickness(8, 0, 0, 0),
+                Margin = new Thickness(8, 6, 0, 0),
                 Style = (Style)FindResource(action.Primary ? "PrimaryColorDialogButtonStyle" : "ColorDialogButtonStyle"),
             };
             button.Click += (_, _) =>
