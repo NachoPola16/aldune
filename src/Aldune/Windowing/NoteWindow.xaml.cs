@@ -1139,7 +1139,7 @@ public partial class NoteWindow : Window
                 ReplaceBody(taskResult.Text, taskResult.Caret);
                 e.Handled = true;
             }
-            else if (BulletLines.EnterContinuation(TextBody.Text, TextBody.CaretIndex) is { } bulletResult)
+            else if (BulletLines.EnterContinuation(TextBody.Text, TextBody.CaretIndex, convertDash: !IsLinked) is { } bulletResult)
             {
                 ReplaceBody(bulletResult.Text, bulletResult.Caret);
                 e.Handled = true;

@@ -108,4 +108,20 @@ public sealed class TextFolderSourceTests : IDisposable
         Assert.Equal(ImportFailure.NothingFound, new TextFolderSource().Read(_root).Failure);
         Assert.Equal(ImportFailure.NotFound, new TextFolderSource().Read(Path.Combine(_root, "zzz")).Failure);
     }
+
+
+    [Theory]
+    [InlineData(new byte[] { 0x63, 0x81, 0xE9 })]              // a byte Windows-1252 leaves unused
+    [InlineData(new byte[] { 0x63, 0x7F, 0xE9 })]              // DEL
+    [InlineData(new byte[] { 0xEF, 0xBB, 0xBF, 0x63, 0xE9 })]  // says UTF-8 and is not
+    [InlineData(new byte[] { 0xFF, 0xFE, 0xE9 })]              // says UTF-16 and is not
+    public void DamagedOrUnknownEncodings_AreNotReadAsAnsi(byte[] bytes)
+    {
+        File.WriteAllBytes(Path.Combine(_root, "bad.txt"), bytes);
+
+        var preview = new TextFolderSource().Read(_root);
+
+        Assert.Empty(preview.Notes);
+        Assert.Equal(ImportSkipReason.NotText, Assert.Single(preview.Skipped).Reason);
+    }
 }

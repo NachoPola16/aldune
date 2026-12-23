@@ -96,7 +96,7 @@ public static class BulletLines
     /// <summary>Qué hacer cuando se pulsa Enter con el cursor en <paramref name="caret"/> — ver
     /// <see cref="TaskLines.EnterContinuation"/>, mismo comportamiento: continúa la lista, o la
     /// termina si la viñeta actual está vacía.</summary>
-    public static (string Text, int Caret)? EnterContinuation(string text, int caret, string newLine = "\r\n")
+    public static (string Text, int Caret)? EnterContinuation(string text, int caret, string newLine = "\r\n", bool convertDash = true)
     {
         caret = Math.Clamp(caret, 0, text.Length);
         int start = LineText.Start(text, caret);
@@ -108,8 +108,11 @@ public static class BulletLines
         {
             // "- milk" typed by hand: at the end of the line it becomes an arrow item and the list goes on. Undo brings the dash back.
             int dash = ListPrefix.IndentLength(line);
-            if (caret != end || dash + 1 >= line.Length || line[dash] != '-' || line[dash + 1] != ' ' || line[(dash + 2)..].Trim().Length == 0)
+            if (!convertDash || caret != end || dash + 1 >= line.Length || line[dash] != '-' || line[dash + 1] != ' ')
                 return null;
+            // Left as typed: "- [ ] x" is a Markdown checkbox, "- - -" a rule, and inside a ``` block a dash is code.
+            var item = line[(dash + 2)..].Trim();
+            if (item.Length == 0 || item[0] == '[' || item[0] == '-' || IsInsideFence(text, start)) return null;
             text = string.Concat(text.AsSpan(0, start + dash), Glyph.ToString(), text.AsSpan(start + dash + 1));
             line = text[start..end];
             glyph = dash;
@@ -127,4 +130,7 @@ public static class BulletLines
         var inserted = newLine + indent + Prefix;
         return (string.Concat(text.AsSpan(0, caret), inserted, text.AsSpan(caret)), caret + inserted.Length);
     }
+
+    private static bool IsInsideFence(string text, int lineStart) =>
+        text[..lineStart].Split('\n').Count(l => l.TrimStart().StartsWith("```", StringComparison.Ordinal)) % 2 == 1;
 }

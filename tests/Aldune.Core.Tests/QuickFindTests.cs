@@ -185,4 +185,13 @@ public class QuickFindTests
         Assert.Null(old.QuickFindHotkeyModifiers);
         Assert.Null(old.QuickFindHotkeyKey);
     }
+
+
+    [Fact]
+    public void The_usual_snippet_has_no_markdown_marks()
+    {
+        var hit = Assert.Single(QuickFind.Search([Make("shopping\n- **milk**")], "shopping"));
+
+        Assert.Equal("milk", hit.Snippet);
+    }
 }

@@ -64,4 +64,13 @@ public class NotePreviewTests
     {
         Assert.True(NotePreview.TabPreview("t\n" + string.Concat(Enumerable.Repeat("word ", 100_000)), markdown: true).Length <= NotePreview.ReadLimit);
     }
+
+
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("# Only a title", "")]
+    [InlineData("\u2610 milk", "0/1")]     // a lone task line: the count with nothing after it
+    [InlineData("t\r\n---\r\n", "")]    // a rule is not preview text
+    public void The_tab_preview_of_a_note_with_nothing_to_show(string text, string expected) =>
+        Assert.Equal(expected, NotePreview.TabPreview(text, markdown: true));
 }

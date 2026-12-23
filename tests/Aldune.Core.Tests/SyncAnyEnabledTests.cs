@@ -37,4 +37,11 @@ public class SyncAnyEnabledTests
 
         Assert.False(SyncProfileStore.AnyEnabled(settings));
     }
+
+
+    [Fact]
+    public void A_settings_file_with_a_null_profile_list_has_no_sync()
+    {
+        Assert.False(SyncProfileStore.AnyEnabled(new AppSettings { SyncProfiles = null! }));
+    }
 }
