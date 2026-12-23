@@ -43,6 +43,8 @@ public partial class NotesManagerWindow : Window
 
     // The «Active or All» view the dock lives in, remembered while the window is open: its «Active» tab stands for both (see ManagerDockSync).
     private DockViewKind _homeView;
+    /// <summary>A tab picked here put the dock on Archived or Trash: closing gives the dock its notes back, so it does not look emptied.</summary>
+    private bool _leftDockOnHiddenNotes;
 
     public NotesManagerWindow(NotesRepository repository, AppCoordinator coordinator, string? tagFilter = null, DockViewKind dockView = DockViewKind.Active)
     {
@@ -72,6 +74,7 @@ public partial class NotesManagerWindow : Window
         Action onLookChanged = () => Dispatcher.BeginInvoke(new Action(LoadRows));
         ThemeManager.Changed += onLookChanged;
         Closed += (_, _) => ThemeManager.Changed -= onLookChanged;
+        Closed += (_, _) => { if (_leftDockOnHiddenNotes) _coordinator.SetDockViewFromManager(_homeView, null); };
 
         SourceInitialized += (_, _) =>
         {
@@ -128,6 +131,8 @@ public partial class NotesManagerWindow : Window
         // The dock's «All» (active + archived) shows here as the Active tab; the window has no such tab, so it is not a change of list.
         if (filter == _filter && string.Equals(_tagFilter, tagFilter, StringComparison.OrdinalIgnoreCase)) return;
 
+        _leftDockOnHiddenNotes = false; // past the echo of our own change: the dock was moved from the dock, and that choice stays
+
         _syncingFromDock = true;
         try
         {
@@ -149,6 +154,7 @@ public partial class NotesManagerWindow : Window
         _homeView = ManagerDockSync.RememberHome(current, _homeView);
         var tab = _filter == Filter.Archived ? NoteState.Archived : _filter == Filter.Trashed ? NoteState.Trashed : NoteState.Active;
         var view = ManagerDockSync.ViewFor(tab, _tagFilter, current, _homeView);
+        _leftDockOnHiddenNotes = view is DockViewKind.Archived or DockViewKind.Trashed;
         _coordinator.SetDockViewFromManager(view, view == DockViewKind.Tag ? _tagFilter : null);
     }
 
@@ -263,6 +269,8 @@ public partial class NotesManagerWindow : Window
         ArchiveButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
         RestoreButton.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
         TrashButton.Visibility = any && _filter != Filter.Trashed ? Visibility.Visible : Visibility.Collapsed;
+        // Archived and trashed notes have no place on screen to reset.
+        RestorePlacementsButton.Visibility = _filter == Filter.Active ? Visibility.Visible : Visibility.Collapsed;
         if (lostFocus) SelectAllCheck.Focus();
         ArchiveButton.IsEnabled = any;
         RestoreButton.IsEnabled = any;
