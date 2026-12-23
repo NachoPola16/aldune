@@ -605,16 +605,6 @@
                 <StackPanel x:Name="AppearancePage" Visibility="Collapsed">
                     <TextBlock Text="{x:Static res:Strings.SettingsPageAppearance}" Foreground="{DynamicResource AlduneTextStrongBrush}" FontSize="{DynamicResource AlduneTextPageTitle}" FontWeight="SemiBold" Margin="0,0,0,16" />
                     <StackPanel>
-                        <TextBlock Text="{x:Static res:Strings.AppearanceSectionTitle}"
-                                   Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
-                        <TextBlock Text="{x:Static res:Strings.AppearanceSectionHint}"
-                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,10" />
-                        <WrapPanel x:Name="AppearanceListContainer" />
-                        <!-- Colores del aspecto elegido (solo los retro tienen): cada hueco con su muestra,
-                             su valor, muestras de un clic y "Elegir color…"; paletas de bash; restablecer. -->
-                        <StackPanel x:Name="AspectColorsContainer" Margin="0,8,0,0" />
-                    </StackPanel>
-                    <StackPanel Margin="0,20,0,0">
                         <TextBlock x:Name="TextScaleTitle" Text="{x:Static res:Strings.TextScaleTitle}"
                                    Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
                         <TextBlock Text="{x:Static res:Strings.TextScaleHint}"
@@ -629,6 +619,16 @@
                                   Click="OnSquareCornersToggled" />
                         <TextBlock Text="{x:Static res:Strings.AppearanceSquareCornersHint}"
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,-4,56,0" />
+                    </StackPanel>
+                    <StackPanel Margin="0,20,0,0">
+                        <TextBlock Text="{x:Static res:Strings.AppearanceSectionTitle}"
+                                   Foreground="{DynamicResource AlduneTextBrush}" FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold" />
+                        <TextBlock Text="{x:Static res:Strings.AppearanceSectionHint}"
+                                   Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                        <WrapPanel x:Name="AppearanceListContainer" />
+                        <!-- Colores del aspecto elegido (solo los retro tienen): cada hueco con su muestra,
+                             su valor, muestras de un clic y "Elegir color…"; paletas de bash; restablecer. -->
+                        <StackPanel x:Name="AspectColorsContainer" Margin="0,8,0,0" />
                     </StackPanel>
                     <!-- Everything that changes how the notes look is here; it used to be split between this page and Notes. -->
                     <TextBlock Text="{x:Static res:Strings.SettingsPageNotes}" Style="{StaticResource SettingsGroupHeaderStyle}" />

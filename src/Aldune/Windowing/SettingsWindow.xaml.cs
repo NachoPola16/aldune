@@ -759,7 +759,7 @@ public partial class SettingsWindow : Window
         {
             var m = monitors[i];
             int monitorIndex = i;
-            string labelText = Strings.ScreenLabel(i + 1, m.IsPrimary, (int)m.WorkArea.Width, (int)m.WorkArea.Height);
+            string labelText = Strings.ScreenLabel(i + 1, m.IsPrimary, m.PixelWidth, m.PixelHeight);
 
             var radio = new RadioButton
             {
@@ -861,6 +861,9 @@ public partial class SettingsWindow : Window
             var label = new TextBlock { Text = Strings.SoundEventName(soundEvent), VerticalAlignment = VerticalAlignment.Center };
             label.SetResourceReference(TextBlock.FontSizeProperty, "AlduneTextBody");
             label.SetResourceReference(TextBlock.ForegroundProperty, "AlduneTextBrush");
+            label.TextWrapping = TextWrapping.Wrap;
+            label.TextTrimming = TextTrimming.None;
+            label.Margin = new Thickness(0, 0, 8, 0);
 
             var combo = new ComboBox
             {
@@ -2214,7 +2217,26 @@ public partial class SettingsWindow : Window
     /// </summary>
     private UIElement AppearanceCard(AppearanceMode mode, string label)
     {
-        var palette = AppPalette.For(mode, ThemeManager.WindowsUsesLightTheme(), _settings.ColorsFor(mode));
+        // "Same as Windows" is shown half dark and half light; the other looks have a single miniature.
+        UIElement preview = LookMiniature(mode, ThemeManager.WindowsUsesLightTheme());
+        if (mode == AppearanceMode.System)
+        {
+            var light = LookMiniature(mode, true);
+            var rightHalf = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            foreach (var (color, offset) in new[] { (Colors.Transparent, 0.0), (Colors.Transparent, 0.5), (Colors.Black, 0.5), (Colors.Black, 1.0) })
+                rightHalf.GradientStops.Add(new GradientStop(color, offset));
+            light.OpacityMask = rightHalf;
+            preview = new Grid { Children = { LookMiniature(mode, false), light } };
+        }
+
+        var name = new TextBlock { Text = label, Margin = new Thickness(2, 6, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+        name.SetResourceReference(TextBlock.ForegroundProperty, "AlduneTextBrush");
+        return new StackPanel { Children = { preview, name } };
+    }
+
+    private Border LookMiniature(AppearanceMode mode, bool windowsUsesLight)
+    {
+        var palette = AppPalette.For(mode, windowsUsesLight, _settings.ColorsFor(mode));
         SolidColorBrush Brush(string token)
         {
             var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(palette[token]));
@@ -2247,10 +2269,7 @@ public partial class SettingsWindow : Window
             },
         };
         DockPanel.SetDock(((DockPanel)preview.Child).Children[0], Dock.Top);
-
-        var name = new TextBlock { Text = label, Margin = new Thickness(2, 6, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis };
-        name.SetResourceReference(TextBlock.ForegroundProperty, "AlduneTextBrush");
-        return new StackPanel { Children = { preview, name } };
+        return preview;
     }
 
     /// <summary>Los huecos de color del aspecto elegido (solo los retro tienen): cada uno con su muestra,

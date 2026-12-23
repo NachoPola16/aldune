@@ -70,20 +70,32 @@ public sealed record HotkeyBinding(uint Modifiers, uint Key)
     /// El nombre que se enseña. El orden es el convencional de Windows (Ctrl, Alt, Shift, Win) y
     /// no el de los bits, para que se lea como lo escribiría cualquier documentación.
     /// </summary>
-    public string DisplayName
-    {
-        get
-        {
-            if (!IsValid) return "sin asignar";
+    public string DisplayName => Format(Localize);
 
-            var parts = new List<string>(4);
-            if ((Modifiers & ModControl) != 0) parts.Add("Ctrl");
-            if ((Modifiers & ModAlt) != 0) parts.Add("Alt");
-            if ((Modifiers & ModShift) != 0) parts.Add("Shift");
-            if ((Modifiers & ModWin) != 0) parts.Add("Win");
-            parts.Add(KeyName(Key));
-            return string.Join(" + ", parts);
-        }
+    /// <summary>
+    /// Set once by the app so key names follow its language. It receives "Ctrl", "Alt", "Shift", "Win", "Space", "Insert",
+    /// "Delete" or "Unassigned"; Core has no strings of its own, and keeps the previous names when nothing is set.
+    /// </summary>
+    public static Func<string, string>? Localize { get; set; }
+
+    public string Format(Func<string, string>? localize)
+    {
+        string Name(string token, string fallback) => localize?.Invoke(token) ?? fallback;
+        if (!IsValid) return Name("Unassigned", "sin asignar");
+
+        var parts = new List<string>(5);
+        if ((Modifiers & ModControl) != 0) parts.Add(Name("Ctrl", "Ctrl"));
+        if ((Modifiers & ModAlt) != 0) parts.Add(Name("Alt", "Alt"));
+        if ((Modifiers & ModShift) != 0) parts.Add(Name("Shift", "Shift"));
+        if ((Modifiers & ModWin) != 0) parts.Add(Name("Win", "Win"));
+        parts.Add(Key switch
+        {
+            0x20 => Name("Space", "Espacio"),
+            0x2D => Name("Insert", "Insert"),
+            0x2E => Name("Delete", "Supr"),
+            _ => KeyName(Key),
+        });
+        return string.Join(" + ", parts);
     }
 
     private static string KeyName(uint key) => key switch
@@ -91,9 +103,6 @@ public sealed record HotkeyBinding(uint Modifiers, uint Key)
         >= 0x30 and <= 0x39 => ((char)key).ToString(),               // 0-9
         >= 0x41 and <= 0x5A => ((char)key).ToString(),               // A-Z
         >= 0x70 and <= 0x87 => "F" + (key - 0x6F),                   // F1-F24
-        0x20 => "Espacio",
-        0x2D => "Insert",
-        0x2E => "Supr",
         0xBD => "-",
         0xBB => "+",
         // Cualquier otra: se enseña el código en vez de mentir con un nombre inventado.

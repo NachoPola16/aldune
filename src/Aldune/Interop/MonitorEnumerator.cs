@@ -145,7 +145,9 @@ internal static class MonitorEnumerator
                 DpiConversion.ToWorkingArea(pixelWorkArea, dpiScale),
                 dpiScale,
                 (info.dwFlags & MONITORINFOF_PRIMARY) != 0,
-                StableIdFor(info.szDevice)));
+                StableIdFor(info.szDevice),
+                info.rcMonitor.Right - info.rcMonitor.Left,
+                info.rcMonitor.Bottom - info.rcMonitor.Top));
 
             return true;
         }

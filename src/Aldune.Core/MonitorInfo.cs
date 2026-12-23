@@ -8,4 +8,5 @@
 /// doesn't give one (and in tests that don't care).
 /// </summary>
 public readonly record struct MonitorInfo(
-    string DeviceName, WorkingArea WorkArea, double DpiScale, bool IsPrimary, string? StableId = null);
+    string DeviceName, WorkingArea WorkArea, double DpiScale, bool IsPrimary, string? StableId = null,
+    int PixelWidth = 0, int PixelHeight = 0);

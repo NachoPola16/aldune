@@ -505,6 +505,7 @@ public partial class App : Application
             System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 
         NoteTitleHelper.PlaceholderTitle = Strings.NewNotePlaceholder;
+        HotkeyBinding.Localize = Strings.KeyName;
     }
 
     /// <summary>

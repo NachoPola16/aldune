@@ -14,7 +14,10 @@ namespace Aldune.Windowing;
 /// </summary>
 public partial class SettingsWindow
 {
-    private sealed record SettingEntry(string Page, string Text, FrameworkElement Element);
+    private sealed record SettingEntry(string Page, string Text, string Title, FrameworkElement Element);
+
+    // Longer than this it is a description, not the name of an option.
+    private const int LongestLabel = 60;
 
     private static readonly string[] SearchablePages = ["General", "Appearance", "Notes", "Sounds", "Colors", "Dock", "Sync", "Help", "About"];
     private const int MaxSearchResults = 9;
@@ -35,9 +38,11 @@ public partial class SettingsWindow
     {
         var entries = new List<SettingEntry>();
         var seen = new HashSet<string>();
+        string label = "";
         foreach (var page in SearchablePages)
         {
             if (FindName(page + "Page") is not FrameworkElement root || PageNav(page).Visibility != Visibility.Visible) continue;
+            label = "";
             Collect(root, page);
         }
         return entries;
@@ -58,7 +63,11 @@ public partial class SettingsWindow
                 };
                 text = text?.Trim();
                 if (child is FrameworkElement element && text is not null && FuzzySearch.IsLabel(text) && seen.Add(page + "\n" + text))
-                    entries.Add(new SettingEntry(page, text, element));
+                {
+                    bool description = child is TextBlock && (text.Length > LongestLabel || text.EndsWith('.') || text.EndsWith('。'));
+                    if (!description) label = text;
+                    entries.Add(new SettingEntry(page, text, description && label.Length > 0 ? label : text, element));
+                }
                 Collect(child, page);
             }
         }
@@ -74,7 +83,8 @@ public partial class SettingsWindow
         _searchHits = [];
         if (!searching) return;
 
-        _searchHits = FuzzySearch.Rank(BuildSearchIndex(), entry => entry.Text, query).Take(MaxSearchResults).ToList();
+        _searchHits = FuzzySearch.Rank(BuildSearchIndex(), entry => entry.Text, query)
+            .DistinctBy(entry => (entry.Page, entry.Title)).Take(MaxSearchResults).ToList();
         if (_searchHits.Count == 0)
         {
             var none = new TextBlock { Text = Strings.SettingsSearchNone, Margin = new Thickness(8, 6, 8, 0), TextWrapping = TextWrapping.Wrap };
@@ -85,11 +95,17 @@ public partial class SettingsWindow
 
         foreach (var hit in _searchHits)
         {
-            var title = new TextBlock { Text = hit.Text, TextTrimming = TextTrimming.CharacterEllipsis };
+            var title = new TextBlock { Text = hit.Title, TextTrimming = TextTrimming.CharacterEllipsis };
             var where = new TextBlock { Text = PageTitle(hit.Page), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
             where.SetResourceReference(TextBlock.ForegroundProperty, "AlduneMutedTextBrush");
             var content = new StackPanel { Width = 150 };
             content.Children.Add(title);
+            if (hit.Title != hit.Text)
+            {
+                var help = new TextBlock { Text = hit.Text, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
+                help.SetResourceReference(TextBlock.ForegroundProperty, "AlduneHintBrush");
+                content.Children.Add(help);
+            }
             content.Children.Add(where);
             var button = new Button
             {

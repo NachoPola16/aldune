@@ -2408,11 +2408,11 @@ public partial class NoteWindow : Window
                 ShowProtectedHistoryChanged();
                 return;
             }
-            history = new VersionHistoryWindow(versions, this, version => RestoreProtectedVersion(version, expected));
+            history = new VersionHistoryWindow(OtherThanCurrent(versions), this, version => RestoreProtectedVersion(version, expected));
         }
         else
         {
-            history = new VersionHistoryWindow(_repository.GetVersions(_note.Id), this, version =>
+            history = new VersionHistoryWindow(OtherThanCurrent(_repository.GetVersions(_note.Id)), this, version =>
             {
                 if (!_repository.RestoreVersion(_note.Id, version.Id)) return;
                 ReloadFromRepository();
@@ -2445,6 +2445,10 @@ public partial class NoteWindow : Window
 
     private bool HasCurrentProtectedContent(ProtectedNoteContent expected) =>
         _repository.GetById(_note.Id)?.ProtectedContent is { } stored && NotesRepository.SameProtectedContent(stored, expected);
+
+    // Closing a note saves a version, so the newest one is usually the text already on screen: nothing to go back to.
+    private IReadOnlyList<NoteVersion> OtherThanCurrent(IEnumerable<NoteVersion> versions) =>
+        versions.Where(version => version.Text != TextBody.Text).ToList();
 
     private void ShowProtectedHistoryChanged()
     {

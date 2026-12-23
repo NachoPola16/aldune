@@ -543,7 +543,7 @@
                     AutomationProperties.Name="{x:Static res:Strings.RestoreAllPlacementsButton}"
                     Style="{StaticResource ToolbarButtonStyle}">
                 <!-- Trimmed rather than pushing the order box over "Select all" in a longer language at the minimum width; the tooltip has the full text. -->
-                <TextBlock Text="{x:Static res:Strings.RestoreAllPlacementsShort}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{x:Static res:Strings.RestoreAllPlacementsShort}" TextWrapping="Wrap" TextAlignment="Center" />
             </Button>
             <ComboBox x:Name="SortBox" MinWidth="140" MinHeight="26"
                       ToolTip="{x:Static res:Strings.SortTooltip}"

@@ -77,4 +77,12 @@ public class HotkeyBindingTests
         // No Ctrl+Alt+N, por lo mismo que en Default; ni Ctrl+Shift+L, que dentro de la nota es la viñeta.
         Assert.Equal("Ctrl + Alt + L", HotkeyBinding.RecentNoteDefault.DisplayName);
     }
+
+    [Fact]
+    public void Format_UsesTheGivenKeyNames()
+    {
+        var binding = new HotkeyBinding(HotkeyBinding.ModControl | HotkeyBinding.ModShift, 0x20);
+        Assert.Equal("Strg + Umschalt + Leertaste",
+            binding.Format(token => token switch { "Ctrl" => "Strg", "Shift" => "Umschalt", "Space" => "Leertaste", _ => token }));
+    }
 }

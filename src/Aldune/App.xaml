@@ -124,7 +124,7 @@
                                         BorderThickness="{TemplateBinding BorderThickness}"
                                         CornerRadius="{DynamicResource AlduneRadius6}" Padding="{TemplateBinding Padding}">
                                     <Grid>
-                                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
+                                        <ContentPresenter Margin="0,0,16,0" Content="{TemplateBinding SelectionBoxItem}"
                                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                                                           TextElement.Foreground="{TemplateBinding Foreground}"
                                                           VerticalAlignment="Center" />
