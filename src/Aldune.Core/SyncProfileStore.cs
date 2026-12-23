@@ -119,6 +119,10 @@ public static class SyncProfileStore
         return keys;
     }
 
+    /// <summary>Whether a manual sync has anything to run: the profile being edited (the loose fields) or any other enabled one.</summary>
+    public static bool AnyEnabled(AppSettings settings) =>
+        settings.SyncEnabled || (settings.SyncProfiles ?? []).Any(p => p.SyncEnabled && p.Id != settings.ActiveSyncProfileId);
+
     public static bool DeleteActive(AppSettings settings)
     {
         Ensure(settings);

@@ -2083,6 +2083,8 @@ public static class Strings
         "Code importieren", "Importer le code", "Importar código", "Importa codice", "コードをインポート", "导入同步码");
     public static string SyncNowButton => T("Sync now", "Sincronizar ahora",
         "Jetzt synchronisieren", "Synchroniser maintenant", "Sincronizar agora", "Sincronizza ora", "今すぐ同期", "立即同步");
+    public static string SyncConfigureButton => T("Set up sync", "Configurar sincronización",
+        "Synchronisierung einrichten", "Configurer la synchronisation", "Configurar sincronização", "Configura la sincronizzazione", "同期を設定", "设置同步");
     public static string SyncInProgressStatus => T("Syncing…", "Sincronizando…",
         "Synchronisiere…", "Synchronisation en cours…", "Sincronizando…", "Sincronizzazione in corso…", "同期中…", "正在同步…");
     public static string SyncProfileLabel => T("Sync profile", "Perfil de sincronización",

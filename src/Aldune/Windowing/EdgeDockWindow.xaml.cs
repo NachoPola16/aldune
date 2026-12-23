@@ -246,7 +246,9 @@ public partial class EdgeDockWindow : Window
 
         foreach (var button in new[] { OpenAllButton, ManageArchiveButton, SyncButton, NewNoteButton })
             ToolTipService.SetInitialShowDelay(button, (int)DockHoverTuning.ButtonTooltipDelay.TotalMilliseconds);
-        SyncButton.ToolTip = Strings.WithHint(Strings.SyncNowButton, Strings.SyncRightClickHint);
+        SyncButton.ToolTip = SyncIdleToolTip();
+        // Sync can be set up or switched off while the dock is alive: the hint is read again on hover.
+        SyncButton.MouseEnter += (_, _) => { if (!_syncBusy && !_syncFeedbackTimer.IsEnabled) SyncButton.ToolTip = SyncIdleToolTip(); };
 
         _autoScroll = new AutoScrollManager(NotesColumn, TabsScroll, null);
         _newNoteToggle = new PopupToggle(NewNoteMenuPopup);
@@ -3203,11 +3205,24 @@ public partial class EdgeDockWindow : Window
         if (_syncBusy) return; // el feedback caducado no debe reactivar un botón ocupado
 
         ResetSyncGlyph();
-        SyncButton.ToolTip = Strings.WithHint(Strings.SyncNowButton, Strings.SyncRightClickHint);
+        SyncButton.ToolTip = SyncIdleToolTip();
     }
+
+    private bool SyncIsSetUp => _settings is null || SyncProfileStore.AnyEnabled(_settings);
+
+    private string SyncIdleToolTip() =>
+        SyncIsSetUp ? Strings.WithHint(Strings.SyncNowButton, Strings.SyncRightClickHint) : Strings.SyncConfigureButton;
 
     private async void OnSyncClick(object sender, RoutedEventArgs e)
     {
+        // With nothing to sync the click leads to where it is set up, instead of failing with a red mark.
+        if (!SyncIsSetUp)
+        {
+            HoldOpenForWindow(ownWindow: true);
+            _coordinator.OpenSettings("Sync");
+            return;
+        }
+
         SetSyncBusy(true);
         try
         {
