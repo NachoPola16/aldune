@@ -346,7 +346,7 @@
             </ControlTemplate.Triggers>
         </ControlTemplate>
 
-        <Style TargetType="CalendarDayButton">
+        <Style x:Key="AlduneCalendarDayButtonStyle" TargetType="CalendarDayButton">
             <Setter Property="Width" Value="31" />
             <Setter Property="Height" Value="28" />
             <Setter Property="FontSize" Value="{DynamicResource AlduneTextSmall}" />
@@ -378,8 +378,8 @@
                                 <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AlduneTextBrush}" />
                             </Trigger>
                             <Trigger Property="IsBlackedOut" Value="True">
-                                <Setter TargetName="Day" Property="Foreground" Value="{DynamicResource AlduneHintBrush}" />
-                                <Setter TargetName="Day" Property="Opacity" Value="0.7" />
+                                <Setter TargetName="Day" Property="Foreground" Value="{DynamicResource AlduneMutedTextBrush}" />
+                                <Setter TargetName="Day" Property="Opacity" Value="0.55" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -387,7 +387,7 @@
             </Setter>
         </Style>
 
-        <Style TargetType="CalendarButton">
+        <Style x:Key="AlduneCalendarButtonStyle" TargetType="CalendarButton">
             <Setter Property="Width" Value="52" />
             <Setter Property="Height" Value="40" />
             <Setter Property="FontSize" Value="{DynamicResource AlduneTextSmall}" />
@@ -494,6 +494,9 @@
 
         <Style x:Key="DarkCalendarStyle" TargetType="Calendar">
             <Setter Property="CalendarItemStyle" Value="{StaticResource AlduneCalendarItemStyle}" />
+            <!-- Calendar binds every button's Style to these two properties: an implicit style would be wiped. -->
+            <Setter Property="CalendarDayButtonStyle" Value="{StaticResource AlduneCalendarDayButtonStyle}" />
+            <Setter Property="CalendarButtonStyle" Value="{StaticResource AlduneCalendarButtonStyle}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Calendar">
