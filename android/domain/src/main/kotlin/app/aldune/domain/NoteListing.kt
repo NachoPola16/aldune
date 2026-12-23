@@ -1,6 +1,6 @@
 package app.aldune.domain
 
-import app.aldune.text.NoteTitleHelper
+import app.aldune.text.NotePreview
 import app.aldune.text.ProtectedTitleRules
 
 /** Orden de la lista de notas; los números son los de `NoteListOrder` de Windows (se guardan como número). */
@@ -24,10 +24,14 @@ object NoteListing {
         NoteListOrder.OLDEST -> notes.sortedBy { it.updatedAt }
         // Las protegidas sin nombre visible no enseñan título: al final, en vez de ordenarlas por un texto que no se ve.
         // Con nombre visible se ordenan por él, como cualquier otra.
-        NoteListOrder.TITLE -> notes.sortedWith(
-            compareBy<Note> { it.isProtected && ProtectedTitleRules.visible(true, it.protectedTitle) == null }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) { ProtectedTitleRules.visible(it.isProtected, it.protectedTitle) ?: NoteTitleHelper.getTitle(it.text, "") },
-        )
+        NoteListOrder.TITLE -> {
+            // By the title the row shows (an untitled note shows the first line of its body), worked out once per note.
+            val titles = notes.associate { it.id to (ProtectedTitleRules.visible(it.isProtected, it.protectedTitle) ?: NotePreview.display(it.text, "").title) }
+            notes.sortedWith(
+                compareBy<Note> { it.isProtected && ProtectedTitleRules.visible(true, it.protectedTitle) == null }
+                    .thenBy(String.CASE_INSENSITIVE_ORDER) { titles.getValue(it.id) },
+            )
+        }
         NoteListOrder.DOCK -> notes
     }
 }

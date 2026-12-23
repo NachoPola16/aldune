@@ -1,6 +1,6 @@
 package app.aldune.domain
 
-import app.aldune.text.NoteTitleHelper
+import app.aldune.text.NotePreview
 import app.aldune.text.ProtectedTitleRules
 
 /**
@@ -46,6 +46,8 @@ data class WidgetOptions(
     val tag: String? = null,
     /** Tareas pendientes en total entre todas las tiras: las primeras notas las llevan y el resto se queda sin casillas (ver [DEFAULT_TASK_BUDGET]). */
     val taskBudget: Int = DEFAULT_TASK_BUDGET,
+    /** Show titles and previews without Markdown marks (the «Markdown while writing» setting). */
+    val markdown: Boolean = true,
 ) {
     companion object {
         /** Tope de seguridad: un `RemoteViews` enorme lo rechaza el lanzador. */
@@ -87,9 +89,11 @@ object WidgetContentBuilder {
             return WidgetStrip.Locked(note.id, note.color, ProtectedTitleRules.visible(true, note.protectedTitle)?.let { truncate(it, MAX_TITLE_LENGTH) })
         }
 
-        val title = truncate(NoteTitleHelper.getTitle(note.text, options.placeholder), MAX_TITLE_LENGTH)
+        // From the preview source: a body line that is already shown as a checkbox does not also become the title.
+        val shown = NotePreview.display(previewSource(note.text, tasksAllowed), options.placeholder, options.markdown)
+        val title = truncate(shown.title, MAX_TITLE_LENGTH)
         val preview = if (options.showPreview) {
-            NoteTitleHelper.getPreview(previewSource(note.text, tasksAllowed)).takeIf { it.isNotEmpty() }?.let { truncate(it, MAX_PREVIEW_LENGTH) }
+            shown.preview.takeIf { it.isNotEmpty() }?.let { truncate(it, MAX_PREVIEW_LENGTH) }
         } else {
             null
         }

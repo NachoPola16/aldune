@@ -1547,7 +1547,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         // One read of the store (it decrypts every row) while holding the io lock; everything below is derived from it.
         val byState = notes.listByState()
         val inState = byState.getValue(current.filter)
-        val items = NoteListing.sort(notes.matching(inState, current.query, current.tag), order).map { NoteListItem.from(it, placeholder, protectedTitle) }
+        val items = NoteListing.sort(notes.matching(inState, current.query, current.tag), order).map { NoteListItem.from(it, placeholder, protectedTitle, _settings.value.liveMarkdown) }
         val counts = NoteState.entries.associateWith { byState.getValue(it).size }
         // The tags that exist: the ones on the notes plus the ones remembered. A tag whose last note moved elsewhere stays, empty, until it is
         // deleted on purpose (as on Windows); the active view is the one that lists them all, the others only list what they hold.

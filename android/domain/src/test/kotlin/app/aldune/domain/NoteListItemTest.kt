@@ -7,6 +7,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class NoteListItemTest {
+    @Test fun `an untitled note shows the first body line, without marks`() {
+        val item = NoteListItem.from(note("\n- **milk**\nbread"), "New note")
+        assertEquals("milk", item.title)
+        assertEquals("bread", item.preview)
+    }
+
     @Test
     fun `una protegida con nombre visible lo enseña en lugar del relleno`() {
         val named = note("", listOf("casa")).copy(isProtected = true, protectedContentJson = "{}", protectedTitle = " Banco ")

@@ -1,6 +1,6 @@
 package app.aldune.domain
 
-import app.aldune.text.NoteTitleHelper
+import app.aldune.text.NotePreview
 import app.aldune.text.ProtectedTitleRules
 import app.aldune.text.TaskLines
 
@@ -28,7 +28,7 @@ data class NoteListItem(
 
     companion object {
         /** [placeholder] es el título de una nota sin texto y [protectedTitle] el de una protegida, en el idioma de la interfaz. */
-        fun from(note: Note, placeholder: String, protectedTitle: String = placeholder): NoteListItem {
+        fun from(note: Note, placeholder: String, protectedTitle: String = placeholder, markdown: Boolean = true): NoteListItem {
             if (note.isProtected) {
                 return NoteListItem(
                     id = note.id, title = ProtectedTitleRules.visible(true, note.protectedTitle) ?: protectedTitle, preview = "", color = note.color, tasksDone = 0, tasksTotal = 0,
@@ -36,8 +36,9 @@ data class NoteListItem(
                 )
             }
             val count = TaskLines.count(note.text)
+            val shown = NotePreview.display(note.text, placeholder, markdown)
             return NoteListItem(
-                id = note.id, title = NoteTitleHelper.getTitle(note.text, placeholder), preview = NoteTitleHelper.getPreview(note.text),
+                id = note.id, title = shown.title, preview = shown.preview,
                 color = note.color, tasksDone = count.done, tasksTotal = count.total, tags = note.tags, state = note.state, updatedAt = note.updatedAt, pinnedToTop = note.pinnedToTop,
             )
         }

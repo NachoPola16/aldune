@@ -141,7 +141,7 @@ class DockWidget : GlanceAppWidget() {
                     ready.notes.list(NoteState.ACTIVE),
                     WidgetOptions(
                         placeholder = localized.getString(R.string.new_note_title), showPreview = settings.widgetPreview,
-                        tasksPerNote = if (settings.widgetTasks) TASKS_PER_NOTE else 0, tag = tag,
+                        tasksPerNote = if (settings.widgetTasks) TASKS_PER_NOTE else 0, tag = tag, markdown = settings.liveMarkdown,
                     ),
                 )
             }
