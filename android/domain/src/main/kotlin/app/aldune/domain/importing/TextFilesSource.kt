@@ -19,6 +19,10 @@ import java.util.zip.ZipInputStream
  * are only labels and every entry is read with a size cap.
  */
 object TextFilesSource : ImportSource {
+    // Every accepted note stays in memory until the import ends, so a phone needs a far lower ceiling than the shared one:
+    // a small, very compressible .zip would otherwise run it out of memory.
+    private const val MAX_TEXT_BYTES = 48L * 1024 * 1024
+
     private val extensions = listOf(".md", ".markdown", ".txt")
 
     private class State {
@@ -44,7 +48,7 @@ object TextFilesSource : ImportSource {
             }
             if (input.size > TextDecoding.MAX_BYTES) { s.builder.skip(name, ImportSkipReason.TOO_LARGE); continue }
             s.total += maxOf(input.size, 0)
-            if (s.total > ImportLimits.MAX_TOTAL_BYTES) { s.builder.skip(name, ImportSkipReason.LIMIT_REACHED); break }
+            if (s.total > MAX_TEXT_BYTES) { s.builder.skip(name, ImportSkipReason.LIMIT_REACHED); break }
 
             val bytes = try {
                 input.open().use { it.readBounded(TextDecoding.MAX_BYTES) }
@@ -72,7 +76,7 @@ object TextFilesSource : ImportSource {
                     // The declared size can lie, so the real read is bounded.
                     val bytes = zip.readBounded(TextDecoding.MAX_BYTES)
                     s.total += bytes?.size ?: TextDecoding.MAX_BYTES
-                    if (s.total > ImportLimits.MAX_TOTAL_BYTES) { s.builder.skip(path, ImportSkipReason.LIMIT_REACHED); break }
+                    if (s.total > MAX_TEXT_BYTES) { s.builder.skip(path, ImportSkipReason.LIMIT_REACHED); break }
                     val state = if (path.startsWith(NotesExport.ARCHIVED_DIR)) NoteState.ARCHIVED else NoteState.ACTIVE
                     // No date: the time of an entry says when the zip was written, and without one a note already here is recognised by its text.
                     add(path, path.substringAfterLast('/'), bytes, null, state, s.builder, fromZip = true)

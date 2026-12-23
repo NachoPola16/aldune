@@ -87,7 +87,11 @@ fun NoteOptionsDialog(
     exportText: String? = null, showProtection: Boolean = true, onRestored: (String) -> Unit = {},
 ) {
     var historyOpen by rememberSaveable { mutableStateOf(false) }
-    if (historyOpen) VersionHistoryDialog(initial.noteId, viewModel, onDismiss = { historyOpen = false }, onRestored = onRestored)
+    // A protected note's history holds decrypted text: it closes with the note when the app locks it.
+    val unlockedForHistory by viewModel.unlockedIds.collectAsState()
+    if (historyOpen && (!initial.isProtected || initial.noteId in unlockedForHistory)) {
+        VersionHistoryDialog(initial.noteId, viewModel, onDismiss = { historyOpen = false }, onRestored = onRestored)
+    }
     var color by remember { mutableStateOf(initial.color) }
     var tags by remember { mutableStateOf(initial.tags) }
     var pendingUnshare by remember { mutableStateOf<SharedSpace?>(null) }
