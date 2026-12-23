@@ -103,7 +103,7 @@ fun ImportDialog(viewModel: NotesViewModel) {
             else TextButton({ viewModel.importRun() }, Modifier.heightIn(min = 48.dp), enabled = canImport) { Text(stringResource(R.string.import_run)) }
         },
         dismissButton = {
-            if (state.phase != ImportPhase.DONE) TextButton({ viewModel.closeImport() }, Modifier.heightIn(min = 48.dp), enabled = !busy) {
+            if (state.phase != ImportPhase.DONE) TextButton({ viewModel.closeImport() }, Modifier.heightIn(min = 48.dp), enabled = state.phase != ImportPhase.IMPORTING) {
                 Text(stringResource(R.string.import_cancel))
             }
         },

@@ -16,7 +16,7 @@ object NotesExport {
     const val MAX_NAME_LENGTH = 60
     const val OMITTED_FILE = "protegidas-omitidas.txt"
     private const val ACTIVE_DIR = "notas/"
-    private const val ARCHIVED_DIR = "archivadas/"
+    const val ARCHIVED_DIR = "archivadas/"
 
     // Lo que Windows no admite en un nombre de fichero (el zip acaba abriéndose en el PC) y los nombres reservados de MS-DOS.
     private const val INVALID = "<>:\"/\\|?*"

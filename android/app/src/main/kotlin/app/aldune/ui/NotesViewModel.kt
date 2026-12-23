@@ -74,6 +74,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -1270,7 +1271,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         importJob?.cancel()
         importJob = viewModelScope.launch(Dispatchers.IO) {
             val resolver = getApplication<Application>().contentResolver
-            val inputs = uris.map { uri -> toImportInput(resolver, uri) }
+            // Reading is blocking: the streams check the job, so Cancel stops it instead of only hiding the dialog.
+            val inputs = uris.map { uri -> toImportInput(resolver, uri) { ensureActive() } }
             val preview = try {
                 ImportSources.of(kind).read(inputs)
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
@@ -1286,7 +1288,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     private fun existingNotes(service: NoteService) =
         service.list(NoteState.ACTIVE) + service.list(NoteState.ARCHIVED) + service.list(NoteState.TRASHED)
 
-    private fun toImportInput(resolver: android.content.ContentResolver, uri: android.net.Uri): ImportInput {
+    private fun toImportInput(resolver: android.content.ContentResolver, uri: android.net.Uri, check: () -> Unit): ImportInput {
         var name = uri.lastPathSegment ?: "file"
         var size = -1L
         var modified: Long? = null
@@ -1301,7 +1303,14 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         } catch (_: Exception) {
             // A provider that cannot be queried still gives the stream; the name falls back to the last path segment.
         }
-        return ImportInput(name, size, modified) { resolver.openInputStream(uri) ?: throw java.io.IOException("No stream for $uri") }
+        return ImportInput(name, size, modified) {
+            check()
+            val stream = resolver.openInputStream(uri) ?: throw java.io.IOException("No stream for $uri")
+            object : java.io.FilterInputStream(stream) {
+                override fun read(): Int { check(); return super.read() }
+                override fun read(b: ByteArray, off: Int, len: Int): Int { check(); return super.read(b, off, len) }
+            }
+        }
     }
 
     /**

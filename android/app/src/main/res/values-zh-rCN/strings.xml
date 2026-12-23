@@ -644,7 +644,7 @@
     <string name="import_source_text">Markdown / 文本文件（.md、.txt）</string>
     <string name="import_help_keep">选择 Google Takeout 的 .zip，或笔记的 .json 文件（每条笔记一个）。清单会变成任务，标签会变成标签，回收站、归档和置顶都会保留。图片和音频不会导入。</string>
     <string name="import_help_evernote">选择从 Evernote 导出的 .enex 文件。复选框会变成任务，标签会保留。附件不会导入。</string>
-    <string name="import_help_text">你选择的每个 .md、.markdown 或 .txt 文件都会成为一条笔记。标题取第一个标题，没有则用文件名。</string>
+    <string name="import_help_text">你选择的每个 .md、.markdown 或 .txt 文件都会成为一条笔记。标题取第一个标题，没有则用文件名。用“导出所有笔记”生成的 .zip 也可以。</string>
     <string name="import_choose_files">选择文件…</string>
     <string name="import_nothing_chosen">尚未选择。</string>
     <string name="import_files_chosen">已选择的文件：%1$d 个</string>

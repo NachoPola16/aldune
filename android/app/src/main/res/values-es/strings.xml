@@ -644,7 +644,7 @@
     <string name="import_source_text">Archivos Markdown / texto (.md, .txt)</string>
     <string name="import_help_keep">Elige el .zip de Google Takeout o los .json de tus notas (uno por nota). Las listas pasan a tareas, las etiquetas a etiquetas, y se conservan la papelera, el archivo y las fijadas. Las imágenes y el audio no se importan.</string>
     <string name="import_help_evernote">Elige un archivo .enex exportado desde Evernote. Las casillas pasan a tareas y se conservan las etiquetas. Los adjuntos no se importan.</string>
-    <string name="import_help_text">Cada archivo .md, .markdown o .txt que elijas pasa a ser una nota. El título es el primer encabezado o, si no hay, el nombre del archivo.</string>
+    <string name="import_help_text">Cada archivo .md, .markdown o .txt que elijas pasa a ser una nota. El título es el primer encabezado o, si no hay, el nombre del archivo. También vale un .zip hecho con «Exportar todas las notas».</string>
     <string name="import_choose_files">Elegir archivos…</string>
     <string name="import_nothing_chosen">Aún no has elegido nada.</string>
     <string name="import_files_chosen">Archivos elegidos: %1$d</string>
