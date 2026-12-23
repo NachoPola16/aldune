@@ -2130,8 +2130,23 @@ public partial class NoteWindow : Window
         RemoveCheckedButton.Visibility = listActions;
         UpdateLinkedMenu();
         UpdateDoneTasksPolicyButton();
+        ShowMoreActions(false);
         FitActionsMenu();
         ActionsPopup.IsOpen = true;
+    }
+
+    private void ShowMoreActions(bool show)
+    {
+        MorePanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        MoreButton.Content = $"{Strings.SyncMore}  {(show ? "▴" : "▾")}";
+    }
+
+    private void OnMoreClick(object sender, RoutedEventArgs e)
+    {
+        bool show = MorePanel.Visibility != Visibility.Visible;
+        ShowMoreActions(show);
+        FitActionsMenu();
+        if (show) MorePanel.BringIntoView();
     }
 
     // Las entradas de nota vinculada solo existen para ella; "Guardar como archivo vinculado…" solo para una
@@ -3090,6 +3105,7 @@ public partial class NoteWindow : Window
         bool opening = ReminderPanel.Visibility != Visibility.Visible;
         ReminderPanel.Visibility = opening ? Visibility.Visible : Visibility.Collapsed;
         if (opening) PrepareReminderPanel();
+        FitActionsMenu();
     }
 
     /// <summary>The app's language as a tag that spell checking and date names understand.</summary>
