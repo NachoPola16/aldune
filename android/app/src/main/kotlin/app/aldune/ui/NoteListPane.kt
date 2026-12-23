@@ -195,7 +195,8 @@ fun NoteListPane(
     var showSyncDetail by remember { mutableStateOf(false) }
     var showOrphans by remember { mutableStateOf(false) }
     // La nota cuyo menú (mantener pulsada) está abierto.
-    var menuFor by remember { mutableStateOf<NoteListItem?>(null) }
+    // The id, so the menu of a note survives a rotation.
+    var menuFor by rememberSaveable { mutableStateOf<String?>(null) }
     // Selection mode: notes picked for a bulk action (archive, trash, restore, tag). Empty = normal list.
     // Saveable so a rotation does not drop the selection (note ids are not secret).
     var picked by rememberSaveable(stateSaver = listSaver<Set<String>, String>(save = { it.toList() }, restore = { it.toSet() })) { mutableStateOf<Set<String>>(emptySet()) }
@@ -545,7 +546,7 @@ fun NoteListPane(
                     if (System.currentTimeMillis() < calmUntil) return
                     if (listState.layoutInfo.visibleItemsInfo.any { RowKeys.shows(it.key, item.id) }) {
                         // In the trash a long press starts the selection (restore / delete forever in bulk); the sheet has nothing else to offer there.
-                        if (state.filter == NoteState.TRASHED) picked = picked + item.id else menuFor = item
+                        if (state.filter == NoteState.TRASHED) picked = picked + item.id else menuFor = item.id
                     }
                 }
 
@@ -894,7 +895,7 @@ fun NoteListPane(
                             item = item, selected = item.id == selectedId || item.id == highlight || item.id in picked, swipeEnabled = picked.isEmpty(), conflicted = item.id in conflicted, reminder = state.reminders[item.id],
                             shared = !SharedSpaces.isPrivate(item.tags, spaces),
                             // The finger lifting after a long press must not count as a tap (it would toggle off the note the long press just picked).
-                            onOpen = { if (System.currentTimeMillis() < rowsMovingUntil || hold.active) Unit else if (picked.isNotEmpty()) picked = if (item.id in picked) picked - item.id else picked + item.id else onOpen(item.id) }, onMenu = { menuFor = item },
+                            onOpen = { if (System.currentTimeMillis() < rowsMovingUntil || hold.active) Unit else if (picked.isNotEmpty()) picked = if (item.id in picked) picked - item.id else picked + item.id else onOpen(item.id) }, onMenu = { menuFor = item.id },
                             moves = moveOptions[item.id] ?: emptySet(), onMove = { delta -> moveBy(item.id, delta) },
                             channel = order.indexOfFirst { it.id == item.id },
                             // A note no profile covers (a one-tag or chosen-notes profile that leaves it out) never syncs: no signal, not an eternal «pending».
@@ -956,11 +957,11 @@ fun NoteListPane(
     // A menu or confirmation about a note that is no longer in this list (deleted, restored, archived) is closed: otherwise
     // "Open note" would open a note that no longer exists, and the menu would show stale data.
     LaunchedEffect(state.items) {
-        if (menuFor != null && state.items.none { it.id == menuFor?.id }) menuFor = null
+        if (menuFor != null && state.items.none { it.id == menuFor }) menuFor = null
         if (deleting != null && state.items.none { it.id == deleting?.id }) deleting = null
     }
     menuFor?.let { shown ->
-        val item = state.items.firstOrNull { it.id == shown.id } ?: return@let
+        val item = state.items.firstOrNull { it.id == shown } ?: return@let
         NoteActionsDialog(
             item, openInEditor = item.id == selectedId, viewModel = viewModel, onOpen = { onOpen(item.id) }, onClose = { menuFor = null },
             moves = ReorderPlan.available(sameGroup(state.items, item.id), item.id, reorderable), onMove = { delta -> moveBy(item.id, delta) },

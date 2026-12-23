@@ -90,6 +90,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.setValue
@@ -263,9 +264,11 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     // sesión abierta en el ViewModel; el texto en claro está solo en este campo y en esa sesión (nunca en un borrador ni en estado guardado).
     var protectedNote by remember(key) { mutableStateOf(false) }
     var unlocked by remember(key) { mutableStateOf(false) }
-    var passwordMode by remember(key) { mutableStateOf<PasswordMode?>(null) }
+    // Which dialog is open survives a rotation; what was typed in it does not (the password is never saved).
+    var passwordMode by rememberSaveable(key) { mutableStateOf<PasswordMode?>(null) }
     val context = LocalContext.current
     var options by remember(key) { mutableStateOf<NotesViewModel.NoteOptions?>(null) }
+    var optionsOpen by rememberSaveable(key) { mutableStateOf(false) }
     var topMenu by remember(key) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var layout by remember(key) { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
@@ -781,7 +784,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                 DropdownMenu(expanded = topMenu, onDismissRequest = { topMenu = false }, offset = androidx.compose.ui.unit.DpOffset((-12).dp, 0.dp)) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.note_options)) },
-                        onClick = { topMenu = false; scope.launch { options = viewModel.noteOptions(key) } },
+                        onClick = { topMenu = false; scope.launch { options = viewModel.noteOptions(key); optionsOpen = options != null } },
                     )
                     // Lo que se hace con la nota entera (antes solo desde la lista): fijarla, archivarla o tirarla sin salir a deslizar la fila.
                     // Una nota nueva sin texto aún no existe (noteOptions devuelve null): no hay nada que fijar ni archivar.
@@ -860,15 +863,18 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                 },
             )
         }
+        // After a rotation the sheet was open but its data is gone: read it again.
+        LaunchedEffect(key, loaded) { if (loaded && optionsOpen && options == null) options = viewModel.noteOptions(key) }
         options?.let { current ->
             NoteOptionsDialog(
                 // The options dialog can change the rule too: read it again when it closes so the editor acts on the new one.
-                current, viewModel, onClose = { options = null; scope.launch { viewModel.completedTasksRule(key).let { doneTasksPolicy = it.first; doneTasksDelay = it.second } } },
+                current, viewModel, onClose = { options = null; optionsOpen = false; scope.launch { viewModel.completedTasksRule(key).let { doneTasksPolicy = it.first; doneTasksDelay = it.second } } },
                 // Lo que se ve ahora en el editor (como en Windows). Una protegida cerrada no tiene texto que exportar.
                 exportText = if (!current.isProtected || unlocked) fullText() else null,
                 onRestored = { setFullText(it) },
                 onProtection = {
                     options = null
+                    optionsOpen = false
                     passwordMode = if (current.isProtected) PasswordMode.Remove else PasswordMode.Protect
                 },
             )

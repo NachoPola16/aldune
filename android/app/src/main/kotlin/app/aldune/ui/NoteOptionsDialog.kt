@@ -86,12 +86,12 @@ fun NoteOptionsDialog(
     initial: NotesViewModel.NoteOptions, viewModel: NotesViewModel, onClose: () -> Unit, onProtection: () -> Unit,
     exportText: String? = null, showProtection: Boolean = true, onRestored: (String) -> Unit = {},
 ) {
-    var historyOpen by remember { mutableStateOf(false) }
+    var historyOpen by rememberSaveable { mutableStateOf(false) }
     if (historyOpen) VersionHistoryDialog(initial.noteId, viewModel, onDismiss = { historyOpen = false }, onRestored = onRestored)
     var color by remember { mutableStateOf(initial.color) }
     var tags by remember { mutableStateOf(initial.tags) }
     var pendingUnshare by remember { mutableStateOf<SharedSpace?>(null) }
-    var draft by remember { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf("") }
 
     val settings by viewModel.settings.collectAsState()
     val theme = NoteThemes.resolve(settings.noteThemeId, null)

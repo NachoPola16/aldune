@@ -12,9 +12,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -52,14 +54,17 @@ fun NoteActionsDialog(
     var options by remember { mutableStateOf<NotesViewModel.NoteOptions?>(null) }
     var naming by remember { mutableStateOf(false) }
     var reminding by remember { mutableStateOf(false) }
-    var password by remember { mutableStateOf<PasswordMode?>(null) }
+    var password by rememberSaveable(item.id) { mutableStateOf<PasswordMode?>(null) }
+    var optionsOpen by rememberSaveable(item.id) { mutableStateOf(false) }
+    // After a rotation the sheet was open but its data is gone: read it again.
+    LaunchedEffect(item.id, optionsOpen) { if (optionsOpen && options == null) options = viewModel.noteOptions(item.id) }
     val scope = rememberCoroutineScope()
 
     // Las notas viven en el modelo, no en el elemento de la lista: el nombre visible actual se lee de ahí al abrir.
     var visibleName by remember(item.id) { mutableStateOf<String?>(null) }
     var visibleNameLoaded by remember(item.id) { mutableStateOf(false) }
 
-    if (options == null && !naming && !reminding && password == null) {
+    if (options == null && !optionsOpen && !naming && !reminding && password == null) {
         // Panel inferior y no un diálogo en medio: cinco acciones de lista que se alcanzan con el pulgar y se cierran deslizando.
         // Sin la barrita de arrastre: el contenido cabe (o se desplaza) y no hay más opciones «arriba»; con ella parecía que sí.
         ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), shape = sheetShape(), dragHandle = null) {
@@ -79,7 +84,7 @@ fun NoteActionsDialog(
                     }
                     Action(stringResource(R.string.reminder_title)) { reminding = true }
                     Action(stringResource(R.string.note_options)) {
-                        scope.launch { viewModel.noteOptions(item.id)?.let { options = it } ?: onClose() }
+                        scope.launch { viewModel.noteOptions(item.id)?.let { options = it; optionsOpen = true } ?: onClose() }
                     }
                     if (item.state == NoteState.ACTIVE) {
                         onArchive?.let { Action(stringResource(R.string.archive)) { onClose(); it() } }
@@ -112,8 +117,8 @@ fun NoteActionsDialog(
 
     options?.let { current ->
         NoteOptionsDialog(
-            current, viewModel, onClose = { options = null; onClose() },
-            onProtection = { options = null; password = if (current.isProtected) PasswordMode.Remove else PasswordMode.Protect },
+            current, viewModel, onClose = { options = null; optionsOpen = false; onClose() },
+            onProtection = { options = null; optionsOpen = false; password = if (current.isProtected) PasswordMode.Remove else PasswordMode.Protect },
             showProtection = !openInEditor,
         )
     }
