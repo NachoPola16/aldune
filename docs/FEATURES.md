@@ -24,7 +24,7 @@ Buttons on the dock's bar:
 | Manage notes (the cogwheel) | Opens [Manage notes](#manage-notes). | The view menu: **Show in dock** (Active notes, All notes, Archived notes, Trash, By tag) and the options for when the view name is shown. |
 | Views (a tag icon; off by default, see “Show a button for the views in the dock”) | The list of views. | – (the wheel over it changes view) |
 | Sync now | Syncs now. | Opens Settings on the Sync page. |
-| New note (+) | In the upcoming Windows 4.0 release, creates a note and opens it beside this dock, ready to type. In a tag view, the note inherits that tag. | **New note**, **New note from clipboard** (opens the editor with the pasted text), **Open file…** (a linked file, see below) and **Import Markdown as a note…**. |
+| New note (+) | Creates a note and opens it beside this dock, ready to type. In a tag view, the note inherits that tag. | **New note**, **New note from clipboard** (opens the editor with the pasted text), **Open file…** (a linked file, see below) and **Import Markdown as a note…**. |
 
 If the tabs do not fit, small arrows scroll them; with the dock open, Up/Down, PageUp/PageDown, Home and End scroll too. Notes **pinned to the top of the list** carry a marker and come first.
 
@@ -66,7 +66,7 @@ A note is a window of its own. The first line is the title; the rest is the body
 | Colour swatches, **Choose another color…** | The colours of your note theme (and a custom colour). |
 | Always on top | Keeps this note in front of other windows (local to this device, never synced). |
 | Pin to the top of the list | Pinned notes come first in the dock and in Manage notes. It syncs. |
-| Version history… | Up to 20 earlier versions kept on this device (at least 5 minutes apart, plus one on close). Restoring first saves the current text. On Windows, a protected note starts a new local history encrypted with its password. |
+| Version history… | Up to 20 earlier versions kept on this device (at least 5 minutes apart, plus one on close). Restoring first saves the current text. A protected note starts a new local history, encrypted with its password (Windows and Android). Protecting a note deletes its plain-text history; the history never syncs. |
 | Done tasks | Per note: follow this device's settings / keep in place / move to the bottom. The last two never delete or hide anything. It syncs. |
 | Protect with password… / Remove protection | See [Protected notes](#protected-notes). |
 | Visible name… | The name a locked note shows. |
@@ -207,7 +207,7 @@ See [Sync](#sync).
 
 ### Help and About
 
-On Windows 4.0, **Settings** and **Manage notes** open centred on the requesting dock’s monitor. In **About**, the action buttons sit below the app name and version and wrap onto another row when the window is narrow.
+**Settings** and **Manage notes** open centred on the requesting dock’s monitor. In **About**, the action buttons sit below the app name and version and wrap onto another row when the window is narrow.
 
 **Help** is a short guide to the dock, notes, lists, sync and keyboard use. **About** has the version, **Check for updates…**, **What's new**, **Restart Aldune**, **Exit Aldune**, and **Configuration**: **Export settings…** / **Import settings…** save or load your look and settings to a file (sync settings, keys, passwords, the chosen screen and note positions are never included).
 
@@ -284,7 +284,7 @@ Notes are encrypted before they leave the device; the store only sees ids, dates
 - **Import Markdown as a note…** and **Open file…** (linked file): right-click the dock's New note button.
 - **Automatic copy to a folder**: Settings → Sync (above).
 - **Export / import settings**: Settings → About → Configuration.
-- **Backup and restore** (4.0): all your notes and settings go to one `.zip`, and a backup can be restored later. Things worth knowing:
+- **Backup and restore**: all your notes and settings go to one `.zip`, and a backup can be restored later. Things worth knowing:
   - *Windows*: the restore is prepared and applied the next time Aldune starts, all or nothing; what was there before is kept as `notes.db.before-restore` and `settings.json.before-restore` in the data folder. The notes' key is tied to your Windows account, so a backup made under another account or on another computer is refused before anything changes (use sync to move notes between computers).
   - *Android*: you can add only the missing notes or replace everything (a safety copy is made first, and the last three are kept in the app's private storage, unencrypted like the notes there). A restored note is dated now when sync is connected, so a deletion made elsewhere cannot delete it again.
   - Restore only backups you made yourself or got from someone you trust: a backup brings its own settings (including the automatic export folder), and its notes replace yours (yours are kept as `.before-restore`).
@@ -303,6 +303,6 @@ Same app, same note format, same sync. What changes:
 - **Sync:** Aldune server and WebDAV only (a shared-folder code is rejected). Paste a profile code or tap **Scan QR** next to **Paste**; add several profiles. Background sync roughly every 15 minutes when Android allows. **Share profile** is done on Windows; **Invite someone…** (server invitations) exists on both, see [SYNC.md](SYNC.md).
 - **Note font:** Settings → Notes → *Note font*: System, Serif, Easy to read, Monospace or one imported `.ttf`/`.otf` file (no installed-fonts list: Android has no public API for it). It changes the note text and the list previews, not the app; the terminal and notebook looks keep theirs. Local to the phone.
 - **Notes:** the editor bar has checkbox, bullet, indent, move line, undo/redo; each note has an options sheet (colour, tags, pin, history and more). “Hide completed tasks” only hides them while you edit; “Delete completed tasks” (off by default, its own delay) removes the line from the text when you open the note, like Windows does on a timer. Both delays are free (a number and a unit: minutes, hours, days or weeks); trash retention uses fixed choices. **Keyboard when opening a note** (only new notes / every note / never) is Android-only.
-- **Backup:** Settings → Sync tab has **Export all notes**, **Import notes…**, and the automatic copy to a folder. Android's own backup does not include your notes or the key.
+- **Backup:** Settings → Sync tab has **Export all notes**, **Import notes…** (Markdown and text files, including the `.zip` made by Export all notes), and the automatic copy to a folder. Android's own backup does not include your notes or the key.
   The full-backup zip and the safety copies the app keeps in its private `files/backups/` before «Replace everything» (newest three) hold notes as plain text (protected notes stay password-encrypted); the safety copies are not encrypted with the data key.
 - **Sticky Notes import** does not exist on Android (see [MIGRATION.md](MIGRATION.md)).
