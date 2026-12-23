@@ -200,6 +200,7 @@ public partial class SettingsWindow : Window
 
         _currentPage = page;
         _peekSyncDetails = false;
+        _peekSyncTarget = null;
         s_lastPage = page;
         s_lastPageAt = DateTime.UtcNow;
         PageNav(page).IsChecked = true;
@@ -2048,6 +2049,16 @@ public partial class SettingsWindow : Window
         SyncWebDavUsernameGrid.Visibility = webDav ? Visibility.Visible : Visibility.Collapsed;
         SyncWebDavPasswordGrid.Visibility = webDav ? Visibility.Visible : Visibility.Collapsed;
         SyncWebDavHintText.Visibility = webDav ? Visibility.Visible : Visibility.Collapsed;
+        // Only the chosen method's fields: the others read as things still to be filled in.
+        ShowIfApplies(SyncFolderGrid, folder);
+        ShowIfApplies(SyncServerUrlGrid, !folder);
+        ShowIfApplies(SyncGuideText, !folder);
+        ShowIfApplies(SyncCreateInviteButton, server);
+        ShowIfApplies(SyncPeopleButton, server);
+        ShowIfApplies(SyncSpacesPanel, server);
+        ShowIfApplies(SyncChooseNotesButton, _settings.SyncScope == SyncScopeKind.SelectedNotes);
+        // "All notes" is already on the pressed button just above.
+        ShowIfApplies(SyncSelectionSummary, _settings.SyncScope != SyncScopeKind.AllNotes);
         UpdateInsecureUrlWarning();
         SyncWebDavUsernameBox.IsEnabled = enabled && webDav;
         SyncWebDavPasswordBox.IsEnabled = enabled && webDav;
@@ -2069,12 +2080,19 @@ public partial class SettingsWindow : Window
         SyncDeleteProfileButton.IsEnabled = _settings.SyncProfiles.Count > 1;
         SyncProfileNameBox.IsEnabled = true;
         if (!enabled) SyncStatusText.Text = Strings.SyncDisabledStatus;
-        else if (string.IsNullOrWhiteSpace(SyncStatusText.Text)) SyncStatusText.Text = Strings.SyncReadyStatus;
+        else if (string.IsNullOrWhiteSpace(SyncStatusText.Text) || SyncStatusText.Text == Strings.SyncDisabledStatus) SyncStatusText.Text = Strings.SyncReadyStatus;
         SyncSelectionSummary.Text = _settings.SyncScope == SyncScopeKind.SelectedNotes
             ? Strings.SyncSelectedCount(_settings.SyncNoteIds.Count)
             : _settings.SyncScope == SyncScopeKind.Tag && _settings.SyncTag is { } tag ? (_coordinator?.TagDisplayName(tag) ?? tag)
             : _settings.SyncScope == SyncScopeKind.Tag ? Strings.SyncChooseTag
             : Strings.SyncScopeAll;
+    }
+
+    /// <summary>Shows an option only where it applies, or when a settings search points at it.</summary>
+    private void ShowIfApplies(FrameworkElement element, bool applies)
+    {
+        bool searched = _peekSyncTarget is { } target && (target == element || target.IsDescendantOf(element));
+        element.Visibility = applies || searched ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateSyncLastSyncUi()

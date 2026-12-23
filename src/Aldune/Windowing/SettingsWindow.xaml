@@ -1080,6 +1080,9 @@
                         <TextBlock Text="{x:Static res:Strings.SyncSecurityNote}" Foreground="{DynamicResource AlduneHintBrush}"
                                    FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,6,56,0" />
                         <!-- Everything below only means something once sync is on: with it off the page is the switch and nothing else (shown again by the search when a result lives here). -->
+                        <!-- Outside SyncDetails: someone holding an invitation has sync off, which is when the button is needed. -->
+                        <Button x:Name="SyncJoinInviteButton" Content="{x:Static res:Strings.InviteJoinButton}" Click="OnSyncJoinInviteClick"
+                                HorizontalAlignment="Left" Margin="0,10,0,0" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                         <StackPanel x:Name="SyncDetails">
                         <TextBlock Text="{x:Static res:Strings.SyncScopeHint}" Foreground="{DynamicResource AlduneHintBrush}"
                                    FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,8,56,0" />
@@ -1123,7 +1126,7 @@
                                          Checked="OnSyncProviderChanged" />
                         </StackPanel>
 
-                        <Grid Margin="0,10,0,0">
+                        <Grid x:Name="SyncFolderGrid" Margin="0,10,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -1139,7 +1142,7 @@
                                     Margin="8,0,0,0" Padding="{StaticResource AlduneButtonPaddingMedium}" Style="{StaticResource RecordButtonStyle}" />
                         </Grid>
 
-                        <Grid Margin="0,8,0,0">
+                        <Grid x:Name="SyncServerUrlGrid" Margin="0,10,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -1150,7 +1153,7 @@
                                      Background="{DynamicResource AlduneSurfaceBrush}" Foreground="{DynamicResource AlduneTextBrush}" BorderThickness="0"
                                      Padding="7,6" TextChanged="OnSyncValueChanged" />
                         </Grid>
-                        <TextBlock Margin="0,6,0,0" FontSize="{DynamicResource AlduneTextSmall}">
+                        <TextBlock x:Name="SyncGuideText" Margin="0,6,0,0" FontSize="{DynamicResource AlduneTextSmall}">
                             <Hyperlink Click="OnSyncGuideClick" Foreground="{DynamicResource AlduneAccentBrush}"><Run Text="{x:Static res:Strings.SyncGuideLink}" /></Hyperlink>
                         </TextBlock>
                         <!-- http:// hacia un servidor fuera de la red local: el token viajaría en claro.
@@ -1201,14 +1204,13 @@
                         <TextBlock Text="{x:Static res:Strings.SyncLookHint}"
                                    Foreground="{DynamicResource AlduneHintBrush}" FontSize="{DynamicResource AlduneTextSmall}" TextWrapping="Wrap" Margin="0,0,56,10" />
                         <WrapPanel Margin="0,0,0,2">
-                            <Button x:Name="SyncJoinInviteButton" Content="{x:Static res:Strings.InviteJoinButton}" Click="OnSyncJoinInviteClick"
-                                    Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncCreateInviteButton" Content="{x:Static res:Strings.InviteCreateButton}" Click="OnSyncCreateInviteClick"
                                     Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                             <Button x:Name="SyncPeopleButton" Content="{x:Static res:Strings.PeopleButton}" Click="OnSyncPeopleClick"
                                     Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
 
+                        <StackPanel x:Name="SyncSpacesPanel">
                         <TextBlock Text="{x:Static res:Strings.SharedSpaces}" Foreground="{DynamicResource AlduneTextStrongBrush}"
                                    FontWeight="SemiBold" Margin="0,10,0,6" />
                         <WrapPanel>
@@ -1217,6 +1219,7 @@
                             <Button Content="{x:Static res:Strings.SharedSpaceInvite}" Click="OnSyncInviteToSpaceClick"
                                     Margin="0,0,6,6" Padding="{StaticResource AlduneButtonPaddingSmall}" Style="{StaticResource RecordButtonStyle}" />
                         </WrapPanel>
+                        </StackPanel>
 
                         <WrapPanel Margin="0,12,0,0">
                             <Button x:Name="SyncNowButton" Content="{x:Static res:Strings.SyncNowButton}"

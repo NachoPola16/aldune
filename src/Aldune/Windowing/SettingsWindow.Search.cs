@@ -133,10 +133,12 @@ public partial class SettingsWindow
     /// <summary>Opens the page of the setting, scrolls it into view and marks it for a moment so the eye finds it.</summary>
     // With sync off its details are collapsed; a search result or notice that points into them shows them (until the page changes).
     private bool _peekSyncDetails;
+    private FrameworkElement? _peekSyncTarget;
 
     private void PeekSyncDetails(FrameworkElement? target)
     {
         _peekSyncDetails = target is not null && target.IsDescendantOf(SyncDetails);
+        _peekSyncTarget = _peekSyncDetails ? target : null;
         if (target is not null && target.IsDescendantOf(SyncMoreDetails)) _syncMoreOpen = true;
         if (_peekSyncDetails) UpdateSyncUi();
     }
