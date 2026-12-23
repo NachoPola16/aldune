@@ -328,23 +328,181 @@
             </Setter>
         </Style>
 
-        <!-- El Calendar del selector de recordatorio (NoteWindow) usa la plantilla por defecto de
-             WPF, pensada para tema claro — sobre el panel oscuro del "⋯" (#2A261F) se veía como un
-             recuadro blanco ajeno al resto de la app. Implícitos (sin x:Key) para que CalendarButton/
-             CalendarDayButton salgan así en cualquier Calendar futuro sin repetir esto — mismo criterio
-             que ToolTip/ScrollBar más arriba. Solo se toca Foreground (el estado "normal" del día):
-             los estados especiales (hoy, seleccionado, deshabilitado) siguen usando los colores por
-             defecto de la plantilla, que ya funcionan razonablemente sobre fondo oscuro. -->
+        <!-- The reminder calendar. WPF's default template paints the month title, weekday headers and days with fixed
+             dark colours, unreadable on the dark looks, and setting Foreground does not reach them: the three parts are
+             templated here with AppPalette brushes. Implicit, so any later Calendar gets them too. -->
+        <ControlTemplate x:Key="AlduneCalendarArrow" TargetType="Button">
+            <Border x:Name="Bg" Background="Transparent" CornerRadius="{DynamicResource AlduneRadius6}">
+                <TextBlock x:Name="Glyph" Text="{TemplateBinding Content}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                           Foreground="{DynamicResource AlduneTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneHoverBrush}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource AlduneTextDisabledBrush}" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
         <Style TargetType="CalendarDayButton">
-            <Setter Property="Foreground" Value="{DynamicResource AlduneTextBrush}" />
+            <Setter Property="Width" Value="31" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="FontSize" Value="{DynamicResource AlduneTextSmall}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarDayButton">
+                        <Border x:Name="Bg" Margin="1" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                CornerRadius="{DynamicResource AlduneRadius6}">
+                            <TextBlock x:Name="Day" Text="{TemplateBinding Content}" Foreground="{DynamicResource AlduneTextBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsInactive" Value="True">
+                                <Setter TargetName="Day" Property="Foreground" Value="{DynamicResource AlduneMutedTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsToday" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AlduneAccentBrush}" />
+                                <Setter TargetName="Day" Property="FontWeight" Value="Bold" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneAccentBrush}" />
+                                <Setter TargetName="Day" Property="Foreground" Value="{DynamicResource AlduneOnAccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AlduneTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsBlackedOut" Value="True">
+                                <Setter TargetName="Day" Property="Foreground" Value="{DynamicResource AlduneHintBrush}" />
+                                <Setter TargetName="Day" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
+
         <Style TargetType="CalendarButton">
-            <Setter Property="Foreground" Value="{DynamicResource AlduneTextBrush}" />
+            <Setter Property="Width" Value="52" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="{DynamicResource AlduneTextSmall}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarButton">
+                        <Border x:Name="Bg" Margin="1" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                CornerRadius="{DynamicResource AlduneRadius6}">
+                            <TextBlock x:Name="Label" Text="{TemplateBinding Content}" Foreground="{DynamicResource AlduneTextBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsInactive" Value="True">
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource AlduneHintBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="HasSelectedDays" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AlduneAccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource AlduneTextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
+
+        <Style x:Key="AlduneCalendarItemStyle" TargetType="CalendarItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CalendarItem">
+                        <ControlTemplate.Resources>
+                            <DataTemplate x:Key="{x:Static CalendarItem.DayTitleTemplateResourceKey}">
+                                <TextBlock Text="{Binding}" FontSize="{DynamicResource AlduneTextCaption}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AlduneMutedTextBrush}" HorizontalAlignment="Center" Margin="0,4" />
+                            </DataTemplate>
+                        </ControlTemplate.Resources>
+                        <Grid x:Name="PART_Root">
+                            <Border Background="{DynamicResource AlduneGroundBrush}" BorderBrush="{DynamicResource AlduneRaisedBrush}"
+                                    BorderThickness="1" CornerRadius="{DynamicResource AlduneRadius6}" Padding="4">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="PART_PreviousButton" Content="&#xE76B;" Width="28" Height="26" Focusable="False"
+                                            Template="{StaticResource AlduneCalendarArrow}" />
+                                    <Button x:Name="PART_HeaderButton" Grid.Column="1" Focusable="False" Height="26" Margin="4,0"
+                                            FontSize="{DynamicResource AlduneTextBody}" FontWeight="SemiBold">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bg" Background="Transparent" CornerRadius="{DynamicResource AlduneRadius6}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                      TextElement.Foreground="{DynamicResource AlduneTextBrush}" />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AlduneHoverBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                    <Button x:Name="PART_NextButton" Grid.Column="2" Content="&#xE76C;" Width="28" Height="26" Focusable="False"
+                                            Template="{StaticResource AlduneCalendarArrow}" />
+                                    <Grid x:Name="PART_MonthView" Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                    </Grid>
+                                    <Grid x:Name="PART_YearView" Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Center" Visibility="Hidden">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Rectangle x:Name="PART_DisabledVisual" Opacity="0" Visibility="Collapsed" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="DarkCalendarStyle" TargetType="Calendar">
-            <Setter Property="Background" Value="{DynamicResource AlduneGroundBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AlduneRaisedBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource AlduneTextBrush}" />
+            <Setter Property="CalendarItemStyle" Value="{StaticResource AlduneCalendarItemStyle}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Calendar">
+                        <StackPanel x:Name="PART_Root" HorizontalAlignment="Center">
+                            <CalendarItem x:Name="PART_CalendarItem" Style="{TemplateBinding CalendarItemStyle}" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- El menú nativo de un TextBox (cortar/copiar/pegar) sale con el tema claro de Windows:

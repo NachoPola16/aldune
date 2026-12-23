@@ -397,8 +397,8 @@
                             </StackPanel>
 
                             <Button x:Name="ReminderSaveButton" Click="OnReminderSaveClick"
-                                    Content="{x:Static res:Strings.ReminderSave}"
-                                    Style="{StaticResource NoteMenuItemStyle}" />
+                                    Content="{x:Static res:Strings.ReminderSave}" HorizontalAlignment="Center" Margin="0,0,0,4"
+                                    Style="{StaticResource PrimaryColorDialogButtonStyle}" />
                             <Button x:Name="ReminderClearButton" Click="OnReminderClearClick"
                                     Content="{x:Static res:Strings.ReminderClear}"
                                     Visibility="Collapsed"

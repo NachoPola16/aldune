@@ -144,7 +144,7 @@ public partial class NoteWindow : Window
     internal void SetSpellCheck(bool on)
     {
         _bodyLanguage ??= TextBody.Language;
-        TextBody.Language = on ? System.Windows.Markup.XmlLanguage.GetLanguage(Strings.Current switch { "pt" => "pt-BR", "zh" => "zh-CN", var code => code }) : _bodyLanguage;
+        TextBody.Language = on ? System.Windows.Markup.XmlLanguage.GetLanguage(LanguageTag) : _bodyLanguage;
         SpellCheck.SetIsEnabled(TextBody, on);
     }
 
@@ -3092,14 +3092,25 @@ public partial class NoteWindow : Window
         if (opening) PrepareReminderPanel();
     }
 
+    /// <summary>The app's language as a tag that spell checking and date names understand.</summary>
+    private static string LanguageTag => Strings.Current switch { "pt" => "pt-BR", "zh" => "zh-CN", var code => code };
+
     /// <summary>
     /// The panel opens on what is set, so changing a reminder is editing it rather than clearing it and starting over: the calendar on its
     /// day and the boxes on its time; with none, today and the next full hour. The quick-hour chips are built once.
     /// </summary>
     private void PrepareReminderPanel()
     {
+        // Month and weekday names follow the app's language, not the one Windows is in.
+        var names = System.Globalization.CultureInfo.GetCultureInfo(LanguageTag);
+        ReminderCalendar.Language = System.Windows.Markup.XmlLanguage.GetLanguage(LanguageTag);
+        ReminderCalendar.FirstDayOfWeek = names.DateTimeFormat.FirstDayOfWeek;
         var due = _repository.GetReminder(_note.Id)?.ToLocalTime();
         var shown = due ?? DateTimeOffset.Now.AddHours(1);
+        // The presets say the time they set: "Tonight" alone left it to guess.
+        var now = DateTimeOffset.Now;
+        ReminderTonightButton.Content = $"{Strings.ReminderTonight}  ·  {ReminderPresets.Tonight(now):t}";
+        ReminderWeekendButton.Content = $"{Strings.ReminderThisWeekend}  ·  {ReminderPresets.ThisWeekend(now).ToString("ddd", names)}";
         ReminderCalendar.SelectedDate = shown.Date;
         ReminderCalendar.DisplayDate = shown.Date;
         ReminderHourBox.Text = shown.Hour.ToString("00");
