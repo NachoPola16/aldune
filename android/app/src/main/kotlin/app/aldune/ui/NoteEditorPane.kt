@@ -603,7 +603,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     // al leerla no hay que tapar la mitad del texto. Ajustes → Notas → «Teclado al abrir una nota» lo cambia (siempre o nunca).
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    // Cuando no toca abrir el teclado (por defecto, «nunca»), el campo no puede recibir el foco mientras la nota arranca: Android se lo da solo
+    // Cuando no toca abrir el teclado (una nota que ya existe, por defecto), el campo no puede recibir el foco mientras la nota arranca: Android se lo da solo
     // al aparecer, y con el foco sale el teclado. Quitárselo después lo dejaba asomar y esconderse. Pasado un instante, o en cuanto se toca el
     // texto, ya puede enfocarse (TalkBack y el teclado físico no se quedan sin poder entrar).
     val wantsKeyboard = KeyboardOnOpen.shouldShow(settings.keyboardOnOpen, isNewNote = key.isEmpty(), isProtected = protectedNote)

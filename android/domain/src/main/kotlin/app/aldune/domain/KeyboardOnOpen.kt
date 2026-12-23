@@ -2,13 +2,17 @@ package app.aldune.domain
 
 /**
  * Cuándo se abre el teclado solo al abrir una nota (Ajustes → Notas). La regla vive aquí y no en el editor para poder probarla.
- * Por defecto nunca: el teclado tapa la mitad de la pantalla y se abre con un toque en el texto. Quien prefiera escribir ya lo activa
- * para las notas nuevas o para todas.
+ * By default only for new notes: an empty note is there to be typed in, while reading one should not lose half the screen. Never and
+ * always are the other two choices.
  */
 object KeyboardOnOpen {
     const val NEVER = 0
     const val NEW_NOTES = 1
     const val ALWAYS = 2
+    const val DEFAULT = NEW_NOTES
+
+    /** The setting from what is on disk. Nothing saved means no choice was made: the default. A saved value goes through [migrate]. */
+    fun fromStored(stored: Int?, alreadyMigrated: Boolean): Int = if (stored == null) DEFAULT else migrate(stored, alreadyMigrated)
 
     /** Un valor guardado que no es de los tres (un ajuste de otra versión) vale como el de por defecto. */
     fun normalize(mode: Int): Int = if (mode in NEVER..ALWAYS) mode else NEVER

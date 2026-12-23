@@ -107,8 +107,8 @@ data class AppSettings(
     val settingsTabsAtBottom: Boolean = false,
     /** «Todas las notas» repartida en secciones plegables por etiqueta. Solo Android; apagado por defecto. */
     val groupByTag: Boolean = false,
-    /** Cuándo se abre el teclado solo al abrir una nota (`KeyboardOnOpen`): 0 nunca (por defecto), 1 solo en las nuevas, 2 siempre. */
-    val keyboardOnOpen: Int = 0,
+    /** Cuándo se abre el teclado solo al abrir una nota (`KeyboardOnOpen`): 0 nunca, 1 solo en las nuevas (por defecto), 2 siempre. */
+    val keyboardOnOpen: Int = KeyboardOnOpen.DEFAULT,
     /** Horas que una tarea hecha sigue a la vista antes de esconderse. */
     val hideDoneAfterMinutes: Int = 24 * 60,
     /** La bienvenida de la primera vez ya se enseñó (o no hacía falta: ya había notas). */
@@ -222,7 +222,10 @@ class SettingsStore(context: Context) {
             compactSettingsTabs = prefs.getBoolean(COMPACT_SETTINGS_TABS, d.compactSettingsTabs),
             settingsTabsAtBottom = prefs.getBoolean(SETTINGS_TABS_AT_BOTTOM, d.settingsTabsAtBottom),
             groupByTag = prefs.getBoolean(GROUP_BY_TAG, d.groupByTag),
-            keyboardOnOpen = KeyboardOnOpen.migrate(prefs.getInt(KEYBOARD_ON_OPEN, d.keyboardOnOpen), prefs.getBoolean(KEYBOARD_MIGRATED, false)),
+            keyboardOnOpen = KeyboardOnOpen.fromStored(
+                if (prefs.contains(KEYBOARD_ON_OPEN)) prefs.getInt(KEYBOARD_ON_OPEN, d.keyboardOnOpen) else null,
+                prefs.getBoolean(KEYBOARD_MIGRATED, false),
+            ),
             // Earlier builds stored hours: read them as minutes until the new key has been written once.
             hideDoneAfterMinutes = DoneTaskDelay.clamp(
                 if (prefs.contains(HIDE_DONE_AFTER_MINUTES)) prefs.getInt(HIDE_DONE_AFTER_MINUTES, d.hideDoneAfterMinutes)
