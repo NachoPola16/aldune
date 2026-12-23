@@ -904,6 +904,8 @@
                                 Click="OnTabMenuVisibleNameClick" Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="TabMenuPinToTopButton" Click="OnTabMenuPinToTopClick"
                                 Style="{StaticResource NoteMenuItemStyle}" />
+                        <Button Content="{x:Static res:Strings.NoteTags}" Click="OnTabMenuTagsClick"
+                                Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="TabMenuDoneTasksButton" Click="OnTabMenuDoneTasksClick"
                                 ToolTip="{x:Static res:Strings.DoneRuleTooltip}"
                                 Style="{StaticResource NoteMenuItemStyle}">
@@ -913,10 +915,9 @@
                                 </DataTemplate>
                             </Button.ContentTemplate>
                         </Button>
+                        <Border Background="{DynamicResource AlduneRaisedBrush}" Height="1" Margin="0,4,0,4" />
                         <Button x:Name="TabMenuArchiveButton" Content="{x:Static res:Strings.Archive}"
                                 Click="OnTabMenuArchiveClick"
-                                Style="{StaticResource NoteMenuItemStyle}" />
-                        <Button Content="{x:Static res:Strings.NoteTags}" Click="OnTabMenuTagsClick"
                                 Style="{StaticResource NoteMenuItemStyle}" />
                         <Button x:Name="TabMenuTrashButton" Content="{x:Static res:Strings.MoveToTrash}"
                                 Click="OnTabMenuTrashClick"
