@@ -2252,10 +2252,10 @@ public static class Strings
               $"Fusionnées automatiquement : {merged}.", $"Mescladas automaticamente: {merged}.", $"Unite automaticamente: {merged}.",
               $"自動的にマージ: {merged} 件。", $"自动合并：{merged} 项。");
     public static string SyncErrorStatus(string details) => SyncError(details != Aldune.Core.SyncService.NoSyncCodeError ? details : T(
-        "create or import a sync code first.", "primero crea o importa un código de sincronización.",
-        "erstelle oder importiere zuerst einen Sync-Code.", "créez ou importez d’abord un code de synchronisation.",
-        "primeiro crie ou importe um código de sincronização.", "prima crea o importa un codice di sincronizzazione.",
-        "先に同期コードを作成するかインポートしてください。", "请先创建或导入同步码。"));
+        "first generate a code (below) or import the one from your other device.", "primero genera un código (abajo) o importa el de tu otro dispositivo.",
+        "erzeuge zuerst einen Code (unten) oder importiere den deines anderen Geräts.", "générez d’abord un code (ci-dessous) ou importez celui de votre autre appareil.",
+        "primeiro gere um código (abaixo) ou importe o do seu outro dispositivo.", "prima genera un codice (sotto) o importa quello dell’altro dispositivo.",
+        "先に下でコードを生成するか、別の端末のコードをインポートしてください。", "请先在下方生成同步码，或导入另一台设备的同步码。"));
     private static string SyncError(string details) => T($"Sync error: {details}", $"Error de sincronización: {details}",
         $"Synchronisierungsfehler: {details}",
         $"Erreur de synchronisation : {details}",

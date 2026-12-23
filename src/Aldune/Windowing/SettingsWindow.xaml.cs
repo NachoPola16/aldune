@@ -1990,6 +1990,12 @@ public partial class SettingsWindow : Window
         try
         {
             var result = _coordinator.Synchronize();
+            // The message asks for a code: show the buttons that make or take one, which sit under «More».
+            if (result.Error == SyncService.NoSyncCodeError)
+            {
+                _syncMoreOpen = true;
+                UpdateSyncUi();
+            }
             SyncStatusText.Text = result.Succeeded
                 ? Strings.SyncCompletedStatus(result.Uploaded, result.Downloaded, result.Merged)
                 : result.Error?.Contains("401", StringComparison.Ordinal) == true
