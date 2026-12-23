@@ -130,6 +130,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.dp
 import app.aldune.R
@@ -1103,7 +1104,7 @@ private fun TagRow(
                 val selected = state.tag.equals(space.tag, ignoreCase = true)
                 FilterChip(
                     selected = selected, onClick = { onSelect(if (selected) null else space.tag) },
-                    label = { Text(space.name) },
+                    label = { ChipLabel(space.name) },
                     leadingIcon = { Icon(SharedPeopleIcon, contentDescription = null, Modifier.size(16.dp)) },
                     border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
                 )
@@ -1112,7 +1113,7 @@ private fun TagRow(
                 val selected = state.tag.equals(tag, ignoreCase = true)
                 FilterChip(
                     selected = selected, onClick = { onSelect(if (selected) null else tag) },
-                    label = { Text(if (showHash) "#$tag" else tag) },
+                    label = { ChipLabel(if (showHash) "#$tag" else tag) },
                     leadingIcon = if (showHash) null else ({ Icon(TagIcon, contentDescription = null, Modifier.size(16.dp)) }),
                     border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, selectedBorderColor = MaterialTheme.colorScheme.primary, selectedBorderWidth = 1.5.dp),
                 )
@@ -1135,6 +1136,10 @@ private fun TagRow(
     }
     }
 }
+
+/** A very long tag or space name is cut short, so that one chip does not fill the row and hide the others. */
+@Composable
+private fun ChipLabel(text: String) = Text(text, Modifier.widthIn(max = 180.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 @Composable
 private fun EmptyMessage(state: UiState.Ready, viewModel: NotesViewModel, firstRun: Boolean, onOpenSettings: () -> Unit) {
