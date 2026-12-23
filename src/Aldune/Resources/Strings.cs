@@ -1118,6 +1118,33 @@ public static class Strings
         "Impostazioni > Dock e schermi mostra ogni design del dock in miniatura ed è più ordinata. Ciò che cambia l'aspetto delle note ora è riunito in Aspetto.",
         "設定 > ドックと画面 で、ドックの各デザインが小さな画像で表示され、項目も整理されました。ノートの見た目を変える設定は「外観」にまとまりました。",
         "“设置 > 程序坞和屏幕”现在以缩略图显示每种停靠栏样式，排列也更清晰。改变笔记外观的选项现已集中到“外观”。");
+    public static string WhatsNew377Use => T(
+        "Easier to use: the calendar is readable in dark looks, a note's ⋯ menu fits on screen, dropping a tab far from the dock cancels the move, and a folded dock shows how many more notes there are.",
+        "Más cómodo: el calendario se lee en los aspectos oscuros, el menú ⋯ de una nota cabe en pantalla, soltar una pestaña lejos del dock cancela el cambio y el dock plegado dice cuántas notas más hay.",
+        "Bequemer: Der Kalender ist in dunklen Designs lesbar, das ⋯-Menü einer Notiz passt auf den Bildschirm, ein weit vom Dock abgelegter Tab bricht das Verschieben ab, und das eingeklappte Dock zeigt, wie viele Notizen noch folgen.",
+        "Plus simple : le calendrier est lisible avec les aspects sombres, le menu ⋯ d’une note tient à l’écran, lâcher un onglet loin du dock annule le déplacement et le dock replié indique combien de notes restent.",
+        "Mais prático: o calendário é legível nos visuais escuros, o menu ⋯ de uma nota cabe na tela, soltar uma aba longe do dock cancela a mudança e o dock recolhido mostra quantas notas há além.",
+        "Più comodo: il calendario si legge negli aspetti scuri, il menu ⋯ di una nota sta nello schermo, rilasciare una scheda lontano dal dock annulla lo spostamento e il dock chiuso indica quante altre note ci sono.",
+        "使いやすくなりました：暗い外観でもカレンダーが読め、ノートの ⋯ メニューが画面に収まり、タブをドックから離れた場所で離すと移動が取り消され、たたんだドックには残りのノート数が表示されます。",
+        "更好用：深色外观下日历清晰可读，便笺的 ⋯ 菜单能完整显示，把标签拖到远离停靠栏处松开即取消移动，收起的停靠栏会显示还有多少便笺。");
+    public static string WhatsNew377Text => T(
+        "Writing and reading: «- » turns into «→ » when you press Enter, long notes open at the top, previews no longer show Markdown marks, and text files saved in the old Windows encoding can be imported.",
+        "Escribir y leer: «- » pasa a «→ » al pulsar Intro, las notas largas se abren por el principio, las vistas previas ya no enseñan marcas de Markdown y se pueden importar textos guardados en la codificación antigua de Windows.",
+        "Schreiben und Lesen: Aus „- “ wird beim Drücken der Eingabetaste „→ “, lange Notizen öffnen sich am Anfang, Vorschauen zeigen keine Markdown-Zeichen mehr, und Textdateien in der alten Windows-Kodierung lassen sich importieren.",
+        "Écrire et lire : « - » devient « → » avec Entrée, les notes longues s’ouvrent au début, les aperçus n’affichent plus les marques Markdown et les textes enregistrés dans l’ancien encodage Windows peuvent être importés.",
+        "Escrever e ler: «- » vira «→ » ao pressionar Enter, notas longas abrem no início, as prévias não mostram mais marcas de Markdown e textos salvos na codificação antiga do Windows podem ser importados.",
+        "Scrivere e leggere: «- » diventa «→ » premendo Invio, le note lunghe si aprono dall’inizio, le anteprime non mostrano più i segni Markdown e si possono importare testi salvati nella vecchia codifica di Windows.",
+        "書く・読む：Enter を押すと「- 」が「→ 」になり、長いノートは先頭から開き、プレビューに Markdown の記号が出なくなり、Windows の古い文字コードで保存したテキストもインポートできます。",
+        "书写与阅读：按回车时“- ”变为“→ ”，长便笺从开头打开，预览不再显示 Markdown 标记，旧版 Windows 编码保存的文本文件也能导入。");
+    public static string WhatsNew377Settings => T(
+        "Settings: text size and corners come first, sync only shows the fields of the method you picked, shortcuts use your language's key names, and search results are named after their option.",
+        "Ajustes: el tamaño del texto y las esquinas van primero, la sincronización solo enseña los campos del método elegido, los atajos usan los nombres de teclas de tu idioma y los resultados del buscador llevan el nombre de su opción.",
+        "Einstellungen: Textgröße und Ecken stehen oben, die Synchronisierung zeigt nur die Felder der gewählten Methode, Tastenkürzel nutzen die Tastennamen deiner Sprache, und Suchergebnisse heißen wie ihre Option.",
+        "Réglages : la taille du texte et les coins viennent en premier, la synchronisation n’affiche que les champs de la méthode choisie, les raccourcis utilisent les noms de touches de votre langue et les résultats de recherche portent le nom de leur option.",
+        "Configurações: o tamanho do texto e os cantos vêm primeiro, a sincronização mostra só os campos do método escolhido, os atalhos usam os nomes de teclas do seu idioma e os resultados da busca levam o nome da opção.",
+        "Impostazioni: dimensione del testo e angoli vengono per primi, la sincronizzazione mostra solo i campi del metodo scelto, le scorciatoie usano i nomi dei tasti della tua lingua e i risultati della ricerca portano il nome dell’opzione.",
+        "設定：文字サイズと角の形が先頭になり、同期は選んだ方式の項目だけを表示し、ショートカットは各言語のキー名で示され、検索結果は項目名で表示されます。",
+        "设置：文字大小和圆角排在最前，同步只显示所选方式的字段，快捷键使用你所用语言的按键名称，搜索结果以选项名称显示。");
     public static string WhatsNew400DockDesigns => T(
         "Settings > Dock > Dock design has more shapes to choose from: besides Classic, smaller and rounder tabs, a color rail, chips, bookmarks, a handle with the count, a card grid, masonry and index tabs. On the top and bottom edges, the newest ones become a row of pills.",
         "Ajustes > Dock > Diseño del dock ofrece más formas entre las que elegir: además del clásico, pestañas más pequeñas o más redondas, un carril de color, fichas, marcadores, un asa con contador, una rejilla de tarjetas, un mosaico y pestañas de índice. Arriba y abajo, las más nuevas pasan a ser una fila de píldoras.",
