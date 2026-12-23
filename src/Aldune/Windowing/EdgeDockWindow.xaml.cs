@@ -167,6 +167,10 @@ public partial class EdgeDockWindow : Window
         _mouseHookProc = OnGlobalMouseHook;
 
         TabsScroll.ScrollChanged += OnTabsScrollChanged;
+        ScrollOverlay.MouseEnter += (_, _) => PlaceScrollThumb();
+        ScrollOverlay.MouseLeave += (_, _) => PlaceScrollThumb();
+        ScrollOverlay.LostMouseCapture += (_, _) => PlaceScrollThumb();
+        foreach (var popup in new[] { NewNoteMenuPopup, OpenAllMenuPopup, DockViewPopup, TabMenuPopup }) QuietToolTipWhileOpen(popup);
         TabsScroll.SizeChanged += (_, _) => { QueueScrollIndicatorUpdate(); ReplaceViewLabelIfOpen(); };
         SizeChanged += (_, _) => ReplaceViewLabelIfOpen();
         ScrollOverlay.SizeChanged += (_, _) => QueueScrollIndicatorUpdate();
@@ -1850,7 +1854,12 @@ public partial class EdgeDockWindow : Window
         // La tira de reposo no hace scroll, así que solo se dibujan los guiones que caben: el resto
         // se recortarían contra el borde de la ventana (ver EdgeGeometry.VisibleRestDashes).
         int visibleRestDashes = EdgeGeometry.VisibleRestDashes(_workingArea, _edge, notes.Count, Metrics);
-        RestList.ItemsSource = notes.Take(visibleRestDashes).ToList();
+        var (marks, hidden) = EdgeGeometry.RestOverflow(notes.Count, visibleRestDashes);
+        // Too short a dash has no room for a number: better every mark than a clipped one.
+        if (Metrics.RestDashLength < 10) (marks, hidden) = (visibleRestDashes, 0);
+        var strip = notes.Take(marks).Cast<object>().ToList();
+        if (hidden > 0) strip.Add(RestMoreMark(hidden));
+        RestList.ItemsSource = strip;
 
         Resources["DockNoteCount"] = notes.Count.ToString(); // the handle and the panel header show it
 
@@ -2428,6 +2437,29 @@ public partial class EdgeDockWindow : Window
         return right > left && bottom > top ? new Aldune.Core.Rect(left, top, right - left, bottom - top) : null;
     }
 
+    /// <summary>The "+37" that takes the last place of the folded strip when not every note fits. An element is its own container: no dash template.</summary>
+    private FrameworkElement RestMoreMark(int hidden)
+    {
+        var text = new TextBlock { Text = $"+{hidden}", FontSize = 9, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "AlduneTextBrush");
+        var mark = new Border
+        {
+            Child = text,
+            Height = Metrics.RestDashLength,
+            MinWidth = 12,
+            CornerRadius = new CornerRadius(4),
+            Margin = new Thickness(0, 0, 0, Metrics.RestGap),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            // The strip is mirrored for the left edge and flipped for the bottom one; a number must not be.
+            FlowDirection = FlowDirection.LeftToRight,
+            RenderTransformOrigin = new Point(0.5, 0.5),
+            RenderTransform = RestStrip.RenderTransform is ScaleTransform flip ? new ScaleTransform(flip.ScaleX, flip.ScaleY) : Transform.Identity,
+        };
+        // Some designs leave the strip see-through: the number needs its own ground to be read over any wallpaper.
+        mark.SetResourceReference(Border.BackgroundProperty, "AlduneGroundBrush");
+        return mark;
+    }
+
     private void UpdateScrollIndicator()
     {
         double extent = TabsScroll.ExtentHeight;
@@ -2477,13 +2509,22 @@ public partial class EdgeDockWindow : Window
         double thumbHeight = Math.Max(28, trackHeight * TabsScroll.ViewportHeight / TabsScroll.ExtentHeight);
         thumbHeight = Math.Min(thumbHeight, trackHeight);
         ScrollRailThumb.Height = thumbHeight;
-        Canvas.SetLeft(ScrollRailThumb, Math.Max(0, (ScrollOverlay.ActualWidth - ScrollRailThumb.Width) / 2));
+        PlaceScrollThumb();
 
         double scrollRange = Math.Max(0, trackHeight - thumbHeight);
         double offsetRange = Math.Max(0, TabsScroll.ExtentHeight - TabsScroll.ViewportHeight);
         Canvas.SetTop(ScrollRailThumb, offsetRange <= 0
             ? 0
             : scrollRange * TabsScroll.VerticalOffset / offsetRange);
+    }
+
+    /// <summary>A thin line on the outer edge until the pointer comes for it: at full width it sat on top of the tabs.</summary>
+    private void PlaceScrollThumb()
+    {
+        bool wanted = ScrollOverlay.IsMouseOver || ScrollOverlay.IsMouseCaptured;
+        ScrollRailThumb.Width = wanted ? 10 : 4;
+        double left = _edge == EdgePosition.Left ? 0 : ScrollOverlay.ActualWidth - ScrollRailThumb.Width;
+        Canvas.SetLeft(ScrollRailThumb, Math.Max(0, left));
     }
 
     private bool HasScrollableTabs()
@@ -3256,6 +3297,18 @@ public partial class EdgeDockWindow : Window
         if (answer == MessageBoxResult.Yes) _coordinator.OpenSettings("Sync");
     }
 
+    /// <summary>The hint of the button or tab a menu hangs from stayed on screen half under that menu.</summary>
+    private static void QuietToolTipWhileOpen(Popup popup)
+    {
+        FrameworkElement? quieted = null;
+        popup.Opened += (_, _) =>
+        {
+            quieted = popup.PlacementTarget as FrameworkElement;
+            if (quieted is not null) ToolTipService.SetIsEnabled(quieted, false);
+        };
+        popup.Closed += (_, _) => quieted?.ClearValue(ToolTipService.IsEnabledProperty);
+    }
+
     private void OnSyncRightClick(object sender, MouseButtonEventArgs e)
     {
         HoldOpenForWindow(ownWindow: true);
@@ -3759,6 +3812,9 @@ public partial class EdgeDockWindow : Window
         double delta = IsTopBottomEdge
             ? dropPosition.X - _dragStart.X
             : dropPosition.Y - _dragStart.Y;
+        // Let go far from the dock: the person changed their mind, so nothing moves. Columns can be left by any side.
+        bool gaveUp = NoteOrdering.DroppedAway(dropPosition.X, dropPosition.Y, TabsList.ActualWidth, TabsList.ActualHeight,
+            checkX: !IsTopBottomEdge || Metrics.Columns > 1, checkY: IsTopBottomEdge || Metrics.Columns > 1);
         // In columns the destination is the card nearest to where it was let go; read it before the drag is undone.
         int? slot = Metrics.Columns > 1 ? DroppedSlot() : null;
 
@@ -3770,7 +3826,7 @@ public partial class EdgeDockWindow : Window
         _suppressNextClick = true;
         ResetDrag();
 
-        if (note is null) return;
+        if (note is null || gaveUp) return;
 
         // Solo el grupo de la nota (fijadas o no): arrastrar no cruza la frontera, y las vecinas que
         // se miran para calcular la posición son del mismo grupo.

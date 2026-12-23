@@ -101,4 +101,11 @@ public static class NoteOrdering
         }
         return best;
     }
+
+    /// <summary>How far outside the list a dragged tab can be let go and still count as reordering.</summary>
+    public const double CancelDistance = 60;
+
+    /// <summary>Whether a tab was let go so far from a list of this size that the person was giving up, not reordering.</summary>
+    public static bool DroppedAway(double x, double y, double width, double height, bool checkX, bool checkY) =>
+        (checkX && (x < -CancelDistance || x > width + CancelDistance)) || (checkY && (y < -CancelDistance || y > height + CancelDistance));
 }

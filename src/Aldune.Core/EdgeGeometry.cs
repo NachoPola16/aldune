@@ -196,6 +196,10 @@ public static class EdgeGeometry
         Math.Min((metrics ?? DockMetrics.Classic).SingleRestMark ? Math.Min(noteCount, 1) : noteCount,
             RestDashCapacity(area, edge, noteCount, metrics));
 
+    /// <summary>Marks to draw and notes left out when the folded strip has fewer places than there are notes: the last place says how many.</summary>
+    public static (int Marks, int Hidden) RestOverflow(int noteCount, int places) =>
+        noteCount <= places || places < 2 ? (Math.Min(noteCount, places), 0) : (places - 1, noteCount - places + 1);
+
     // --- Ventana ------------------------------------------------------------------------------
 
     /// <summary>
