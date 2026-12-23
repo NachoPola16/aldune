@@ -2251,7 +2251,12 @@ public static class Strings
             T($"Merged automatically: {merged}.", $"Fusionadas automáticamente: {merged}.", $"Automatisch zusammengeführt: {merged}.",
               $"Fusionnées automatiquement : {merged}.", $"Mescladas automaticamente: {merged}.", $"Unite automaticamente: {merged}.",
               $"自動的にマージ: {merged} 件。", $"自动合并：{merged} 项。");
-    public static string SyncErrorStatus(string details) => T($"Sync error: {details}", $"Error de sincronización: {details}",
+    public static string SyncErrorStatus(string details) => SyncError(details != Aldune.Core.SyncService.NoSyncCodeError ? details : T(
+        "create or import a sync code first.", "primero crea o importa un código de sincronización.",
+        "erstelle oder importiere zuerst einen Sync-Code.", "créez ou importez d’abord un code de synchronisation.",
+        "primeiro crie ou importe um código de sincronização.", "prima crea o importa un codice di sincronizzazione.",
+        "先に同期コードを作成するかインポートしてください。", "请先创建或导入同步码。"));
+    private static string SyncError(string details) => T($"Sync error: {details}", $"Error de sincronización: {details}",
         $"Synchronisierungsfehler: {details}",
         $"Erreur de synchronisation : {details}",
         $"Erro de sincronização: {details}", $"Errore di sincronizzazione: {details}", $"同期エラー: {details}", $"同步错误：{details}");

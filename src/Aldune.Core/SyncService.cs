@@ -9,6 +9,9 @@ namespace Aldune.Core;
 /// </summary>
 public sealed class SyncService
 {
+    /// <summary>A profile with a transport but no key yet. The app shows its own translated text for it.</summary>
+    public const string NoSyncCodeError = "Create or import a sync code first.";
+
     private readonly NotesRepository _repository;
     private readonly AppSettings _settings;
     private readonly Action<AppSettings> _persist;
@@ -514,7 +517,7 @@ public sealed class SyncService
                 return new(0, 0, 0, 0, rotationError ?? "The sync key rotation is still pending.");
 
             var key = GetExistingKey();
-            if (key is null) return new(0, 0, 0, 0, "Create or import a sync code first.");
+            if (key is null) return new(0, 0, 0, 0, NoSyncCodeError);
 
             try
             {
