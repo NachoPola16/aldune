@@ -81,6 +81,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -345,7 +346,9 @@ fun SettingsScreen(viewModel: NotesViewModel, onClose: () -> Unit) {
                     GroupLabel(stringResource(R.string.note_theme))
                     for (theme in NoteThemes.builtIn) {
                         val name = themeNameRes(theme.id)?.let { stringResource(it) } ?: theme.name
-                        Choice(name, settings.noteThemeId == theme.id) { viewModel.updateSettings { it.copy(noteThemeId = theme.id) } }
+                        // The colours of each theme in the tone new notes use: a name like «Meadow» says little by itself.
+                        val colors = if (settings.darkNotes) theme.darkColors.ifEmpty { theme.lightColors } else theme.lightColors.ifEmpty { theme.darkColors }
+                        Choice(name, settings.noteThemeId == theme.id, preview = { ThemeSwatches(colors) }) { viewModel.updateSettings { it.copy(noteThemeId = theme.id) } }
                     }
                     GroupLabel(stringResource(R.string.new_note_tone))
                     Choice(stringResource(R.string.tone_light), !settings.darkNotes) { viewModel.updateSettings { it.copy(darkNotes = false) } }
@@ -756,6 +759,14 @@ internal fun Choice(label: String, selected: Boolean, preview: (@Composable () -
         // The end padding keeps a long label ("Telekom dunkel (Oszilloskop)") from touching the swatch.
         Text(label, Modifier.padding(start = 16.dp, end = if (preview != null) 12.dp else 0.dp).padding(vertical = 10.dp).weight(1f))
         preview?.invoke()
+    }
+}
+
+/** The colours of a note theme as small dots. Decorative: the theme is already named by its row. */
+@Composable
+private fun ThemeSwatches(colors: List<String>) {
+    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        for (hex in colors) Box(Modifier.size(14.dp).clip(CircleShape).background(noteFace(hex)))
     }
 }
 
