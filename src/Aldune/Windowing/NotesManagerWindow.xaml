@@ -557,7 +557,7 @@
             <Grid x:Name="RowsHost" Grid.Row="2" Margin="20,56,17,0">
                 <!-- The list is ONE Tab stop (Once): Up/Down move between rows, Space selects, Enter opens, P pins and T edits the tags of the focused row.
                      Without it five notes cost 20 Tab presses (row, tick box, pin and tags button each). -->
-                <ItemsControl x:Name="RowsList" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.CanContentScroll="True" AutomationProperties.Name="{x:Static res:Strings.ManageNotesTitle}" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.ControlTabNavigation="Once"
+                <ItemsControl x:Name="RowsList" Focusable="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.CanContentScroll="True" AutomationProperties.Name="{x:Static res:Strings.ManageNotesTitle}" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.ControlTabNavigation="Once"
                               KeyboardNavigation.DirectionalNavigation="Contained">
                     <!-- Virtualized: with 3000 notes the manager built 3000 rows up front and took ~10 s to open. The scroll viewer lives in the
                          template so the panel can see the viewport and only create the rows that are on screen. -->

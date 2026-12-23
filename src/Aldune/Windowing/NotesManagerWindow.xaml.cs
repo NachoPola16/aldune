@@ -345,6 +345,13 @@ public partial class NotesManagerWindow : Window
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // Down from the search box goes to the results, as in any search field.
+        if (e.Key == Key.Down && SearchBox.IsKeyboardFocused && _rows.Count > 0)
+        {
+            FocusRowLater(_rows[0].Note.Id);
+            e.Handled = true;
+            return;
+        }
         if (e.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control) return;
 
         SearchBox.Focus();
