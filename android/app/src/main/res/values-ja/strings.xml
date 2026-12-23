@@ -781,6 +781,9 @@
     <string name="exact_alarm_denied">Android が正確なアラームを許可しなかったため、リマインダーが数分遅れることがあります。</string>
     <string name="tips_open">ヒント</string>
     <string name="welcome_keys">キーボードでは、Tab と Shift+Tab で行を字下げ、Alt+↑／↓ で行を移動、Ctrl+Enter でタスクにチェックを付けられます。</string>
+    <string name="whatsnew_377_history">保護されたノートにもバージョン履歴が付き、そのパスワードで暗号化されます。</string>
+    <string name="whatsnew_377_writing">入力：キーボードは大文字で始まり、自動で開くのは新しいノートだけです。一覧とウィジェットは Markdown の記号なしで表示し、無題のノートは最初の行を表示します。</string>
+    <string name="whatsnew_377_handy">端末を回転しても作業内容が失われず、インポートは「すべてのノートをエクスポート」の .zip を読み込み、配色は選ぶ前に確認でき、アラビア語とヘブライ語は右揃えになります。</string>
     <string name="whatsnew_372_sync">複数のプロファイルで同期する共有ノートを同じ端末で続けて編集したときに、誤って競合と判定されることが少なくなりました。</string>
     <string name="whatsnew_371_retry">保存に失敗したノートでは、メッセージと「再試行」ボタンがノート自身の文字色で表示され、どの色でも読めます。</string>
 </resources>

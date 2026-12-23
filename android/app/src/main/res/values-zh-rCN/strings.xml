@@ -781,6 +781,9 @@
     <string name="exact_alarm_denied">Android 未允许精确闹钟，因此提醒可能会晚几分钟。</string>
     <string name="tips_open">小提示</string>
     <string name="welcome_keys">使用键盘时：Tab 和 Shift+Tab 缩进一行，Alt+↑／↓ 移动该行，Ctrl+Enter 勾选任务。</string>
+    <string name="whatsnew_377_history">受保护的便笺现在有版本历史，并用其密码加密。</string>
+    <string name="whatsnew_377_writing">书写：键盘以大写开头，仅在新便笺时自动弹出；列表和小组件显示时去掉 Markdown 标记，无标题便笺显示第一行。</string>
+    <string name="whatsnew_377_handy">旋转手机不再丢失正在进行的操作，导入可读取“导出所有便笺”生成的 .zip，颜色主题可在选择前预览，阿拉伯语和希伯来语右对齐。</string>
     <string name="whatsnew_372_sync">通过多个配置文件同步共享笔记时，在同一设备上连续编辑后误报冲突的情况减少了。</string>
     <string name="whatsnew_371_retry">保存失败的笔记现在用笔记自己的字色显示提示和“重试”按钮，任何颜色下都清晰可读。</string>
 </resources>

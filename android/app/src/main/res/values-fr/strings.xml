@@ -781,6 +781,9 @@
     <string name="exact_alarm_denied">Android n’a pas autorisé les alarmes exactes : les rappels peuvent arriver avec quelques minutes de retard.</string>
     <string name="tips_open">Astuces</string>
     <string name="welcome_keys">Au clavier : Tab et Maj+Tab décalent une ligne, Alt+↑ et Alt+↓ la déplacent, Ctrl+Entrée coche une tâche.</string>
+    <string name="whatsnew_377_history">Les notes protégées ont maintenant un historique des versions, chiffré avec leur mot de passe.</string>
+    <string name="whatsnew_377_writing">Écriture : le clavier commence par une majuscule et ne s’ouvre seul que pour les nouvelles notes ; la liste et le widget affichent le texte sans marques Markdown et les notes sans titre montrent leur première ligne.</string>
+    <string name="whatsnew_377_handy">Pivoter le téléphone ne fait plus perdre ce que vous faisiez, l’importation lit le .zip de « Exporter toutes les notes », les thèmes de couleur se voient avant d’être choisis et l’arabe et l’hébreu s’alignent à droite.</string>
     <string name="whatsnew_372_sync">Les notes partagées synchronisées via plusieurs profils affichent moins de faux conflits après plusieurs modifications sur un même appareil.</string>
     <string name="whatsnew_371_retry">Une note qui n\'a pas pu être enregistrée affiche désormais son message et le bouton Réessayer dans l\'encre de la note, lisibles sur toutes les couleurs.</string>
 </resources>

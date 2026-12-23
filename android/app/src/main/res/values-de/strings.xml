@@ -781,6 +781,9 @@
     <string name="exact_alarm_denied">Android hat genaue Alarme nicht erlaubt, Erinnerungen können daher einige Minuten zu spät kommen.</string>
     <string name="tips_open">Tipps</string>
     <string name="welcome_keys">Mit Tastatur: Tab und Umschalt+Tab rücken eine Zeile ein, Alt+↑ und Alt+↓ verschieben sie, Strg+Eingabe hakt eine Aufgabe ab.</string>
+    <string name="whatsnew_377_history">Geschützte Notizen haben jetzt einen Versionsverlauf, verschlüsselt mit ihrem Passwort.</string>
+    <string name="whatsnew_377_writing">Schreiben: Die Tastatur beginnt groß und öffnet sich nur bei neuen Notizen von selbst; Liste und Widget zeigen Text ohne Markdown-Zeichen, und Notizen ohne Titel zeigen ihre erste Zeile.</string>
+    <string name="whatsnew_377_handy">Beim Drehen des Telefons geht nichts mehr verloren, Importieren liest die .zip aus „Alle Notizen exportieren“, Farbthemen sind vor der Wahl sichtbar, und Arabisch und Hebräisch werden rechtsbündig angezeigt.</string>
     <string name="whatsnew_372_sync">Bei geteilten Notizen, die über mehrere Profile synchronisiert werden, treten nach aufeinanderfolgenden Änderungen auf einem Gerät weniger Fehlalarme auf.</string>
     <string name="whatsnew_371_retry">Eine Notiz, die sich nicht speichern ließ, zeigt Hinweis und Schaltfläche „Erneut versuchen“ jetzt in der eigenen Schriftfarbe der Notiz, auf jeder Farbe lesbar.</string>
 </resources>

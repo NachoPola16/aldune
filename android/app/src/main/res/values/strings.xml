@@ -781,6 +781,9 @@
     <string name="exact_alarm_denied">Android did not allow exact alarms, so reminders may arrive a few minutes late.</string>
     <string name="tips_open">Tips</string>
     <string name="welcome_keys">With a keyboard: Tab and Shift+Tab indent a line, Alt+Up and Alt+Down move it, and Ctrl+Enter ticks a task.</string>
+    <string name="whatsnew_377_history">Protected notes now keep a version history, encrypted with their password.</string>
+    <string name="whatsnew_377_writing">Writing: the keyboard starts with a capital and opens by itself only on new notes; the list and the widget show text without Markdown marks, and untitled notes show their first line.</string>
+    <string name="whatsnew_377_handy">Rotating the phone no longer loses what you were doing, Import reads the .zip made by Export all notes, colour themes are shown before you choose, and Arabic and Hebrew align to the right.</string>
     <string name="whatsnew_372_sync">Shared notes synced through multiple profiles now show fewer false conflicts after consecutive edits on one device.</string>
     <string name="whatsnew_371_retry">A note that failed to save now shows its message and Retry button in the note\'s own ink, readable on every colour.</string>
 </resources>

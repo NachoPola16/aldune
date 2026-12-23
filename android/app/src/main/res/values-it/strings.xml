@@ -781,6 +781,9 @@
     <string name="exact_alarm_denied">Android non ha consentito le sveglie esatte, quindi i promemoria possono arrivare con qualche minuto di ritardo.</string>
     <string name="tips_open">Suggerimenti</string>
     <string name="welcome_keys">Con la tastiera: Tab e Maiusc+Tab rientrano una riga, Alt+↑ e Alt+↓ la spostano, Ctrl+Invio spunta un’attività.</string>
+    <string name="whatsnew_377_history">Le note protette ora hanno una cronologia delle versioni, cifrata con la loro password.</string>
+    <string name="whatsnew_377_writing">Scrittura: la tastiera inizia con la maiuscola e si apre da sola solo nelle note nuove; elenco e widget mostrano il testo senza segni Markdown e le note senza titolo mostrano la prima riga.</string>
+    <string name="whatsnew_377_handy">Ruotando il telefono non si perde più quello che stavi facendo, Importa legge lo .zip di «Esporta tutte le note», i temi di colore si vedono prima di sceglierli e arabo ed ebraico si allineano a destra.</string>
     <string name="whatsnew_372_sync">Le note condivise sincronizzate con più profili mostrano meno falsi conflitti dopo modifiche consecutive sullo stesso dispositivo.</string>
     <string name="whatsnew_371_retry">Una nota che non è stato possibile salvare mostra ora l\'avviso e il pulsante Riprova con l\'inchiostro della nota stessa, leggibili su ogni colore.</string>
 </resources>
