@@ -392,7 +392,8 @@ fun NoteListPane(
             // La copia automática perdió su carpeta (o el permiso): se avisa hasta que se descarta, y descartar la deja apagada.
             val autoExportLost by app.aldune.export.AutoExportStatus.lost.collectAsStateWithLifecycle()
             // Sin perfil de sync, las notas solo viven en el móvil: se avisa una vez que haya alguna (en la bienvenida ya se habla de la sync).
-            val noBackup = !hasProfile && !settingsNow.backupNoticeDismissed && state.counts.values.sum() > 0
+            // Not on a phone lying on its side, where it would leave room for hardly one note; it is there again in portrait.
+            val noBackup = !hasProfile && !settingsNow.backupNoticeDismissed && state.counts.values.sum() > 0 && LocalConfiguration.current.screenHeightDp >= 480
             // One strip, one notice at a time (conflict > update > lost automatic backup > no backup): stacked, they covered the first notes.
             when (ListNotice.pick(state.orphans.isNotEmpty(), pendingUpdate != null, autoExportLost, noBackup)) {
                 ListNotice.Kind.CONFLICT -> OrphanConflictsBanner(state.orphans.size) { showOrphans = true }
@@ -1041,10 +1042,11 @@ private fun AspectTitleBand(bar: TitleBarLook) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun StateTabs(state: UiState.Ready, onSelect: (NoteState) -> Unit) {
-    // Con scroll: en una ventana muy estrecha (burbuja, multiventana) la última pestaña se comprimía hasta quedar en una tira de letras apiladas.
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // The tabs wrap: with a large font or in a very narrow window the last one was cut off the screen, or squeezed into a column of letters.
+    androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((filter, label) in listOf(
             NoteState.ACTIVE to R.string.tab_active, NoteState.ARCHIVED to R.string.tab_archived, NoteState.TRASHED to R.string.tab_trash,
         )) {
