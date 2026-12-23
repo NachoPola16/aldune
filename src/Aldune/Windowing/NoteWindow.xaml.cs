@@ -264,6 +264,16 @@ public partial class NoteWindow : Window
                 return;
             }
 
+            // A note longer than its window opens where reading starts, not on its last line.
+            TextBody.UpdateLayout();
+            if (TextBody.ExtentHeight > TextBody.ViewportHeight + 1)
+            {
+                TextBody.Focus();
+                TextBody.CaretIndex = 0;
+                TextBody.ScrollToHome();
+                return;
+            }
+
             var lastLine = TaskLines.LineContaining(TextBody.Text, TextBody.Text.Length);
 
             // La línea en blanco es solo de trabajo, para que el cursor tenga dónde ir: si se
