@@ -131,6 +131,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
@@ -721,7 +722,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
             BasicTextField(
                 state = title, enabled = titleEnabled, lineLimits = TextFieldLineLimits.SingleLine,
                 modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else TASK_DRAG_PAD_START, end = 4.dp).focusProperties { this.canFocus = canFocus }.focusRequester(titleFocus).onFocusChanged { titleFocused = it.isFocused },
-                textStyle = MaterialTheme.typography.titleMedium.copy(color = ink),
+                textStyle = MaterialTheme.typography.titleMedium.copy(color = ink, textDirection = TextDirection.Content),
                 cursorBrush = SolidColor(ink),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 onKeyboardAction = { focus.requestFocus() },
@@ -731,7 +732,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                         // A title longer than the bar is cut with an ellipsis while the field is not being edited (the field itself cannot draw one: it would
                         // be cut in a straight line against the task counter and the menu). The real field stays on top, invisible, so a tap still edits it.
                         val ellipsize = !titleFocused && title.text.isNotEmpty()
-                        if (ellipsize) Text(title.text.toString(), style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        if (ellipsize) Text(title.text.toString(), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content), color = ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Box(Modifier.alpha(if (ellipsize) 0f else 1f)) { inner() }
                     }
                 },
@@ -1069,6 +1070,8 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
             // (the rules are drawn at that step).
             textStyle = bodyStyle.copy(
                 color = ink,
+                // Each paragraph follows its own language: Arabic or Hebrew lines start at the right.
+                textDirection = TextDirection.Content,
                 lineHeight = if (hasTasks && settings.largeCheckboxes && !(look.telecomGrid || look.paper == AspectSkin.Paper.RULED || look.paper == AspectSkin.Paper.GRID)) bodyStyle.lineHeight * 1.15f else bodyStyle.lineHeight,
                 textIndent = if (hasTasks && !plainWraps) TextIndent(firstLine = 0.sp, restLine = taskIndent) else null,
             ).let { style ->

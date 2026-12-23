@@ -1309,11 +1309,11 @@ private fun NoteRow(item: NoteListItem, selected: Boolean, conflicted: Boolean, 
                         ChannelWave(channel, noteFace(tint.accent), Modifier.padding(start = 8.dp))
                     }
                 } else {
-                    Text(item.title, style = MaterialTheme.typography.titleMedium.withNoteFont(LocalNoteFont.current), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(item.title, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium.withNoteFont(LocalNoteFont.current).copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (item.preview.isNotEmpty()) {
                     Text(
-                        item.preview, style = MaterialTheme.typography.bodyMedium.withNoteFont(LocalNoteFont.current), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        item.preview, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium.withNoteFont(LocalNoteFont.current).copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         color = muted,
                     )
                 }
