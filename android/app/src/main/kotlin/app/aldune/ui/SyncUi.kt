@@ -47,6 +47,10 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Job
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aldune.data.BackgroundRunStore
@@ -167,7 +171,9 @@ fun SyncSection(viewModel: NotesViewModel) {
         stringResource(R.string.sync_security_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
-    var adding by remember { mutableStateOf(false) }
+    // Held by the ViewModel (memory only), so rotating does not lose the step, the code or the token.
+    val form = viewModel<ConnectFormViewModel>()
+    var adding by form::adding
     var creatingSpace by remember { mutableStateOf(false) }
     OutlinedButton(onClick = { creatingSpace = true }, modifier = Modifier.padding(start = SYNC_PANEL_INSET, end = SYNC_PANEL_INSET, top = 8.dp, bottom = 14.dp)) {
         Text(stringResource(R.string.space_create))
@@ -245,18 +251,73 @@ private class RedeemedSpace(val url: String, val token: String) {
     override fun toString() = "RedeemedSpace($url, ***)"
 }
 
+/**
+ * State of the connect form. In memory only, never in a Bundle: the code carries the key of the profile and the token is a secret. It
+ * survives a rotation; leaving the screen empties it.
+ */
+internal class ConnectFormViewModel : ViewModel() {
+    var adding by mutableStateOf(false)
+    var code by mutableStateOf("")
+    var pieces by mutableStateOf(JoinPieces())
+    var redeemed: Any? = null
+    var errorText by mutableStateOf<Int?>(null)
+    var alreadyName by mutableStateOf<String?>(null)
+    var parsed by mutableStateOf<ProfileParse.Parsed?>(null)
+    var transport by mutableStateOf(SyncTransportKind.SERVER)
+    var url by mutableStateOf("")
+    var token by mutableStateOf("")
+    var username by mutableStateOf("")
+    var password by mutableStateOf("")
+    var failureKind by mutableStateOf<SyncFailureKind?>(null)
+    var busy by mutableStateOf(false)
+    var pending by mutableStateOf<ConnectRequest?>(null)
+    var pendingNotes by mutableStateOf(0)
+    var pendingTag by mutableStateOf<String?>(null)
+    var pendingCanDiscard by mutableStateOf(true)
+    var discardRequest by mutableStateOf<ConnectRequest?>(null)
+    var publicHttpAccepted by mutableStateOf(false)
+
+    /** The connection or redemption in course, cancelled if the screen is left. */
+    var job: Job? = null
+
+    /** Gives the membership back (own token, so it is never an admin action). A failing clean-up must never hide the real error. */
+    suspend fun giveBack() {
+        val member = redeemed as? RedeemedSpace ?: return
+        redeemed = null
+        withContext(Dispatchers.IO + NonCancellable) { runCatching { Invitations.leaveSpace(member.url, member.token) } }
+    }
+
+    /** The screen was left: a redeemed token still here would leave a member nobody can see, so it is given back from a scope that outlives it. */
+    fun leave() {
+        job?.cancel()
+        val member = redeemed as? RedeemedSpace
+        redeemed = null
+        if (member != null) {
+            @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+            kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { runCatching { Invitations.leaveSpace(member.url, member.token) } }
+        }
+        code = ""; pieces = JoinPieces(); errorText = null; alreadyName = null; parsed = null; transport = SyncTransportKind.SERVER
+        url = ""; token = ""; username = ""; password = ""; failureKind = null; busy = false; pending = null; discardRequest = null
+        publicHttpAccepted = false; adding = false
+    }
+
+    override fun onCleared() = leave()
+}
+
 @Composable
 private fun ConnectForm(controller: SyncController, additional: Boolean, initialCode: String? = null, onCodeTaken: () -> Unit = {}, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
     // Nada de esto es rememberSaveable a propósito: el código lleva la clave y el token es un secreto; no deben pasar por el estado guardado.
-    var code by remember { mutableStateOf("") }
+    // It lives in a ViewModel: kept in memory across a rotation, dropped when the screen is really left.
+    val form = viewModel<ConnectFormViewModel>()
+    var code by form::code
     // The invitation link and the key code of a shared space arrive apart, in either order: the first one waits here for the second.
-    var pieces by remember { mutableStateOf(JoinPieces()) }
+    var pieces by form::pieces
     // The member token of a redeemed space invitation, until the connection is made: whatever fails or is cancelled before gives it back.
-    var redeemed by remember { mutableStateOf<RedeemedSpace?>(null) }
-    var errorText by remember { mutableStateOf<Int?>(null) }
-    var alreadyName by remember { mutableStateOf<String?>(null) }
+    var redeemed by form::redeemed
+    var errorText by form::errorText
+    var alreadyName by form::alreadyName
     // Pasted, scanned or shared text: a link or a key code of a space goes to its piece; anything else fills the field as before.
     fun take(text: String) {
         val next = pieces.accept(text)
@@ -265,24 +326,24 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
     }
     // El código compartido se recoge una vez: si no, tras conectar el formulario reaparecería con el código viejo.
     LaunchedEffect(initialCode) { if (initialCode != null) { take(initialCode); onCodeTaken() } }
-    var parsed by remember { mutableStateOf<ProfileParse.Parsed?>(null) }
-    var transport by remember { mutableStateOf(SyncTransportKind.SERVER) }
-    var url by remember { mutableStateOf("") }
-    var token by remember { mutableStateOf("") }
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var parsed by form::parsed
+    var transport by form::transport
+    var url by form::url
+    var token by form::token
+    var username by form::username
+    var password by form::password
     val scanner = rememberLauncherForActivityResult(ScanQrContract()) { scanned ->
         // Igual que «Pegar»: solo rellena el campo (o guarda la pieza); validar y continuar sigue siendo de «Continuar».
         if (!scanned.isNullOrBlank()) take(scanned)
     }
-    var failureKind by remember { mutableStateOf<SyncFailureKind?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var pending by remember { mutableStateOf<ConnectRequest?>(null) }
-    var pendingNotes by remember { mutableStateOf(0) }
-    var pendingTag by remember { mutableStateOf<String?>(null) }
-    var pendingCanDiscard by remember { mutableStateOf(true) }
-    var discardRequest by remember { mutableStateOf<ConnectRequest?>(null) }
-    var publicHttpAccepted by remember { mutableStateOf(false) }
+    var failureKind by form::failureKind
+    var busy by form::busy
+    var pending by form::pending
+    var pendingNotes by form::pendingNotes
+    var pendingTag by form::pendingTag
+    var pendingCanDiscard by form::pendingCanDiscard
+    var discardRequest by form::discardRequest
+    var publicHttpAccepted by form::publicHttpAccepted
     val inviteProfileName = stringResource(R.string.invite_profile_name)
 
     // Mientras el campo del código está a la vista (lleva la clave del perfil): ni capturas ni miniatura en Recientes. Solo en la app de
@@ -298,25 +359,14 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
         onDispose { if (added) window!!.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 
-    // Gives the membership back (own token, so it is never an admin action). A failing clean-up must never hide the real error.
-    suspend fun giveBack() {
-        val member = redeemed ?: return
-        redeemed = null
-        withContext(Dispatchers.IO + NonCancellable) { runCatching { Invitations.leaveSpace(member.url, member.token) } }
-    }
-
-    fun abandon() { scope.launch { giveBack() } }
-
-    // Leaving the form (back, rotation, process of the screen gone) with a redeemed token still here would leave a member nobody can see:
-    // give it back from a scope that outlives the composition.
+    // Leaving the form (back, another screen) gives back a redeemed invitation and forgets everything; a rotation keeps it all.
     DisposableEffect(Unit) {
-        onDispose {
-            val member = redeemed ?: return@onDispose
-            redeemed = null
-            @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
-            kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) { runCatching { Invitations.leaveSpace(member.url, member.token) } }
-        }
+        onDispose { if (activity?.isChangingConfigurations != true) form.leave() }
     }
+
+    suspend fun giveBack() = form.giveBack()
+
+    fun abandon() { form.viewModelScope.launch { giveBack() } }
 
     fun reset() {
         code = ""; pieces = JoinPieces(); parsed = null; url = ""; token = ""; username = ""; password = ""; errorText = null; failureKind = null; pending = null; alreadyName = null; publicHttpAccepted = false
@@ -327,7 +377,8 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
         errorText = null
         failureKind = null
         alreadyName = null
-        scope.launch {
+        // In the ViewModel scope: a rotation in the middle of connecting must not cancel it.
+        form.job = form.viewModelScope.launch {
             val result = try {
                 controller.connect(request, choice, onSaved = { redeemed = null })
             } catch (e: Throwable) {
@@ -434,7 +485,7 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
                         if (heldBy != null) { alreadyName = heldBy; return@Button }
                     }
                     busy = true; errorText = null; failureKind = null; alreadyName = null
-                    scope.launch {
+                    form.job = form.viewModelScope.launch {
                         // El canje es red: fuera del hilo de la interfaz. Sin enlace de perfil, la clave de sync se genera aquí y nunca sale del móvil.
                         val redeemResult = withContext(Dispatchers.IO) { runCatching { Invitations.redeem(invitation) } }
                         val token = redeemResult.getOrNull()
@@ -493,7 +544,8 @@ private fun ConnectForm(controller: SyncController, additional: Boolean, initial
             // La URL venía en el código: si es de otro (QR pegado por ahí), lo que se escriba abajo se le enviaría. Se destaca el host real.
             val fromCode = (step as? ProfileParse.Server)?.url ?: (step as? ProfileParse.WebDav)?.url
             if (fromCode != null) {
-                val host = runCatching { java.net.URI(fromCode).host }.getOrNull()
+                // The host of the address as it is written now: that is where the token or password would go.
+                val host = runCatching { java.net.URI(url.trim()).host }.getOrNull()
                 if (!host.isNullOrEmpty()) Text(stringResource(R.string.sync_code_host_warning, host), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             }
             if (transport == SyncTransportKind.WEBDAV) Text(stringResource(R.string.sync_webdav_slash_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
