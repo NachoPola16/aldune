@@ -101,6 +101,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -719,7 +720,7 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
                 modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else TASK_DRAG_PAD_START, end = 4.dp).focusProperties { this.canFocus = canFocus }.focusRequester(titleFocus).onFocusChanged { titleFocused = it.isFocused },
                 textStyle = MaterialTheme.typography.titleMedium.copy(color = ink),
                 cursorBrush = SolidColor(ink),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 onKeyboardAction = { focus.requestFocus() },
                 decorator = { inner ->
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
@@ -983,6 +984,8 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
         BasicTextField(
             state = state,
             scrollState = fieldScroll,
+            // Sentences: the keyboard starts the note, and every sentence, with a capital.
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             inputTransformation = ListKeysTransformation,
             outputTransformation = hideTransformation,
             onTextLayout = { getResult ->
