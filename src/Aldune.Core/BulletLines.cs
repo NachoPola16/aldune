@@ -104,7 +104,16 @@ public static class BulletLines
         var line = text[start..end];
 
         int glyph = GlyphIndex(line);
-        if (glyph < 0) return null;
+        if (glyph < 0)
+        {
+            // "- milk" typed by hand: at the end of the line it becomes an arrow item and the list goes on. Undo brings the dash back.
+            int dash = ListPrefix.IndentLength(line);
+            if (caret != end || dash + 1 >= line.Length || line[dash] != '-' || line[dash + 1] != ' ' || line[(dash + 2)..].Trim().Length == 0)
+                return null;
+            text = string.Concat(text.AsSpan(0, start + dash), Glyph.ToString(), text.AsSpan(start + dash + 1));
+            line = text[start..end];
+            glyph = dash;
+        }
 
         if (caret != end) return null;
 
