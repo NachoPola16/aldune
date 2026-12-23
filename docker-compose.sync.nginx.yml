@@ -4,6 +4,8 @@ services:
       context: .
       dockerfile: src/Aldune.SyncServer/Dockerfile
     container_name: aldune-sync
+    # A ceiling so a leak cannot take the host down; in use it needs far less.
+    mem_limit: 256m
     restart: unless-stopped
     # The process cannot gain new privileges (setuid and the like) even if it is compromised.
     security_opt:
