@@ -11,8 +11,8 @@ import androidx.room.RoomDatabase
  * v4 añade el nombre visible de las notas protegidas. v7 guarda en `sync_base` el contenido de la última versión acordada (fusión automática).
  */
 @Database(
-    entities = [NoteEntity::class, TombstoneEntity::class, SyncBaseEntity::class, SyncConflictEntity::class, ReminderEntity::class, NoteVersionEntity::class],
-    version = 8,
+    entities = [NoteEntity::class, TombstoneEntity::class, SyncBaseEntity::class, SyncConflictEntity::class, ReminderEntity::class, NoteVersionEntity::class, ProtectedVersionEntity::class],
+    version = 9,
     exportSchema = true,
 )
 abstract class AldunaDatabase : RoomDatabase() {
@@ -24,12 +24,14 @@ abstract class AldunaDatabase : RoomDatabase() {
 
     abstract fun versions(): VersionDao
 
+    abstract fun protectedVersions(): ProtectedVersionDao
+
     companion object {
         const val FILE_NAME = "aldune.db"
 
         fun open(context: Context): AldunaDatabase =
             Room.databaseBuilder(context.applicationContext, AldunaDatabase::class.java, FILE_NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .build()
     }
 }

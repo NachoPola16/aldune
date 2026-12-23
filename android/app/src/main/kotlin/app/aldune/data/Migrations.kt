@@ -38,6 +38,17 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** v8 → v9: the history of protected notes (envelopes encrypted with the note password; local, never synced). */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `protected_note_version` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `noteId` TEXT NOT NULL, " +
+                "`savedAt` TEXT NOT NULL, `salt` TEXT NOT NULL, `content` TEXT NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_protected_note_version_noteId_id` ON `protected_note_version` (`noteId`, `id`)")
+    }
+}
+
 /** v7 → v8: plazo propio de la nota para «borrar tareas hechas» (minutos; 0 = sin regla propia). Las notas que había quedan como estaban. */
 val MIGRATION_7_8 = object : Migration(7, 8) {
     override fun migrate(db: SupportSQLiteDatabase) {

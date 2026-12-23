@@ -7,9 +7,14 @@ import app.aldune.core.ProtectedNotes
 import app.aldune.core.UnlockedProtectedNote
 import app.aldune.domain.Clock
 import app.aldune.domain.LineEnding
+import app.aldune.domain.NoteHistory
+import app.aldune.domain.NoteVersion
+import app.aldune.domain.ProtectedVersion
+import app.aldune.domain.ProtectedVersionStore
 import app.aldune.domain.Note
 import app.aldune.domain.NoteStore
 import app.aldune.text.ProtectedTitleRules
+import java.time.Duration
 import java.time.Instant
 
 /** Por qué no se pudo proteger, abrir, guardar o desproteger una nota. Cada caso lleva lo que la interfaz necesita; sin textos. */
@@ -54,7 +59,13 @@ sealed class ProtectionResult<out T> {
  *
  * No recuerda ninguna contraseña: [unlock] devuelve una sesión ([UnlockedProtectedNote]) con la clave ya derivada y quien la abre la cierra.
  */
-class ProtectionService(private val store: NoteStore, private val clock: Clock, private val lock: Any = Any()) {
+class ProtectionService(
+    private val store: NoteStore,
+    private val clock: Clock,
+    private val lock: Any = Any(),
+    /** Local history of protected notes (`null`: none is kept). */
+    private val versions: ProtectedVersionStore? = null,
+) {
 
     /** Última hora de edición aceptada por nota (ver [save]); en memoria, como en `NoteService`. */
     private val lastEdit = HashMap<String, Instant>()
@@ -132,6 +143,9 @@ class ProtectionService(private val store: NoteStore, private val clock: Clock, 
                 if (last != null && editedAt < last) return err(ProtectionError.StaleWrite(id))
                 lastEdit[id] = editedAt
             }
+            // The text being replaced goes to the history, at most every five minutes (same rule as unprotected notes).
+            val previous = unlocked.read(stored)
+            if (previous != null && previous != unlocked.read(content)) keepVersion(note, unlocked, force = false)
             val json = protectedContentToJson(content)
             val saved = write(note, json)
             known[id] = saved.protectedContentJson
@@ -158,8 +172,58 @@ class ProtectionService(private val store: NoteStore, private val clock: Clock, 
             )
             store.put(restored)
             lastEdit.remove(id)
+            versions?.deleteAll(id)
             ok(restored)
         }
+    }
+
+    // ---- History of a protected note (port of `NotesRepository.ProtectedHistory.cs`) ----
+
+    /** Earlier texts, newest first. Only the ones written under the password of this session. */
+    fun versions(id: String, unlocked: UnlockedProtectedNote): List<NoteVersion> = synchronized(lock) {
+        versions?.list(id).orEmpty().mapNotNull { row ->
+            readVersion(row, unlocked)?.let { NoteVersion(row.id, id, row.savedAt, LineEnding.normalize(it)) }
+        }
+    }
+
+    /** Keeps the current text now (when the note is closed). The same text twice in a row is not stored. */
+    fun recordVersion(id: String, unlocked: UnlockedProtectedNote): Unit = synchronized(lock) {
+        val note = store.get(id) ?: return@synchronized
+        if (note.isProtected) keepVersion(note, unlocked, force = true)
+    }
+
+    /** Goes back to an earlier text, keeping the current one first. Returns the restored text for the editor. */
+    fun restoreVersion(id: String, unlocked: UnlockedProtectedNote, versionId: Long): ProtectionResult<String> = synchronized(lock) {
+        val note = store.get(id) ?: return err(ProtectionError.NotFound(id))
+        if (!note.isProtected) return err(ProtectionError.NotProtected(id))
+        val row = versions?.list(id)?.firstOrNull { it.id == versionId } ?: return err(ProtectionError.NotFound(id))
+        val text = readVersion(row, unlocked)?.let(LineEnding::normalize) ?: return err(ProtectionError.UnreadableContent(id))
+        keepVersion(note, unlocked, force = true)
+        when (val saved = save(id, unlocked, text)) {
+            is ProtectionResult.Ok -> ok(text)
+            is ProtectionResult.Err -> saved
+        }
+    }
+
+    private fun readVersion(row: ProtectedVersion, unlocked: UnlockedProtectedNote): String? = try {
+        unlocked.read(parseProtectedContent(row.content, row.noteId))
+    } catch (e: IllegalStateException) {
+        null
+    }
+
+    // Stores the envelope the note already has: it is the previous text, already encrypted with the password.
+    private fun keepVersion(note: Note, unlocked: UnlockedProtectedNote, force: Boolean) {
+        val history = versions ?: return
+        val content = readContent(note) ?: return
+        val text = unlocked.read(content) ?: return
+        val latest = history.list(note.id).firstOrNull { it.salt == content.salt }
+        val now = clock.now()
+        if (latest != null) {
+            if (!force && Duration.between(latest.savedAt, now) < NoteHistory.MIN_INTERVAL) return
+            if (readVersion(latest, unlocked) == text) return
+        }
+        history.add(note.id, now, content.salt, note.protectedContentJson!!)
+        history.trim(note.id, NoteHistory.MAX_VERSIONS)
     }
 
     /**

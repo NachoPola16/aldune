@@ -10,6 +10,7 @@ import app.aldune.data.LookMapping
 import app.aldune.data.SettingsStore
 import app.aldune.syncing.LookAccess
 import app.aldune.data.RoomReminderStore
+import app.aldune.data.RoomProtectedVersionStore
 import app.aldune.data.RoomVersionStore
 import app.aldune.data.SyncProfileStore
 import app.aldune.domain.AesGcmNoteCipher
@@ -95,7 +96,8 @@ class AppContainer(context: Context) {
             // perfil; el perfil heredado conserva el de siempre (`vaultFileName`).
             val vaultFor = { profileId: String -> SecretVault(File(appContext.noBackupFilesDir, vaultFileName(profileId)), AndroidKeystoreKeyWrapper(VAULT_ALIAS)) }
             // Un solo historial para el servicio de notas y para la sync (la sync guarda lo que va a pisar).
-            val history = NoteHistory(RoomVersionStore(database, cipher))
+            val protectedVersions = RoomProtectedVersionStore(database)
+            val history = NoteHistory(RoomVersionStore(database, cipher), protectedVersions)
             val storeFor = { profileId: String -> RoomLocalSyncStore(database, store, cipher, profileId, history) }
             // The look of this device, for the sync of the look (docs/specs/2026-11-01-sync-look-design.md): read from and written to the settings.
             val settingsStore = SettingsStore(appContext)
@@ -118,7 +120,7 @@ class AppContainer(context: Context) {
                 database,
                 NoteService(store, SystemClock, deviceId = "", idFactory = RandomIdFactory, lock = storeLock, history = history),
                 sync,
-                ProtectionService(store, SystemClock, storeLock),
+                ProtectionService(store, SystemClock, storeLock, protectedVersions),
                 conflictStore,
                 ConflictResolver(store, conflictStore, reminderStore, SystemClock, deviceId = "", tombstones = eraser, lock = storeLock),
                 reminders,

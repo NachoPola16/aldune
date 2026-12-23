@@ -38,6 +38,25 @@ class UnlockedProtectedNote internal constructor(
         )
     }
 
+    /**
+     * Decrypts an earlier envelope of this same note (same password, so same salt) with the key of the session. `null` if it belongs to
+     * another password or is damaged. Used by the history of protected notes, so it never has to keep the password.
+     */
+    @Synchronized
+    fun read(content: ProtectedNoteContent): String? {
+        val current = key ?: throw closed()
+        if (content.version != ProtectedNoteContent.CURRENT_VERSION) return null
+        return try {
+            val decoder = Base64.getDecoder()
+            if (!decoder.decode(content.salt).contentEquals(salt)) return null
+            ContentCipher.decrypt(current, EncryptedContent(decoder.decode(content.cipherText), decoder.decode(content.nonce), decoder.decode(content.tag)))
+        } catch (e: IllegalArgumentException) {
+            null
+        } catch (e: java.security.GeneralSecurityException) {
+            null
+        }
+    }
+
     /** Idempotente: cerrar dos veces (salir de la nota y luego `ON_STOP`) no es un error. */
     @Synchronized
     override fun close() {

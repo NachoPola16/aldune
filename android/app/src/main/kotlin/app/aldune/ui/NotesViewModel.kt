@@ -606,19 +606,42 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Las versiones guardadas de la nota (historial local), la más reciente primero. */
-    suspend fun versions(noteId: String): List<NoteVersion> = withContext(Dispatchers.IO) { io.withLock { service?.versions(noteId) ?: emptyList() } }
+    suspend fun versions(noteId: String): List<NoteVersion> = withContext(Dispatchers.IO) {
+        io.withLock {
+            val session = synchronized(sessions) { sessions[noteId] }
+            // An unlocked protected note has its own history, read with the key of the open session.
+            if (session != null) protection?.versions(noteId, session.unlocked) ?: emptyList() else service?.versions(noteId) ?: emptyList()
+        }
+    }
 
     /**
      * Vuelve al texto de una versión (antes se guarda el actual). Devuelve el texto restaurado para ponerlo en el editor abierto, o `null` si no se pudo.
      * El borrador de la nota se pone al día para que salir del editor no vuelva a escribir el texto viejo encima.
      */
     suspend fun restoreVersion(noteId: String, versionId: Long): String? = withContext(Dispatchers.IO) {
+        synchronized(sessions) { sessions[noteId] }?.let { return@withContext restoreProtectedVersion(noteId, it, versionId) }
         val open = drafts.values.filter { it.noteId == noteId || drafts[noteId] === it }
         open.forEach { it.pending?.cancel(); persist(it) }
         io.withLock {
             val restored = (service?.restoreVersion(noteId, versionId) as? NoteResult.Ok)?.value?.text
             if (restored != null) {
                 open.forEach { it.latest = restored; it.lastSaved = restored }
+                refreshLocked()
+                syncEvent(SyncEvent.LocalChange)
+                widgetChanged()
+            }
+            restored
+        }
+    }
+
+    private suspend fun restoreProtectedVersion(id: String, session: ProtectedSession, versionId: Long): String? {
+        session.pending?.cancel()
+        persistProtected(id, session)
+        return io.withLock {
+            val restored = (protection?.restoreVersion(id, session.unlocked, versionId) as? ProtectionResult.Ok)?.value
+            if (restored != null) {
+                session.latest = restored
+                session.lastSaved = restored
                 refreshLocked()
                 syncEvent(SyncEvent.LocalChange)
                 widgetChanged()
@@ -781,6 +804,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         session.pending?.cancel()
         viewModelScope.launch(Dispatchers.IO) {
             persistProtected(id, session)
+            // Like an unprotected note, leaving keeps the final text. The session may already be closed by a failed save.
+            io.withLock { runCatching { protection?.recordVersion(id, session.unlocked) } }
             closeSession(id, session)
         }
     }

@@ -93,6 +93,8 @@ class RoomLocalSyncStore(
                 }
                 is LocalAction.ApplyTombstone -> {
                     noteDao.delete(action.noteId)
+                    // A note deleted elsewhere takes its local history with it.
+                    history?.forget(action.noteId)
                     noteDao.putTombstone(TombstoneEntity(action.noteId, action.deletedAt.toString(), action.deviceId))
                     appliedTombstones++
                 }

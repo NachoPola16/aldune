@@ -260,7 +260,9 @@ fun NoteOptionsDialog(
                         },
                     )
                 }
-                if (!initial.isProtected) {
+                // A protected note shows its history only while it is unlocked.
+                val unlockedIds by viewModel.unlockedIds.collectAsState()
+                if (!initial.isProtected || initial.noteId in unlockedIds) {
                     TextButton(onClick = { historyOpen = true }, Modifier.alignWithHeadings()) { Text(stringResource(R.string.history_menu)) }
                 }
                 if (exportText != null) {
