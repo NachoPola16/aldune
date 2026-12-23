@@ -2,6 +2,7 @@ package app.aldune.ui
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import app.aldune.AldunaApp
 import app.aldune.AppContainer
@@ -136,7 +137,9 @@ private const val AUTOSAVE_MS = 600L
 private const val HIGHLIGHT_MS = 3_000L
 private const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
-class NotesViewModel(application: Application) : AndroidViewModel(application) {
+private const val NEW_NOTE_ID = "newNoteId"
+
+class NotesViewModel(application: Application, private val savedState: SavedStateHandle) : AndroidViewModel(application) {
     private val container = (application as AldunaApp).container
     private val io = Mutex()
     private val settingsStore = SettingsStore(application)
@@ -442,6 +445,11 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             // Al rotar, el panel de una nota nueva se recrea con la misma clave vacía: se sigue con el borrador que ya hay (con su id, si ya se
             // creó la nota) en vez de abrir uno en blanco. Para empezar otra nota nueva de verdad está [startNewNote].
             if (key.isEmpty()) drafts[key]?.let { return@withLock it.latest }
+            // Android may kill the process with a new note on screen. The note itself is saved: go on with it rather than showing a blank one.
+            if (key.isEmpty()) restoredNewNote()?.let { note ->
+                drafts[key] = Draft(key, note.id, note.text, note.text).apply { created = true }
+                return@withLock note.text
+            }
             val text = if (key.isEmpty()) "" else service?.get(key)?.text ?: ""
             drafts[key] = Draft(key, key.ifEmpty { null }, text, text)
             aliases.remove(key)
@@ -449,11 +457,15 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** The note that the "new note" editor had already created before the process died, if it is still there and readable. */
+    private fun restoredNewNote() = savedState.get<String>(NEW_NOTE_ID)?.let { service?.get(it) }?.takeIf { it.state == NoteState.ACTIVE && !it.isProtected }
+
     /** Se pidió una nota nueva (el «+»): se guarda lo que hubiera y se olvida el borrador anterior de nota nueva. */
     fun startNewNote() {
         flushDraft("")
         drafts.remove("")
         aliases.remove("")
+        savedState.remove<String>(NEW_NOTE_ID)
         previewColor = null
         // Worked out now, while the editor is still sliding in, so its first frame already has the colour instead of popping in a beat later.
         viewModelScope.launch { previewNewNoteColor() }
@@ -476,7 +488,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun previewNewNoteColor(): String = withContext(Dispatchers.IO) {
         io.withLock {
             // After a rotation the pane is rebuilt with the same empty key: if the note was already created, its own colour is the answer.
-            drafts[""]?.noteId?.let { id -> service?.get(id)?.color?.let { return@withLock it } }
+            (drafts[""]?.noteId?.let { service?.get(it) } ?: restoredNewNote())?.color?.let { return@withLock it }
             previewColor ?: run {
                 val colors = newNoteColors()
                 val taken = service?.list(NoteState.ACTIVE)?.map { it.color }.orEmpty()
@@ -661,7 +673,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 val viewTag = (_state.value as? UiState.Ready)?.takeIf { it.filter == NoteState.ACTIVE }?.tag
                 if (text.isNotEmpty()) {
                     val created = (service?.create(text, color = previewColor, settings = newNoteColors(), viewTag = viewTag, tags = listOfNotNull(viewTag)) as? NoteResult.Ok)
-                    created?.let { draft.noteId = it.value.id; draft.created = true; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
+                    created?.let { draft.noteId = it.value.id; draft.created = true; if (draft.key.isEmpty()) savedState[NEW_NOTE_ID] = it.value.id; draft.lastSaved = text; previewColor = null; _scrollTo.value = it.value.id; sounds.play(SoundEvent.NOTE_CREATED) }
                     _saveResults.tryEmit(SaveResult(draft.key, created != null))
                 }
             } else if (service?.edit(id, text) is NoteResult.Ok) {
