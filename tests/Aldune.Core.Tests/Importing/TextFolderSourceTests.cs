@@ -54,13 +54,25 @@ public sealed class TextFolderSourceTests : IDisposable
     public void BinaryContent_IsRejected_NotImportedAsGarbage()
     {
         File.WriteAllBytes(Path.Combine(_root, "bin.txt"), [0x00, 0x01, 0x02, 0xFF, 0xFE, 0x00]);
-        File.WriteAllBytes(Path.Combine(_root, "latin.txt"), [0x63, 0x61, 0x66, 0xE9]);
+        File.WriteAllBytes(Path.Combine(_root, "control.txt"), [0x63, 0x01, 0xE9]); // not UTF-8 and not ANSI text either
         Put("ok.md", "fine");
 
         var preview = new TextFolderSource().Read(_root);
 
         Assert.Single(preview.Notes);
         Assert.Equal(2, preview.Skipped.Count(s => s.Reason == ImportSkipReason.NotText));
+    }
+
+    [Fact]
+    public void AnsiFiles_FromOldNotepad_AreReadAsWindows1252()
+    {
+        // "año €5" followed by a line break and a tab, as Windows-1252.
+        File.WriteAllBytes(Path.Combine(_root, "ansi.txt"), [0x61, 0xF1, 0x6F, 0x20, 0x80, 0x35, 0x0D, 0x0A, 0x09, 0x78]);
+
+        var preview = new TextFolderSource().Read(_root);
+
+        Assert.Equal("ansi\r\naño €5\r\n\tx", Assert.Single(preview.Notes).Text);
+        Assert.Empty(preview.Skipped);
     }
 
     [Fact]

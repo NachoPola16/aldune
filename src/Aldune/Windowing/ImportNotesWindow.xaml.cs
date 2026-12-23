@@ -162,6 +162,8 @@ public partial class ImportNotesWindow : Window
         foreach (var group in preview.Skipped.GroupBy(s => s.Reason))
         {
             int count = group.Count();
+            // Which ones, not only how many: otherwise there is no way to go and look at them.
+            var names = string.Join(", ", group.Take(5).Select(s => s.Name)) + (count > 5 ? ", …" : "");
             AddDetail(group.Key switch
             {
                 ImportSkipReason.Empty => Strings.ImportSkippedEmpty(count),
@@ -169,7 +171,7 @@ public partial class ImportNotesWindow : Window
                 ImportSkipReason.NotText => Strings.ImportSkippedNotText(count),
                 ImportSkipReason.LimitReached => Strings.ImportSkippedLimit(count),
                 _ => Strings.ImportSkippedUnreadable(count),
-            });
+            } + "\n" + names);
         }
 
         if (preview.AttachmentsIgnored > 0)
