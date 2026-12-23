@@ -661,11 +661,13 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     val view = LocalView.current
     val appLight = AppPalette.isLight(settings.appearance, !isSystemInDarkTheme())
     val faceLight = faceHex?.let { noteFace(it).luminance() > 0.5f } ?: appLight
-    DisposableEffect(faceLight, appLight) {
+    // Beside the list the bars are shared by both panes and only one icon colour fits: the page stops short of them and they keep the app's.
+    val barsLight = if (showBack) faceLight else appLight
+    DisposableEffect(barsLight, appLight) {
         val window = context.findActivity()?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        controller?.isAppearanceLightStatusBars = faceLight
-        controller?.isAppearanceLightNavigationBars = faceLight
+        controller?.isAppearanceLightStatusBars = barsLight
+        controller?.isAppearanceLightNavigationBars = barsLight
         onDispose {
             controller?.isAppearanceLightStatusBars = appLight
             controller?.isAppearanceLightNavigationBars = appLight
@@ -701,14 +703,12 @@ fun NoteEditorPane(key: String, viewModel: NotesViewModel, onBack: () -> Unit, s
     ) {
     Column(
         Modifier.fillMaxSize()
+            // Beside the list (showBack is false) this pane does not touch the screen's left edge: the camera cut-out margin belongs to the list.
+            .then(if (showBack) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom)))
             .then(if (faceHex != null) Modifier.background(noteFace(faceHex)) else Modifier)
             // Los pliegues cubren toda la hoja; los renglones van aparte, dentro del campo de texto, para alinearlos con sus líneas.
             .paperTexture(if (look.paper == AspectSkin.Paper.FOLDS) look.paper else AspectSkin.Paper.NONE, ink, faceLight)
-            // Beside the list (showBack is false) this pane does not touch the screen's left edge: the camera cut-out margin belongs to the list.
-            .then(
-                if (showBack) Modifier.safeDrawingPadding()
-                else Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom)),
-            )
+            .then(if (showBack) Modifier.safeDrawingPadding() else Modifier)
             .imePadding(),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
